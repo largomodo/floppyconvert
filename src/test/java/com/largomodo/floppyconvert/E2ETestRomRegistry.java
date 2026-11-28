@@ -19,7 +19,6 @@ public class E2ETestRomRegistry {
     public static final String STAR_OCEAN_NEVIKSTI = "/snes/Star Ocean (J) T+Eng, SDD1 Patched v1 DeJap, SDD1 v1 Neviksti.sfc";
     public static final String TALES_OF_PHANTASIA_LCASE = "/snes/Tales of Phantasia (J) T+Eng v1.2 DeJap [LCase].sfc";
     public static final String BAHAMUT_LAGOON_NEAR = "/snes/Bahamut Lagoon (J) T+Eng v1.2 Near.sfc";
-    public static final String THRACIA_776_LIL_MANSTER = "/snes/Fire Emblem - Thracia 776 (J) T+Eng v1.07 Lil' Manster.sfc";
     public static final String TRIALS_OF_MANA = "/snes/Trials of Mana (World) (Rev 1) (Collection of Mana).sfc";
     public static final String DQ3_ROD_MERIDA = "/snes/Dragon Quest III - Soshite Densetsu e... (J) T+Eng v1.0c Rod Merida.sfc";
     public static final String TOKIMEKI_MEMORIAL = "/snes/Tokimeki Memorial - Densetsu no Ki no Shita de (J) T+Eng v3 Tom.sfc";

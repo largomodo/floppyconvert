@@ -230,16 +230,6 @@ class SnesRomReaderTest {
     }
 
     @Test
-    void realThracia776IsExtendedLoRom() throws IOException {
-        Path file = realOrSkip(E2ETestRomRegistry.THRACIA_776_LIL_MANSTER);
-
-        SnesRom rom = reader.load(file, CopierFormat.GD3);
-
-        assertEquals(RomType.LoROM, rom.type());
-        assertEquals(SnesRom.EXTENDED_BASE, rom.headerBase());
-    }
-
-    @Test
     void realTalesOfPhantasiaLCaseIsExtendedHiRom() throws IOException {
         Path file = realOrSkip(E2ETestRomRegistry.TALES_OF_PHANTASIA_LCASE);
 

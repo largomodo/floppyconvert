@@ -162,7 +162,6 @@ public final class Gd3ParityExpectations {
             // The DeJap LCase build has a valid checksum pair and converts; the UCase build is rejected as CHECKSUM.
             real("real-tales-of-phantasia-lcase-48", E2ETestRomRegistry.TALES_OF_PHANTASIA_LCASE),
             real("real-bahamut-lagoon-near-64", E2ETestRomRegistry.BAHAMUT_LAGOON_NEAR),
-            real("real-thracia-776-lil-manster-48", E2ETestRomRegistry.THRACIA_776_LIL_MANSTER),
             real("real-trials-of-mana-48", E2ETestRomRegistry.TRIALS_OF_MANA),
             real("real-dq3-rod-merida", E2ETestRomRegistry.DQ3_ROD_MERIDA),
             real("real-tokimeki-memorial", E2ETestRomRegistry.TOKIMEKI_MEMORIAL),

@@ -95,4 +95,3 @@ GD3 parity tests (`Gd3ParityTest`) also use these local-only inputs, resolved fr
 | Tokimeki Memorial - Densetsu no Ki no Shita de (J) T+Eng v3 Tom.sfc | `0f1c3068bf6cbf690ba048184b57ed88dcc6e98a` |
 | Wizardry VI - Kindan no Mahitsu (J) T-Eng v0.99a TiCo.sfc | `eb865c530fb7e045ac6f26463b370548491548d0` |
 | Daikaijuu Monogatari II (J) T+Eng v0.90 Dynamic-Designs.sfc | `bc7517b56630c66d4c9bbc3e5125534041956f4b` |
-| Fire Emblem - Thracia 776 (J) T+Eng v1.07 Lil' Manster.sfc | SHA1 not recorded (file not available when this table was written) |

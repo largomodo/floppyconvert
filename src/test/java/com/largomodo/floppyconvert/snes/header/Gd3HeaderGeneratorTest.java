@@ -425,7 +425,7 @@ class Gd3HeaderGeneratorTest {
     }
 
     @Test
-    // ucon64 snes.c LoROM map_64mb ("Thraki 776"): the only map for a LoROM above 32 Mbit that is not the 96 Mbit class.
+    // ucon64 snes.c LoROM map_64mb: the only map for a LoROM above 32 Mbit that is not the 96 Mbit class.
     void extendedLoRom48MbitUsesTheLoRom64Map() {
         SnesRom rom = new SnesRom(new byte[48 * SnesConstants.MBIT], RomType.LoROM, 0, "TEST TITLE",
                 false, 0, 0, 0, 0x0001, 0xFFFE, SnesRom.EXTENDED_BASE, false, false);
