@@ -23,7 +23,7 @@ public final class CrossFormatExpectations {
     // GENERATED-BEGIN: pasted from CrossFormatStabilityTest#regenerate
     private static final Map<String, List<PartDigest>> DIGESTS = Map.ofEntries(
             Map.entry("hirom-2|FIG", List.of(
-                    new PartDigest("synthetic_hirom_2mbit_0kb.1", "5a6e1c5cf6b18f1285c56b18224331142a467377")
+                    new PartDigest("synthetic_hirom_2mbit_0kb.1", "1307a9bbcdffc02bf377e6c6d6ae843e7cdff17e")
             )),
             Map.entry("hirom-2|SWC", List.of(
                     new PartDigest("synthetic_hirom_2mbit_0kb.1", "9cb598389356dc7696475a45c6905fc662941c1e")
@@ -32,7 +32,7 @@ public final class CrossFormatExpectations {
                     new PartDigest("synthetic_hirom_2mbit_0kb.1gm", "9189a26dba0fb443351ce9ccc5c780f0c66d83f0")
             )),
             Map.entry("hirom-4|FIG", List.of(
-                    new PartDigest("synthetic_hirom_4mbit_0kb.1", "585a9bc1d8384fb630512615ceed33c661100a93")
+                    new PartDigest("synthetic_hirom_4mbit_0kb.1", "cbb19b35923c23bc863ec8b1609dba77776e9df0")
             )),
             Map.entry("hirom-4|SWC", List.of(
                     new PartDigest("synthetic_hirom_4mbit_0kb.1", "f1e6b66a704cd343e1f51ac75d6ff39d1a44a35f")
@@ -42,8 +42,8 @@ public final class CrossFormatExpectations {
                     new PartDigest("synthetic_hirom_4mbit_0kb.2gm", "4bbd659dbfb2a4035458a7193cbbca6c8dfeefa3")
             )),
             Map.entry("hirom-8|FIG", List.of(
-                    new PartDigest("synthetic_hirom_8mbit_0kb.1", "74e45a6f8097390a293c36eee1c35c83d59d4982"),
-                    new PartDigest("synthetic_hirom_8mbit_0kb.2", "3c32f4005863fbaa4710190e0724f3134bafdcf4")
+                    new PartDigest("synthetic_hirom_8mbit_0kb.1", "ce8abcc99702e44d995bc2cd53cb78640e20982d"),
+                    new PartDigest("synthetic_hirom_8mbit_0kb.2", "451057e56e1a4bf1eca5888c85a8e80475f573a3")
             )),
             Map.entry("hirom-8|SWC", List.of(
                     new PartDigest("synthetic_hirom_8mbit_0kb.1", "06e5ea780b6cb532234a05f8eef89ad41ca7c2ff"),
@@ -56,10 +56,10 @@ public final class CrossFormatExpectations {
                     new PartDigest("synthetic_hirom_8mbit_0kb.4gm", "3e2a5effedfe8f88f78a314cd3cfd4e9805e3bcd")
             )),
             Map.entry("hirom-10|FIG", List.of(
-                    new PartDigest("synthetic_hirom_10mbit_0kb.1", "5bf3f6adc305db157301b89f8c4c425d79209e6f"),
-                    new PartDigest("synthetic_hirom_10mbit_0kb.2", "9c0f17eaff2f60ac41a6b93ee9759f0184e1559d"),
-                    new PartDigest("synthetic_hirom_10mbit_0kb.3", "a197b405639d3376c1fe69dc0b4bb835e25c2fe1"),
-                    new PartDigest("synthetic_hirom_10mbit_0kb.4", "ea804753387046e6acc981778503980cd6804649")
+                    new PartDigest("synthetic_hirom_10mbit_0kb.1", "a138262dbe872c8c53159b679e7d119dfbcb664a"),
+                    new PartDigest("synthetic_hirom_10mbit_0kb.2", "28208a6228aef6f1eb91fb8714b94a03d4ed4b5c"),
+                    new PartDigest("synthetic_hirom_10mbit_0kb.3", "b1fbd739a2bd068079b420b1a09bc689c2357157"),
+                    new PartDigest("synthetic_hirom_10mbit_0kb.4", "a539f29a2cccb9ba5f91f2081c83b1d34db8385f")
             )),
             Map.entry("hirom-10|SWC", List.of(
                     new PartDigest("synthetic_hirom_10mbit_0kb.1", "3bae6f6e086b4d53046b2605b68734f30f9ba55b"),
@@ -74,10 +74,10 @@ public final class CrossFormatExpectations {
                     new PartDigest("synthetic_hirom_10mbit_0kb.4gm", "e5f85a2d2636e5c0f41f9a6fab444de978ccbfe2")
             )),
             Map.entry("hirom-12|FIG", List.of(
-                    new PartDigest("synthetic_hirom_12mbit_0kb.1", "006be10364d8a35422f45cc68b38d45b3fe21e60"),
-                    new PartDigest("synthetic_hirom_12mbit_0kb.2", "a84f5ee386eb17aba7b4d5271493cc68de8c1045"),
-                    new PartDigest("synthetic_hirom_12mbit_0kb.3", "56b84fc7ad30863589d9cc09901c09ad503ef590"),
-                    new PartDigest("synthetic_hirom_12mbit_0kb.4", "1a52645064b7b008029ec5591a48575fe77325b4")
+                    new PartDigest("synthetic_hirom_12mbit_0kb.1", "758b739d73cdff7f22d5c17380645ecaff345ec4"),
+                    new PartDigest("synthetic_hirom_12mbit_0kb.2", "204ad7550c126c7430d2918e08fef477afb134da"),
+                    new PartDigest("synthetic_hirom_12mbit_0kb.3", "bbe696b316d2c51d1d69024c869f3fa9cfb25aad"),
+                    new PartDigest("synthetic_hirom_12mbit_0kb.4", "dfbc98e047f2b2f7038b24cbe9093393d9dcb037")
             )),
             Map.entry("hirom-12|SWC", List.of(
                     new PartDigest("synthetic_hirom_12mbit_0kb.1", "92d2e2a0f76d178ec7928f4b910647398fbefe42"),
@@ -92,10 +92,10 @@ public final class CrossFormatExpectations {
                     new PartDigest("synthetic_hirom_12mbit_0kb.4gm", "4b6d4f7b9d40aba4f4813b4ae7835161878fc4dd")
             )),
             Map.entry("hirom-16|FIG", List.of(
-                    new PartDigest("synthetic_hirom_16mbit_0kb.1", "a888615a71d0cf365f3286cd29aa9a6e4a593a5b"),
-                    new PartDigest("synthetic_hirom_16mbit_0kb.2", "f0b183a97ad3229e074aff18e3cc7e5722230b74"),
-                    new PartDigest("synthetic_hirom_16mbit_0kb.3", "124f2dbfe440f037fe3cba55eb9d8b5c0cd3fb8d"),
-                    new PartDigest("synthetic_hirom_16mbit_0kb.4", "5baccf5432f721ef29f6365ad6a5a82ec9915ce0")
+                    new PartDigest("synthetic_hirom_16mbit_0kb.1", "4f78ca36925b75155089308c73d3d2d038150a60"),
+                    new PartDigest("synthetic_hirom_16mbit_0kb.2", "6efcc05c041e36539d20f20e7d98ccb66596de43"),
+                    new PartDigest("synthetic_hirom_16mbit_0kb.3", "6d2a61463125b309c974066f9fcc2ee472d7666f"),
+                    new PartDigest("synthetic_hirom_16mbit_0kb.4", "97220a70963b40b898e694c3330ff593a9c601c5")
             )),
             Map.entry("hirom-16|SWC", List.of(
                     new PartDigest("synthetic_hirom_16mbit_0kb.1", "2a84d4acbb9276e3298a13057ee93fd869ad19c8"),
@@ -112,10 +112,10 @@ public final class CrossFormatExpectations {
                     new PartDigest("synthetic_hirom_16mbit_0kb.6gm", "a95d48d68b4bb9bd1289baed83e4d1aa03c1e0b2")
             )),
             Map.entry("hirom-16-sram8|FIG", List.of(
-                    new PartDigest("synthetic_hirom_16mbit_8kb.1", "9ad4b0333d9f37b645c03edaef4f908f5d6a4d39"),
-                    new PartDigest("synthetic_hirom_16mbit_8kb.2", "3dcbb366d0f73e9078354574c3a4ef19ebefa836"),
-                    new PartDigest("synthetic_hirom_16mbit_8kb.3", "de948fc83b6c260a2e0af0c1b3c5d374f1045308"),
-                    new PartDigest("synthetic_hirom_16mbit_8kb.4", "2b868400867197594002d73c0767dd9f055aaeb8")
+                    new PartDigest("synthetic_hirom_16mbit_8kb.1", "84f98bec7669a0a999de1cbd2a98af929b9e164e"),
+                    new PartDigest("synthetic_hirom_16mbit_8kb.2", "3627ea41919de71380781674ea012ad52ec81327"),
+                    new PartDigest("synthetic_hirom_16mbit_8kb.3", "cda7985d3c30c12879758c8914ed2f393792a216"),
+                    new PartDigest("synthetic_hirom_16mbit_8kb.4", "35dc9899bad65c23dd5247f2b4d609961d1c7512")
             )),
             Map.entry("hirom-16-sram8|SWC", List.of(
                     new PartDigest("synthetic_hirom_16mbit_8kb.1", "9d38794215d52c0b69a2a72c56e10221aa2b3fae"),
@@ -132,14 +132,14 @@ public final class CrossFormatExpectations {
                     new PartDigest("synthetic_hirom_16mbit_8kb.6gm", "42bdb4c05f3708a7b67a971f0129a9096c0e51e9")
             )),
             Map.entry("hirom-20|FIG", List.of(
-                    new PartDigest("synthetic_hirom_20mbit_0kb.1", "bff8580f819e8a9cc0995f448c9ba6f387fec53e"),
-                    new PartDigest("synthetic_hirom_20mbit_0kb.2", "f2fe5a011f10dd4bd05b0f35eaac96d045c2c50b"),
-                    new PartDigest("synthetic_hirom_20mbit_0kb.3", "1da5203d12da8c38f0bea6a6c23582ace32cab85"),
-                    new PartDigest("synthetic_hirom_20mbit_0kb.4", "8c43ab89f667251ef560a2d1496bf9b701181f43"),
-                    new PartDigest("synthetic_hirom_20mbit_0kb.5", "ea34645bea18292e58992489d4ded50eeea55bdb"),
-                    new PartDigest("synthetic_hirom_20mbit_0kb.6", "bff8580f819e8a9cc0995f448c9ba6f387fec53e"),
-                    new PartDigest("synthetic_hirom_20mbit_0kb.7", "f2fe5a011f10dd4bd05b0f35eaac96d045c2c50b"),
-                    new PartDigest("synthetic_hirom_20mbit_0kb.8", "4402de431ef8ff78fd9fb86694e5b8a86de28f0b")
+                    new PartDigest("synthetic_hirom_20mbit_0kb.1", "6835d04d46fc57c54ba912d13bd4929e18ea685b"),
+                    new PartDigest("synthetic_hirom_20mbit_0kb.2", "ef10b07100ffe4f5a923ab43187ac5333795108e"),
+                    new PartDigest("synthetic_hirom_20mbit_0kb.3", "58ff0883d1597f2d9f01a4bcecc9661dcab0f86c"),
+                    new PartDigest("synthetic_hirom_20mbit_0kb.4", "2ce076e6e481fa4cf24744924d449e9ca07df344"),
+                    new PartDigest("synthetic_hirom_20mbit_0kb.5", "64e558de6911622ca337ab8cb59fadf6a80ec601"),
+                    new PartDigest("synthetic_hirom_20mbit_0kb.6", "6835d04d46fc57c54ba912d13bd4929e18ea685b"),
+                    new PartDigest("synthetic_hirom_20mbit_0kb.7", "ef10b07100ffe4f5a923ab43187ac5333795108e"),
+                    new PartDigest("synthetic_hirom_20mbit_0kb.8", "5626649040b31f6c6cf5dc5fe09bb084d87ec11e")
             )),
             Map.entry("hirom-20|SWC", List.of(
                     new PartDigest("synthetic_hirom_20mbit_0kb.1", "dfeb877fee44e3ac891b931e85ba0ea20810e5ab"),
@@ -160,14 +160,14 @@ public final class CrossFormatExpectations {
                     new PartDigest("synthetic_hirom_20mbit_0kb.6gm", "d9a66327e829a50f5d1623a9f35307b92b572842")
             )),
             Map.entry("hirom-24|FIG", List.of(
-                    new PartDigest("synthetic_hirom_24mbit_0kb.1", "92428bdf217c68b6bd3f7d4f7f438138ce0b2559"),
-                    new PartDigest("synthetic_hirom_24mbit_0kb.2", "69a2fbb5a2af12e3c9ade5beed3949c64fcdfaaf"),
-                    new PartDigest("synthetic_hirom_24mbit_0kb.3", "8ed46e90c9437b23353efe8099c31a7b1faf57f0"),
-                    new PartDigest("synthetic_hirom_24mbit_0kb.4", "e94ff0b0c3bd70f1e8ccfb22ea0df2dc423b0989"),
-                    new PartDigest("synthetic_hirom_24mbit_0kb.5", "819d023147f82056d0d0e770dc396fcc9c4fad90"),
-                    new PartDigest("synthetic_hirom_24mbit_0kb.6", "36b447155f5a286827c2c429c5b20ac9e4913c61"),
-                    new PartDigest("synthetic_hirom_24mbit_0kb.7", "92428bdf217c68b6bd3f7d4f7f438138ce0b2559"),
-                    new PartDigest("synthetic_hirom_24mbit_0kb.8", "39a252fd6b1879c1bafcdb62bf53312112fbe212")
+                    new PartDigest("synthetic_hirom_24mbit_0kb.1", "7fe03ccfcab96d5650dc9b7b58463004b23e6926"),
+                    new PartDigest("synthetic_hirom_24mbit_0kb.2", "2d4ceab5272d891cd0772dc745d991d494230781"),
+                    new PartDigest("synthetic_hirom_24mbit_0kb.3", "2c059351d4743bb6b9ad81469c405f0e1018c1d6"),
+                    new PartDigest("synthetic_hirom_24mbit_0kb.4", "522bbef5ac56e35c0445dbc292585eee2d47d0f9"),
+                    new PartDigest("synthetic_hirom_24mbit_0kb.5", "5020f4e8261ff7bd92ffe09035fc9a978fec224a"),
+                    new PartDigest("synthetic_hirom_24mbit_0kb.6", "f73ded9d472ec1a219d285196cdd8f19ebdcc38a"),
+                    new PartDigest("synthetic_hirom_24mbit_0kb.7", "7fe03ccfcab96d5650dc9b7b58463004b23e6926"),
+                    new PartDigest("synthetic_hirom_24mbit_0kb.8", "225939a897d40dd144f67ca6e9106a168f797653")
             )),
             Map.entry("hirom-24|SWC", List.of(
                     new PartDigest("synthetic_hirom_24mbit_0kb.1", "d159a173b09a89f3ca185969a36f2d12c90483a1"),
@@ -190,14 +190,14 @@ public final class CrossFormatExpectations {
                     new PartDigest("synthetic_hirom_24mbit_0kb.8gm", "de508f22f47d03241ab854dda0fc18558aad18ad")
             )),
             Map.entry("hirom-28|FIG", List.of(
-                    new PartDigest("synthetic_hirom_28mbit_0kb.1", "be95cade6062b18e6e780105047878937761d6d7"),
-                    new PartDigest("synthetic_hirom_28mbit_0kb.2", "216e3b36567eb3be61ab17dc125af5a8602536e3"),
-                    new PartDigest("synthetic_hirom_28mbit_0kb.3", "ac44eaad95596efa8ee4ab4b44a1b4cb239785b2"),
-                    new PartDigest("synthetic_hirom_28mbit_0kb.4", "379bf38f3b2efaa4e664a4be03d6e7391d828bf5"),
-                    new PartDigest("synthetic_hirom_28mbit_0kb.5", "99cc88003e73e8975dcc6f132b749fbc3d6302e1"),
-                    new PartDigest("synthetic_hirom_28mbit_0kb.6", "7174bb910c0f33fc6b9486a2cc692744eeab6d78"),
-                    new PartDigest("synthetic_hirom_28mbit_0kb.7", "e96dbed91ca157d9b2ae4ad7cea0914089c2a3f3"),
-                    new PartDigest("synthetic_hirom_28mbit_0kb.8", "5779be7b4c4129c0eefca3a437f8d6d9a445c60f")
+                    new PartDigest("synthetic_hirom_28mbit_0kb.1", "7001a9be615ef3742f0b22a3aad608b0d87c9c07"),
+                    new PartDigest("synthetic_hirom_28mbit_0kb.2", "de99efd009584ba3b35535c0e4185e09ff04618f"),
+                    new PartDigest("synthetic_hirom_28mbit_0kb.3", "101fa9ffbf88f6d84125bc791177715f763b68c3"),
+                    new PartDigest("synthetic_hirom_28mbit_0kb.4", "e6ac26a76f704be71aac859457a658f160387583"),
+                    new PartDigest("synthetic_hirom_28mbit_0kb.5", "2c70f45630399e956a4f744bbe948361a4314667"),
+                    new PartDigest("synthetic_hirom_28mbit_0kb.6", "388e2ced40ec81666ab725767768b877a091b0b0"),
+                    new PartDigest("synthetic_hirom_28mbit_0kb.7", "30a5a33b97edf56f1ac95d822782dbd1f7db78d4"),
+                    new PartDigest("synthetic_hirom_28mbit_0kb.8", "cecc6f240ec27d2fd38a085192c16118d9564679")
             )),
             Map.entry("hirom-28|SWC", List.of(
                     new PartDigest("synthetic_hirom_28mbit_0kb.1", "d6ed6f18e3b8e25cbebaa87047b89a1a53fe498e"),
@@ -220,14 +220,14 @@ public final class CrossFormatExpectations {
                     new PartDigest("synthetic_hirom_28mbit_0kb.8gm", "b39586920befd67959f066ef4147e15a67edf98c")
             )),
             Map.entry("hirom-32|FIG", List.of(
-                    new PartDigest("synthetic_hirom_32mbit_0kb.1", "206841055f7ad1d46f678787d8217c0a8a6364b4"),
-                    new PartDigest("synthetic_hirom_32mbit_0kb.2", "6a2559f80be7076566347674ea8cbb865aa489e3"),
-                    new PartDigest("synthetic_hirom_32mbit_0kb.3", "4a254dac569e61115a1393f7fd61770727e02dff"),
-                    new PartDigest("synthetic_hirom_32mbit_0kb.4", "dc96885e3ad84be5c1359fb36885aa9e72799445"),
-                    new PartDigest("synthetic_hirom_32mbit_0kb.5", "adfdc00b10afd56a9378a5c6824bd8d445c30967"),
-                    new PartDigest("synthetic_hirom_32mbit_0kb.6", "51b84497b6b608b64b85edc33cdb9c1bb88e19d7"),
-                    new PartDigest("synthetic_hirom_32mbit_0kb.7", "37d236f9e78bad36a8d5db1edea16cc9e435941b"),
-                    new PartDigest("synthetic_hirom_32mbit_0kb.8", "1c46594a6f29a7f5764314ec55a360d9e4b07faf")
+                    new PartDigest("synthetic_hirom_32mbit_0kb.1", "9d8541174d679e63206c7470f7ec966ff817964a"),
+                    new PartDigest("synthetic_hirom_32mbit_0kb.2", "5a37a510e327c60c366fbf0c3b13c04ba541f304"),
+                    new PartDigest("synthetic_hirom_32mbit_0kb.3", "0370145b464d23fccfe9000597266426a703acb9"),
+                    new PartDigest("synthetic_hirom_32mbit_0kb.4", "94fce4bddc4f878778a0ce278a6e56c84cc744e2"),
+                    new PartDigest("synthetic_hirom_32mbit_0kb.5", "1b617fb867dfb79472fecd54a7b24da82121b6c3"),
+                    new PartDigest("synthetic_hirom_32mbit_0kb.6", "ca63c64e48aacef109a02c942860db813b706c9a"),
+                    new PartDigest("synthetic_hirom_32mbit_0kb.7", "4d62bece7b519518c1a5c03349913b7a43d751c9"),
+                    new PartDigest("synthetic_hirom_32mbit_0kb.8", "5acf6cec588e3b73670c43b7755ce395b6a4d233")
             )),
             Map.entry("hirom-32|SWC", List.of(
                     new PartDigest("synthetic_hirom_32mbit_0kb.1", "36cd84ae257d7abe904c04bee4871291f6378f5a"),
@@ -250,14 +250,14 @@ public final class CrossFormatExpectations {
                     new PartDigest("synthetic_hirom_32mbit_0kb.8gm", "4a7d64bea4c1b20aac4952eec7c8c9d834d48867")
             )),
             Map.entry("hirom-32-sram8|FIG", List.of(
-                    new PartDigest("synthetic_hirom_32mbit_8kb.1", "9e467da88e2548b6bf6dc3bff742ef76610c78ca"),
-                    new PartDigest("synthetic_hirom_32mbit_8kb.2", "14df3dffe5dd922fbb269d56a3a0db807a2db389"),
-                    new PartDigest("synthetic_hirom_32mbit_8kb.3", "128685c0daa297b488a186be0699faeaacb89b99"),
-                    new PartDigest("synthetic_hirom_32mbit_8kb.4", "9139fe9f0c07f2b300843fa5af0a0795e375ddbb"),
-                    new PartDigest("synthetic_hirom_32mbit_8kb.5", "ef240bcfd51cde036679acdaf5cb86cb409bdc2e"),
-                    new PartDigest("synthetic_hirom_32mbit_8kb.6", "9ecb4f2bfbe304d619c530e96dec9799e89fbf62"),
-                    new PartDigest("synthetic_hirom_32mbit_8kb.7", "9639380f4dd1c3259bbb5454c2b4ee0c2837c004"),
-                    new PartDigest("synthetic_hirom_32mbit_8kb.8", "6010bd0ce291477affcd9abd4297dbfbaea3bdba")
+                    new PartDigest("synthetic_hirom_32mbit_8kb.1", "9bcfb06470fb31d4eac688b21601bb467d997400"),
+                    new PartDigest("synthetic_hirom_32mbit_8kb.2", "aa3b77c965f6cfda7029a7ab949f897b1e568af0"),
+                    new PartDigest("synthetic_hirom_32mbit_8kb.3", "890ac2895259b07f667c9bc3705f6663da46d398"),
+                    new PartDigest("synthetic_hirom_32mbit_8kb.4", "14e15890248686609ffe604cba0f41803ddf0d67"),
+                    new PartDigest("synthetic_hirom_32mbit_8kb.5", "d49447248aa76d8b5176ab43281ac3b607a578ff"),
+                    new PartDigest("synthetic_hirom_32mbit_8kb.6", "80587c0ce91a4fda71f8c9a6446ecfd83229ad35"),
+                    new PartDigest("synthetic_hirom_32mbit_8kb.7", "9ec30581cf7e4f25d7af1733959834727dcdad44"),
+                    new PartDigest("synthetic_hirom_32mbit_8kb.8", "acd1b1cbe36c6f37c62f119fb2ff68970565fb1e")
             )),
             Map.entry("hirom-32-sram8|SWC", List.of(
                     new PartDigest("synthetic_hirom_32mbit_8kb.1", "dddc591520dbb63afd6cb0f2070d24510d3dabad"),
@@ -355,10 +355,10 @@ public final class CrossFormatExpectations {
                     new PartDigest("synthetic_lorom_16mbit_0kb.4gm", "f8404bf8e67be5ef2a9e2f4c144843b6ecfeccfa")
             )),
             Map.entry("lorom-16-chipset-f6|FIG", List.of(
-                    new PartDigest("synthetic_lorom_16mbit_0kb_chipf6.1", "929a9bfddda4e3877d539cd75fd22f7822302533"),
-                    new PartDigest("synthetic_lorom_16mbit_0kb_chipf6.2", "6976881a79aff3c13147ab1454a0a1552ed7188b"),
-                    new PartDigest("synthetic_lorom_16mbit_0kb_chipf6.3", "e0ab6da1dc30e79dcbc25e46a4b78ae2d4d1906d"),
-                    new PartDigest("synthetic_lorom_16mbit_0kb_chipf6.4", "ea0193e9b54598b38c035653fd71ee591458e974")
+                    new PartDigest("synthetic_lorom_16mbit_0kb_chipf6.1", "fa4229459605c88871cdc7906fcdaab15ed9e413"),
+                    new PartDigest("synthetic_lorom_16mbit_0kb_chipf6.2", "4fc9e6cb8d0817cc9849645ef2f640ffe33506e3"),
+                    new PartDigest("synthetic_lorom_16mbit_0kb_chipf6.3", "4f31944422f2b789640aa9f7568d6e95384ef29f"),
+                    new PartDigest("synthetic_lorom_16mbit_0kb_chipf6.4", "01e7c63ee257e980e706ef7c22f49370e4f50295")
             )),
             Map.entry("lorom-16-chipset-f6|SWC", List.of(
                     new PartDigest("synthetic_lorom_16mbit_0kb_chipf6.1", "2b056b4ac62093598ab4737f7d44815f4f6348ca"),
@@ -463,14 +463,14 @@ public final class CrossFormatExpectations {
                     new PartDigest("synthetic_lorom_32mbit_0kb.8gm", "3adb6718ff9ffc191b8f428fa325491bf024d15d")
             )),
             Map.entry("exhirom-40|FIG", List.of(
-                    new PartDigest("synthetic_exhirom_40mbit_0kb.1", "03619611794148a5e82e457b92011c8819735708"),
-                    new PartDigest("synthetic_exhirom_40mbit_0kb.2", "7c7e174fbd24b9503e3c4dda48bbaedd1dd03049"),
-                    new PartDigest("synthetic_exhirom_40mbit_0kb.3", "b232439084b92c918c978bff243c07a9388da7c0"),
-                    new PartDigest("synthetic_exhirom_40mbit_0kb.4", "1258cd69fe3852d0eeef165f03f0ba00ccf1b7e8"),
-                    new PartDigest("synthetic_exhirom_40mbit_0kb.5", "1abdada231116ad0cf9b571ef6cd32fd00834aef"),
-                    new PartDigest("synthetic_exhirom_40mbit_0kb.6", "807671fc96d9a8104256fbbd30e48c613b0822cd"),
-                    new PartDigest("synthetic_exhirom_40mbit_0kb.7", "08a7987ce21a0ed0928992202761b3e1f500f96f"),
-                    new PartDigest("synthetic_exhirom_40mbit_0kb.8", "98948e94d6a58ca93b64f0aea4735beb6e499576")
+                    new PartDigest("synthetic_exhirom_40mbit_0kb.1", "28412a79522bb634172c7a314a1228d06b6fcc2b"),
+                    new PartDigest("synthetic_exhirom_40mbit_0kb.2", "3c8b1a58f422162fe6b09dec8bea33cfaf45c0ad"),
+                    new PartDigest("synthetic_exhirom_40mbit_0kb.3", "969e0386098a74f8b20545eb097ddb370ea392e6"),
+                    new PartDigest("synthetic_exhirom_40mbit_0kb.4", "f5d2c0872ae06a98f0eec524757b192b6d3d5dd5"),
+                    new PartDigest("synthetic_exhirom_40mbit_0kb.5", "9ae6057d1696d9126c574678965cb21b9e8f529a"),
+                    new PartDigest("synthetic_exhirom_40mbit_0kb.6", "b3cdf79e2679420a90bb07002e4d716f323e9bf0"),
+                    new PartDigest("synthetic_exhirom_40mbit_0kb.7", "304dd6f5ba191f4147372dce91638c92662ba9a2"),
+                    new PartDigest("synthetic_exhirom_40mbit_0kb.8", "a83b08e9efc629cb4baaa37da61b0bc4bf5a73e0")
             )),
             Map.entry("exhirom-40|SWC", List.of(
                     new PartDigest("synthetic_exhirom_40mbit_0kb.1", "a1f69ed66328ba6b06f831d87de1ebc944934580"),
@@ -483,14 +483,14 @@ public final class CrossFormatExpectations {
                     new PartDigest("synthetic_exhirom_40mbit_0kb.8", "366a5166e2bb83c41f57e41aade8827d20be582d")
             )),
             Map.entry("exhirom-48|FIG", List.of(
-                    new PartDigest("synthetic_exhirom_48mbit_0kb.1", "5830d81b37614d07678f3c7b84435e89fb684ee3"),
-                    new PartDigest("synthetic_exhirom_48mbit_0kb.2", "084f8f617ea5bfd52d40e32f03fde6edfeffe0e9"),
-                    new PartDigest("synthetic_exhirom_48mbit_0kb.3", "65ccee0ef6022b3f9555036f6ab635cb69101fe6"),
-                    new PartDigest("synthetic_exhirom_48mbit_0kb.4", "204d5de4745cf63e3a663b43e0675dea22755ed8"),
-                    new PartDigest("synthetic_exhirom_48mbit_0kb.5", "9d3b4367ba2c8afd4834a3eafb4874b70862d86a"),
-                    new PartDigest("synthetic_exhirom_48mbit_0kb.6", "2c3cf6b8483e2c0d4519d12d032d4ee3c0de1e6e"),
-                    new PartDigest("synthetic_exhirom_48mbit_0kb.7", "41628628b6bd4a0ad6f7820d6149d361700f8c0f"),
-                    new PartDigest("synthetic_exhirom_48mbit_0kb.8", "5cc5cd0b94fd7ae87789498162141ac2b079e44a")
+                    new PartDigest("synthetic_exhirom_48mbit_0kb.1", "fbcb07a5e67371f2c3e54792050043d4e8c79dfe"),
+                    new PartDigest("synthetic_exhirom_48mbit_0kb.2", "c086cab2e18541a85117866b4c12924ea3cea6c4"),
+                    new PartDigest("synthetic_exhirom_48mbit_0kb.3", "3250382a640cef65d8539b392eabd58cbbc84f47"),
+                    new PartDigest("synthetic_exhirom_48mbit_0kb.4", "6fb48af1f4409306341afb5dafe6f6a9dfbccf12"),
+                    new PartDigest("synthetic_exhirom_48mbit_0kb.5", "6abb690408236117322fc356f6199c0d076df4bd"),
+                    new PartDigest("synthetic_exhirom_48mbit_0kb.6", "998c15b5b833a8c9a264735300c65f5e4936dbb2"),
+                    new PartDigest("synthetic_exhirom_48mbit_0kb.7", "4a85707e904a3a18759fe7093a09aa3fc1c93592"),
+                    new PartDigest("synthetic_exhirom_48mbit_0kb.8", "8f29f894b603ed6d019279a367d65fc859479248")
             )),
             Map.entry("exhirom-48|SWC", List.of(
                     new PartDigest("synthetic_exhirom_48mbit_0kb.1", "1443ffa03dd3bd9572a49b9103ccb058a77c3d11"),
@@ -503,14 +503,14 @@ public final class CrossFormatExpectations {
                     new PartDigest("synthetic_exhirom_48mbit_0kb.8", "a534682d024808905470fb6052650eb98997ec6a")
             )),
             Map.entry("exhirom-64|FIG", List.of(
-                    new PartDigest("synthetic_exhirom_64mbit_0kb.1", "3629ce1bc8261d584a8797da28868d1f394876ee"),
-                    new PartDigest("synthetic_exhirom_64mbit_0kb.2", "06cfd097b921c88d80755f9e4a048ebc65b46366"),
-                    new PartDigest("synthetic_exhirom_64mbit_0kb.3", "d76c8db12c0d1eba942bd66baa250a4f4f630846"),
-                    new PartDigest("synthetic_exhirom_64mbit_0kb.4", "1d06ce5d481385c6beaac3f4a1dc96a591c993b0"),
-                    new PartDigest("synthetic_exhirom_64mbit_0kb.5", "2faada9ef69e97b5d504cd13f8134fac797b5b67"),
-                    new PartDigest("synthetic_exhirom_64mbit_0kb.6", "d61159a07e137f29bb4f952483fccc3ba2a63313"),
-                    new PartDigest("synthetic_exhirom_64mbit_0kb.7", "e8acc72130cbb0fdac1907048f0a27c16dc17365"),
-                    new PartDigest("synthetic_exhirom_64mbit_0kb.8", "c978df62e838f39387fa6625df54582ecf664a82")
+                    new PartDigest("synthetic_exhirom_64mbit_0kb.1", "2dbcc94a4964225f288fd5f6b6701b8825c319ea"),
+                    new PartDigest("synthetic_exhirom_64mbit_0kb.2", "466c053e50c6ae93ed7f70020ad97f7a60cf4b65"),
+                    new PartDigest("synthetic_exhirom_64mbit_0kb.3", "95c970e6b8f09f5a367ec0651025a705c99b0bef"),
+                    new PartDigest("synthetic_exhirom_64mbit_0kb.4", "306bd26352f30b3edb4ed9090e547c099ba75347"),
+                    new PartDigest("synthetic_exhirom_64mbit_0kb.5", "87f928d85ae77334f59cca8b3d6b2f915923abee"),
+                    new PartDigest("synthetic_exhirom_64mbit_0kb.6", "fdc30bc6260d865c9852610394025a05a28e2d70"),
+                    new PartDigest("synthetic_exhirom_64mbit_0kb.7", "099979d309e86b6255160d6f4fc2f1f148d2b1be"),
+                    new PartDigest("synthetic_exhirom_64mbit_0kb.8", "c8c843e7e067130f2e2f3df95b2824f5069adabc")
             )),
             Map.entry("exhirom-64|SWC", List.of(
                     new PartDigest("synthetic_exhirom_64mbit_0kb.1", "884621b291d36dbd2486ab365ba8319d4d81aec0"),
@@ -543,14 +543,14 @@ public final class CrossFormatExpectations {
                     new PartDigest("synthetic_lorom_96mbit_0kb.8", "b917ceb603c568ba1b91dbadc50b94f3d8f49eb2")
             )),
             Map.entry("real-chrono-trigger-32|FIG", List.of(
-                    new PartDigest("Chrono Trigger (USA).1", "f9bf27e362777e50cb42ea2fc2c24e450b4b3c4b"),
-                    new PartDigest("Chrono Trigger (USA).2", "ab66d6088bac23caeb16cefce347b0bdf84f6d68"),
-                    new PartDigest("Chrono Trigger (USA).3", "44f66a73ff1d6ade604511f9981c9544c0674447"),
-                    new PartDigest("Chrono Trigger (USA).4", "47eac7aac4e5b70ea22f119ba82080ce181e8b54"),
-                    new PartDigest("Chrono Trigger (USA).5", "c827b8db0df74b2f6453a63cc18fab5b83f1195f"),
-                    new PartDigest("Chrono Trigger (USA).6", "2a97f9fad8a89cbe74d96dcb54d2bbbfaac1d803"),
-                    new PartDigest("Chrono Trigger (USA).7", "d6a08abc766ac7c800578427dc4ce385c211964b"),
-                    new PartDigest("Chrono Trigger (USA).8", "2deedfb642562eab5b1bbbbbc2f1442e0dd319ab")
+                    new PartDigest("Chrono Trigger (USA).1", "9475152c9ecc26bad5d87e91f0adab53fe4d8954"),
+                    new PartDigest("Chrono Trigger (USA).2", "98e48b85e64756baeacff3c2110e10db34364c3b"),
+                    new PartDigest("Chrono Trigger (USA).3", "c3181aeae77947a6fcf664b4278e1f1dbb6c1945"),
+                    new PartDigest("Chrono Trigger (USA).4", "3c82717a36b560c069036657ba0cc8f842822b48"),
+                    new PartDigest("Chrono Trigger (USA).5", "420b57179f348e4888768ae4bba963e3663c18e4"),
+                    new PartDigest("Chrono Trigger (USA).6", "1a1e30120f030ce786ee85c3f25009be922ee242"),
+                    new PartDigest("Chrono Trigger (USA).7", "67f30b376e6127592ea43cf7f63c696aa3eb28c5"),
+                    new PartDigest("Chrono Trigger (USA).8", "4704b6b6c0f9236ba233b21cdd145dbd3188d936")
             )),
             Map.entry("real-chrono-trigger-32|SWC", List.of(
                     new PartDigest("Chrono Trigger (USA).1", "295df1ed70e712b432aa49d331cf1845f012f146"),
@@ -582,8 +582,8 @@ public final class CrossFormatExpectations {
                     new PartDigest("Super Mario World (USA).1gm", "f2c1721c1005acf89daad86d048f30105a11342c")
             )),
             Map.entry("real-super-bomberman-2-8|FIG", List.of(
-                    new PartDigest("Super Bomberman 2 (USA).1", "4fb24a4ae1a2e5b6567a931359743965dd557e6e"),
-                    new PartDigest("Super Bomberman 2 (USA).2", "f21b59bcdf4092398956691ded46a697f30e8c61")
+                    new PartDigest("Super Bomberman 2 (USA).1", "9f011bb21345cfa6d8992b483a22c6836cd6d976"),
+                    new PartDigest("Super Bomberman 2 (USA).2", "93569580402ad88ecaeb9020e446784eb66ee2f6")
             )),
             Map.entry("real-super-bomberman-2-8|SWC", List.of(
                     new PartDigest("Super Bomberman 2 (USA).1", "baf8553f6c87c9fb24d15af8b892b58c36211c17"),
@@ -596,10 +596,10 @@ public final class CrossFormatExpectations {
                     new PartDigest("Super Bomberman 2 (USA).4gm", "e7d6d176598cec6322b60c6967c31fc92a668047")
             )),
             Map.entry("real-art-of-fighting-16|FIG", List.of(
-                    new PartDigest("Art of Fighting (USA).1", "336c396e581424c1457bdb144d8e3e539d94b9cc"),
-                    new PartDigest("Art of Fighting (USA).2", "93b78a95b2b1f2520c67f18923112fc239aef0c0"),
-                    new PartDigest("Art of Fighting (USA).3", "55ce0fefed3462ebc55f422480b5d7c775456013"),
-                    new PartDigest("Art of Fighting (USA).4", "7523e16ee3d039448eb5ec8e0ae711e3aa55af07")
+                    new PartDigest("Art of Fighting (USA).1", "0d52677fe155ff0b2ea88d405d37e7daa31cc710"),
+                    new PartDigest("Art of Fighting (USA).2", "193ff92c6eeb109e40fd72b51982af8f3c2a3855"),
+                    new PartDigest("Art of Fighting (USA).3", "b714b938c7b75423936a895650a9003a55dd3743"),
+                    new PartDigest("Art of Fighting (USA).4", "d9f313dc7a476b95f25c2f3491dc7c81044aa273")
             )),
             Map.entry("real-art-of-fighting-16|SWC", List.of(
                     new PartDigest("Art of Fighting (USA).1", "c5879c35b07ee9f10468b22b14be299feaa9390a"),
@@ -616,14 +616,14 @@ public final class CrossFormatExpectations {
                     new PartDigest("Art of Fighting (USA).6gm", "dddee2d5fe9e4842233c336b56c673c24b8f5e87")
             )),
             Map.entry("real-street-fighter-ii-turbo-20|FIG", List.of(
-                    new PartDigest("Street Fighter II Turbo (USA) (Rev 1).1", "57cb024abc4440161c9100030279c428fbaf2719"),
-                    new PartDigest("Street Fighter II Turbo (USA) (Rev 1).2", "e8060756232ef14da21a05beb8eb00f9f699e30d"),
-                    new PartDigest("Street Fighter II Turbo (USA) (Rev 1).3", "fc33b08ea44e65b8afd67935342551c8af409ee7"),
-                    new PartDigest("Street Fighter II Turbo (USA) (Rev 1).4", "c39a91d4ca11b37117f99fc28526812721ba8774"),
-                    new PartDigest("Street Fighter II Turbo (USA) (Rev 1).5", "fb266455ffe7ef4295b58bc3ee5354a87f35cf0f"),
-                    new PartDigest("Street Fighter II Turbo (USA) (Rev 1).6", "57cb024abc4440161c9100030279c428fbaf2719"),
-                    new PartDigest("Street Fighter II Turbo (USA) (Rev 1).7", "e8060756232ef14da21a05beb8eb00f9f699e30d"),
-                    new PartDigest("Street Fighter II Turbo (USA) (Rev 1).8", "3232596906e92b74a7ec5dc864e1b9352600c6e0")
+                    new PartDigest("Street Fighter II Turbo (USA) (Rev 1).1", "def6b30731d978455998afd209d3c27a590907c0"),
+                    new PartDigest("Street Fighter II Turbo (USA) (Rev 1).2", "7fc523683363c6515ee84b851b4f8202454c7ada"),
+                    new PartDigest("Street Fighter II Turbo (USA) (Rev 1).3", "011f5e9a9f7530f15591bbb1c60c9fab14ae035d"),
+                    new PartDigest("Street Fighter II Turbo (USA) (Rev 1).4", "6a3232b6b35ca519fee374b48a3394ca2ab82b7e"),
+                    new PartDigest("Street Fighter II Turbo (USA) (Rev 1).5", "930a4aecbf4f1830a45e28f912acfc22b411c73a"),
+                    new PartDigest("Street Fighter II Turbo (USA) (Rev 1).6", "def6b30731d978455998afd209d3c27a590907c0"),
+                    new PartDigest("Street Fighter II Turbo (USA) (Rev 1).7", "7fc523683363c6515ee84b851b4f8202454c7ada"),
+                    new PartDigest("Street Fighter II Turbo (USA) (Rev 1).8", "4f194ebffd25d7ba2af6a07ae6e24989d77df207")
             )),
             Map.entry("real-street-fighter-ii-turbo-20|SWC", List.of(
                     new PartDigest("Street Fighter II Turbo (USA) (Rev 1).1", "3ea73be3cd94c288dab0ad6d78f2d4423751f5af"),
@@ -662,10 +662,10 @@ public final class CrossFormatExpectations {
                     new PartDigest("Breath of Fire (USA).4gm", "bf6ba02b0096971b887c0987e40f7baca70f56f7")
             )),
             Map.entry("real-actraiser-2-12|FIG", List.of(
-                    new PartDigest("ActRaiser 2 (USA).1", "d336e10431dcb1da4682db255dc1898b016ec99b"),
-                    new PartDigest("ActRaiser 2 (USA).2", "88bd8647cb1d8e2b7765d4fe7780a609727e6da2"),
-                    new PartDigest("ActRaiser 2 (USA).3", "b26b61631dbc4af560ce6fb6823c0e0166c53345"),
-                    new PartDigest("ActRaiser 2 (USA).4", "4d15ca2b5836df1148a136573ef658319f506b46")
+                    new PartDigest("ActRaiser 2 (USA).1", "76b7e984fdacac0a199e135070c77998b411a419"),
+                    new PartDigest("ActRaiser 2 (USA).2", "1a3b0a3ce3604ff104e00ffa01b91132af69ccd8"),
+                    new PartDigest("ActRaiser 2 (USA).3", "c7dd6612198ba21a859a17517b274f95d9eb75bd"),
+                    new PartDigest("ActRaiser 2 (USA).4", "4dfa9afdb5b21bda279587845eabfb40269fec2c")
             )),
             Map.entry("real-actraiser-2-12|SWC", List.of(
                     new PartDigest("ActRaiser 2 (USA).1", "5cfc920a11a50010446930408417de113de82219"),
@@ -680,14 +680,14 @@ public final class CrossFormatExpectations {
                     new PartDigest("ActRaiser 2 (USA).4gm", "49f8ceca08f4eac359bed891b0bf421f9cb349cd")
             )),
             Map.entry("real-tales-of-phantasia-lcase-48|FIG", List.of(
-                    new PartDigest("Tales of Phantasia (J) T+Eng v1.2 DeJap [LCase].1", "d5f9bfb7f25dac7dd4c31d0df642fb288c7f38da"),
-                    new PartDigest("Tales of Phantasia (J) T+Eng v1.2 DeJap [LCase].2", "88bf2045633abd0d8d380ec3856048f67560d475"),
-                    new PartDigest("Tales of Phantasia (J) T+Eng v1.2 DeJap [LCase].3", "256aafa86dbc49f6b798c271c5d68d2f33520f66"),
-                    new PartDigest("Tales of Phantasia (J) T+Eng v1.2 DeJap [LCase].4", "d09af5ddb4e14fc1be27e2899c382f1a2637cbac"),
-                    new PartDigest("Tales of Phantasia (J) T+Eng v1.2 DeJap [LCase].5", "e63167100aaeedda6cd4b20185acbb383d0dd57d"),
-                    new PartDigest("Tales of Phantasia (J) T+Eng v1.2 DeJap [LCase].6", "92790e13044a9d8878736b11911890f53589b871"),
-                    new PartDigest("Tales of Phantasia (J) T+Eng v1.2 DeJap [LCase].7", "6a82c9184872dd33f15970739b6e995167114b06"),
-                    new PartDigest("Tales of Phantasia (J) T+Eng v1.2 DeJap [LCase].8", "fafbbb298b914205497eaa0cbfa1010e991db640")
+                    new PartDigest("Tales of Phantasia (J) T+Eng v1.2 DeJap [LCase].1", "553e0c21cc68dadeb4bf87d8926a253a607ada75"),
+                    new PartDigest("Tales of Phantasia (J) T+Eng v1.2 DeJap [LCase].2", "8c0c3806a12e6c607d5370a55a19d3189eba45cd"),
+                    new PartDigest("Tales of Phantasia (J) T+Eng v1.2 DeJap [LCase].3", "f8c1477184839dce242bebeebef2dfbd7b917328"),
+                    new PartDigest("Tales of Phantasia (J) T+Eng v1.2 DeJap [LCase].4", "2512f293c75149afd42395a054c412f003e4ae0f"),
+                    new PartDigest("Tales of Phantasia (J) T+Eng v1.2 DeJap [LCase].5", "3503e129ea4fd485d639089fdc357ebd102ca13a"),
+                    new PartDigest("Tales of Phantasia (J) T+Eng v1.2 DeJap [LCase].6", "12309d0830a381d72beaea48bdb27c26ec8e917b"),
+                    new PartDigest("Tales of Phantasia (J) T+Eng v1.2 DeJap [LCase].7", "45c357accd83643f534946dcf0fd95f16e4427d4"),
+                    new PartDigest("Tales of Phantasia (J) T+Eng v1.2 DeJap [LCase].8", "e0caef4f05acef67066f15ba52b2257e827d3e98")
             )),
             Map.entry("real-tales-of-phantasia-lcase-48|SWC", List.of(
                     new PartDigest("Tales of Phantasia (J) T+Eng v1.2 DeJap [LCase].1", "1e6a3384f684862e1f87e68658f3e98774d76725"),
@@ -720,14 +720,14 @@ public final class CrossFormatExpectations {
                     new PartDigest("Bahamut Lagoon (J) T+Eng v1.2 Near.8", "1525926048b3cae743e7e648481c23e330e4ea18")
             )),
             Map.entry("real-trials-of-mana-48|FIG", List.of(
-                    new PartDigest("Trials of Mana (World) (Rev 1) (Collection of Mana).1", "a2b7c0ec825d7e207173fbdfdce0942166a1e8f0"),
-                    new PartDigest("Trials of Mana (World) (Rev 1) (Collection of Mana).2", "526c073dc3f33ab4423ab1095e4b57640e25ef3e"),
-                    new PartDigest("Trials of Mana (World) (Rev 1) (Collection of Mana).3", "e95bb44fa9c9ac3c83041594e9e7eee7e7a8621f"),
-                    new PartDigest("Trials of Mana (World) (Rev 1) (Collection of Mana).4", "7aec365a529f11a16479406ffec4b56996a7c45a"),
-                    new PartDigest("Trials of Mana (World) (Rev 1) (Collection of Mana).5", "40272ebe7d9e96241c7bfc1fe10b9c893113aade"),
-                    new PartDigest("Trials of Mana (World) (Rev 1) (Collection of Mana).6", "89d6dbbbfacfd5646c896eedbfc655514137bf90"),
-                    new PartDigest("Trials of Mana (World) (Rev 1) (Collection of Mana).7", "abf12c9f8082c53cde5935ed9789db783282c85f"),
-                    new PartDigest("Trials of Mana (World) (Rev 1) (Collection of Mana).8", "bf123649c03f79c4194488c10361800c3d004981")
+                    new PartDigest("Trials of Mana (World) (Rev 1) (Collection of Mana).1", "cb8e7b25543961c70cfa0ebdc3c1d3ebdf45bf7b"),
+                    new PartDigest("Trials of Mana (World) (Rev 1) (Collection of Mana).2", "23c83047c156c30b61d4f0cb9511596dc73e883e"),
+                    new PartDigest("Trials of Mana (World) (Rev 1) (Collection of Mana).3", "ec4b774157a92fb8c83804572c33122914788c2c"),
+                    new PartDigest("Trials of Mana (World) (Rev 1) (Collection of Mana).4", "8f9e8c5877af664fab27d787a1847b8f806c6de1"),
+                    new PartDigest("Trials of Mana (World) (Rev 1) (Collection of Mana).5", "2c2c40bc3c12804462f02a5ad8dff6a13828172b"),
+                    new PartDigest("Trials of Mana (World) (Rev 1) (Collection of Mana).6", "808351f46690ada8f035a1fbd8f6f5f0772a1be7"),
+                    new PartDigest("Trials of Mana (World) (Rev 1) (Collection of Mana).7", "c3214db9c483eaa1a55d0233d43656c3b70d71ad"),
+                    new PartDigest("Trials of Mana (World) (Rev 1) (Collection of Mana).8", "0700c371e89ef6c815263121115c2821123e1721")
             )),
             Map.entry("real-trials-of-mana-48|SWC", List.of(
                     new PartDigest("Trials of Mana (World) (Rev 1) (Collection of Mana).1", "0cbdef3f7252889b8f690404bd3193d965ea257d"),
@@ -740,14 +740,14 @@ public final class CrossFormatExpectations {
                     new PartDigest("Trials of Mana (World) (Rev 1) (Collection of Mana).8", "b0e3d9a6e9bad9588d57cf95f5b52a682e0e4d63")
             )),
             Map.entry("real-dq3-rod-merida|FIG", List.of(
-                    new PartDigest("Dragon Quest III - Soshite Densetsu e... (J) T+Eng v1.0c Rod Merida.1", "b89d50c814b8d883bc2e9c85a1d312507bebf89d"),
-                    new PartDigest("Dragon Quest III - Soshite Densetsu e... (J) T+Eng v1.0c Rod Merida.2", "eb75ed573cd73397d15cccde6ae2051b32df3387"),
-                    new PartDigest("Dragon Quest III - Soshite Densetsu e... (J) T+Eng v1.0c Rod Merida.3", "a1dd337096598c47fdf91fd60f0c682b29dc6a92"),
-                    new PartDigest("Dragon Quest III - Soshite Densetsu e... (J) T+Eng v1.0c Rod Merida.4", "45168508294d94d6644549792f2cf061acd3a954"),
-                    new PartDigest("Dragon Quest III - Soshite Densetsu e... (J) T+Eng v1.0c Rod Merida.5", "44fc70826543c89b24e99fa2a5d681e98e142855"),
-                    new PartDigest("Dragon Quest III - Soshite Densetsu e... (J) T+Eng v1.0c Rod Merida.6", "8b6142a9616d124f6e661c02fe976aa50c73b360"),
-                    new PartDigest("Dragon Quest III - Soshite Densetsu e... (J) T+Eng v1.0c Rod Merida.7", "53ccbc49a0c2dd8986747361fc391e6004be55e8"),
-                    new PartDigest("Dragon Quest III - Soshite Densetsu e... (J) T+Eng v1.0c Rod Merida.8", "63f4618c8b5e156c907cfcb1e4b6b21fed5b7a72")
+                    new PartDigest("Dragon Quest III - Soshite Densetsu e... (J) T+Eng v1.0c Rod Merida.1", "a48a431979d199c6a461a710b98bd93eda194742"),
+                    new PartDigest("Dragon Quest III - Soshite Densetsu e... (J) T+Eng v1.0c Rod Merida.2", "7fdb574911a3a6908cb9733957b1bc9d077b8a16"),
+                    new PartDigest("Dragon Quest III - Soshite Densetsu e... (J) T+Eng v1.0c Rod Merida.3", "bb303b3bc21766be0824dfee0cc2a76e77ad5f5d"),
+                    new PartDigest("Dragon Quest III - Soshite Densetsu e... (J) T+Eng v1.0c Rod Merida.4", "f34e2918e531ccf48e42b6607c402683375addf6"),
+                    new PartDigest("Dragon Quest III - Soshite Densetsu e... (J) T+Eng v1.0c Rod Merida.5", "c1ee6210277949ebf27a198b004e901fe0f9b332"),
+                    new PartDigest("Dragon Quest III - Soshite Densetsu e... (J) T+Eng v1.0c Rod Merida.6", "3b3962a7ef9f8aba9b24c5cec5055dd0becee8b5"),
+                    new PartDigest("Dragon Quest III - Soshite Densetsu e... (J) T+Eng v1.0c Rod Merida.7", "6f5888965da906fa9f318fc51a44e2afa4b0f2f6"),
+                    new PartDigest("Dragon Quest III - Soshite Densetsu e... (J) T+Eng v1.0c Rod Merida.8", "89952f86e8560e94118b92436f0bab95e2a4c8dc")
             )),
             Map.entry("real-dq3-rod-merida|SWC", List.of(
                     new PartDigest("Dragon Quest III - Soshite Densetsu e... (J) T+Eng v1.0c Rod Merida.1", "51532de5f77d0e30a8a45387f8f5e3fdddbc39f7"),
@@ -800,14 +800,14 @@ public final class CrossFormatExpectations {
                     new PartDigest("Wizardry VI - Kindan no Mahitsu (J) T-Eng v0.99a TiCo.8", "ebef5959c7a4315890a2468149d5b3fad70f054b")
             )),
             Map.entry("real-daikaijuu-monogatari-2|FIG", List.of(
-                    new PartDigest("Daikaijuu Monogatari II (J) T+Eng v0.90 Dynamic-Designs.1", "efd7cc4cf9ea80fb7822ccf9af0263fb4a64834b"),
-                    new PartDigest("Daikaijuu Monogatari II (J) T+Eng v0.90 Dynamic-Designs.2", "75d636a7586ef5e5ee8b4fe0cb3b13d7fda95723"),
-                    new PartDigest("Daikaijuu Monogatari II (J) T+Eng v0.90 Dynamic-Designs.3", "539fc4ae8c391860118d478ff3bfa4e5ffe2be45"),
-                    new PartDigest("Daikaijuu Monogatari II (J) T+Eng v0.90 Dynamic-Designs.4", "721b7a7e2b44725d32e40b724f07058b66360b43"),
-                    new PartDigest("Daikaijuu Monogatari II (J) T+Eng v0.90 Dynamic-Designs.5", "b5b2ed179cd45c511a87540ae3401fa3bccb0835"),
-                    new PartDigest("Daikaijuu Monogatari II (J) T+Eng v0.90 Dynamic-Designs.6", "d8d7e2ee1813fd1b2eb922095476aaf58aef99f3"),
-                    new PartDigest("Daikaijuu Monogatari II (J) T+Eng v0.90 Dynamic-Designs.7", "03a8f8929ac4a6f448fadef3809b6ff0e7d39171"),
-                    new PartDigest("Daikaijuu Monogatari II (J) T+Eng v0.90 Dynamic-Designs.8", "2ae5a714184a9719cee622dedd3684e1a806c826")
+                    new PartDigest("Daikaijuu Monogatari II (J) T+Eng v0.90 Dynamic-Designs.1", "5cb100a22c96d5aa3ba796f54f7a5eb2645215b8"),
+                    new PartDigest("Daikaijuu Monogatari II (J) T+Eng v0.90 Dynamic-Designs.2", "93a19d644fd4e12cd14dcca96d9b295799966587"),
+                    new PartDigest("Daikaijuu Monogatari II (J) T+Eng v0.90 Dynamic-Designs.3", "fb129a75e6ac7a61123f4f86029bd7f8cad1206f"),
+                    new PartDigest("Daikaijuu Monogatari II (J) T+Eng v0.90 Dynamic-Designs.4", "44c08ac79c69715780026fdd416696ff9c29b6c4"),
+                    new PartDigest("Daikaijuu Monogatari II (J) T+Eng v0.90 Dynamic-Designs.5", "7188d0a4086c4874ac699a69c3a7c124da649955"),
+                    new PartDigest("Daikaijuu Monogatari II (J) T+Eng v0.90 Dynamic-Designs.6", "7e5478d304d4792efebc138dd5045f5243fa90a9"),
+                    new PartDigest("Daikaijuu Monogatari II (J) T+Eng v0.90 Dynamic-Designs.7", "ccab477af752c66acb0f3c0ecbe8abc25bf20771"),
+                    new PartDigest("Daikaijuu Monogatari II (J) T+Eng v0.90 Dynamic-Designs.8", "f883a1d2a202f1e07f1b387c8707a35fe5360110")
             )),
             Map.entry("real-daikaijuu-monogatari-2|SWC", List.of(
                     new PartDigest("Daikaijuu Monogatari II (J) T+Eng v0.90 Dynamic-Designs.1", "5333f1e60866d17e9bf2d1a847c2195a203bb155"),
@@ -840,14 +840,14 @@ public final class CrossFormatExpectations {
                     new PartDigest("Star Ocean (J) T+Eng, SDD1 Patched v1 DeJap, SDD1 v1 Neviksti.8", "e047ecc0fbb20025c1ad48e31e561bcc419a6ed0")
             )),
             Map.entry("real-sf96sfa2-body-as-sfc|FIG", List.of(
-                    new PartDigest("SF96SFA2-body.1", "8988bc1a2a956cebc5d167be960153d1a03fb773"),
-                    new PartDigest("SF96SFA2-body.2", "c70dee8b2c288b93bd159b20291e86b345b1acb0"),
-                    new PartDigest("SF96SFA2-body.3", "d185fd76dbee592fb63aa38fdbaa5a382cc6159c"),
-                    new PartDigest("SF96SFA2-body.4", "12e225166c1d6bd6b50ff43be4a6b13ad7d9bf75"),
-                    new PartDigest("SF96SFA2-body.5", "16f7d8eebd4b77a845ff15c1aba2a2e08e384ce0"),
-                    new PartDigest("SF96SFA2-body.6", "036200e2e76ffb9e1a25252db933924d3defd891"),
-                    new PartDigest("SF96SFA2-body.7", "dabc716ed8182d6a7b160078fd4d16fca54446f2"),
-                    new PartDigest("SF96SFA2-body.8", "c4ee8c094442481ee32d0e013cd40bec2fe46477")
+                    new PartDigest("SF96SFA2-body.1", "5d3f7aa1f565cdeacd5ce69f4856eed2345579b0"),
+                    new PartDigest("SF96SFA2-body.2", "2ef27690b6f91ea5d4d22eb691731bbcab59a13c"),
+                    new PartDigest("SF96SFA2-body.3", "cc60ecc5a050ddc696b99ceab0fb0fc7a7cbdfbf"),
+                    new PartDigest("SF96SFA2-body.4", "c992f8c302b58a84f8d9772c32bd987f2612d244"),
+                    new PartDigest("SF96SFA2-body.5", "28cebcdf94ae9d704d4816a293f6ff0897d16e73"),
+                    new PartDigest("SF96SFA2-body.6", "1a40e5cc9f311799b94e6e276406f588a1d9ff44"),
+                    new PartDigest("SF96SFA2-body.7", "d03267c24b2a8d6068e444dc388c966e38f978dd"),
+                    new PartDigest("SF96SFA2-body.8", "0e09b5688231280a45ed9fe2512f238cf1800181")
             )),
             Map.entry("real-sf96sfa2-body-as-sfc|SWC", List.of(
                     new PartDigest("SF96SFA2-body.1", "cc4f4820116fee6eb28b54b4cadeb896ea9e1e51"),

@@ -56,48 +56,20 @@ class FigHeaderGeneratorTest {
         assertEquals(blocks, headerBlocks, "Size field should contain part size in 8KB blocks");
     }
 
-    @Property(tries = 100)
-    void dspFlagIsSetInEmulationBytesForDspRoms(@ForAll("dspRom") SnesRom rom) {
-        byte[] header = generator.generateHeader(rom, 512 * 1024, 0, true, (byte) 0x00);
+    @Test
+    void emulationBytesComeFromTheSramEncoder() {
+        // HiROM with 8 kB SRAM, first of several parts of 512 kB: 64 blocks, more files, HiROM, DD 82
+        SnesRom rom = FigSramEncoderTest.rom(RomType.HiROM, 8192, 0x02, false);
 
-        int emu1 = header[4] & 0xFF;
+        byte[] header = generator.generateHeader(rom, 512 * 1024, 0, false, (byte) 0x00);
 
-        if (rom.isHiRom()) {
-            assertEquals(0xF0, (emu1 & 0xF0), "DSP flag 0xF0 should be set in emu1 for HiROM DSP ROMs");
-        } else {
-            assertEquals(0x40, (emu1 & 0x40), "DSP flag 0x40 should be set in emu1 for LoROM DSP ROMs");
-        }
-    }
-
-    @Property(tries = 100)
-    void loRomWithNoSramHasCorrectEmulationBytes(@ForAll("loRomNoSram") SnesRom rom) {
-        byte[] header = generator.generateHeader(rom, 512 * 1024, 0, true, (byte) 0x00);
-
-        assertEquals((byte) 0x77, header[4], "LoROM without SRAM should have emu1 = 0x77");
-        assertEquals((byte) 0x83, header[5], "LoROM without SRAM should have emu2 = 0x83");
-    }
-
-    @Property(tries = 100)
-    void loRomWithSmallSramHasCorrectEmu2(@ForAll("loRomSmallSram") SnesRom rom) {
-        byte[] header = generator.generateHeader(rom, 512 * 1024, 0, true, (byte) 0x00);
-
-        assertEquals((byte) 0x80, header[5], "LoROM with SRAM <= 8KB should have emu2 = 0x80");
-    }
-
-    @Property(tries = 100)
-    void hiRomWithSramHasCorrectEmu1(@ForAll("hiRomWithSram") SnesRom rom) {
-        byte[] header = generator.generateHeader(rom, 512 * 1024, 0, true, (byte) 0x00);
-
-        int emu1 = header[4] & 0xFF;
-        assertEquals(0xDD, (emu1 & 0xDD), "HiROM with SRAM should have 0xDD bits set in emu1");
-    }
-
-    @Property(tries = 100)
-    void hiRomHasEmu2Bit0x02Set(@ForAll("hiRomRom") SnesRom rom) {
-        byte[] header = generator.generateHeader(rom, 512 * 1024, 0, true, (byte) 0x00);
-
-        int emu2 = header[5] & 0xFF;
-        assertEquals(0x02, (emu2 & 0x02), "HiROM should have 0x02 bit set in emu2");
+        byte[] expected = new byte[512];
+        expected[0] = 0x40;
+        expected[2] = 0x40;
+        expected[3] = (byte) 0x80;
+        expected[4] = (byte) 0xDD;
+        expected[5] = (byte) 0x82;
+        assertArrayEquals(expected, header);
     }
 
     @Property(tries = 100)
@@ -170,35 +142,6 @@ class FigHeaderGeneratorTest {
     }
 
     @Provide
-    Arbitrary<SnesRom> dspRom() {
-        return Arbitraries.oneOf(
-                RomDataGenerator.loRomData().map(data -> createRomWithDsp(data, RomType.LoROM)),
-                RomDataGenerator.hiRomData().map(data -> createRomWithDsp(data, RomType.HiROM))
-        );
-    }
-
-    @Provide
-    Arbitrary<SnesRom> loRomNoSram() {
-        return RomDataGenerator.loRomData().map(data ->
-                new SnesRom(data, RomType.LoROM, 0, "TEST ROM", false, 0x01, 0x00, 0x00, 0x0001, 0xFFFE)
-        );
-    }
-
-    @Provide
-    Arbitrary<SnesRom> loRomSmallSram() {
-        return RomDataGenerator.loRomData().map(data ->
-                new SnesRom(data, RomType.LoROM, 2048, "TEST ROM", false, 0x01, 0x00, 0x00, 0x0001, 0xFFFE)
-        );
-    }
-
-    @Provide
-    Arbitrary<SnesRom> hiRomWithSram() {
-        return RomDataGenerator.hiRomData().map(data ->
-                new SnesRom(data, RomType.HiROM, 8192, "TEST ROM", false, 0x01, 0x00, 0x00, 0x0001, 0xFFFE)
-        );
-    }
-
-    @Provide
     Arbitrary<Integer> splitPartIndex() {
         return Arbitraries.integers().between(0, 10);
     }
@@ -209,9 +152,5 @@ class FigHeaderGeneratorTest {
 
     private SnesRom createHiRomFromData(byte[] data) {
         return new SnesRom(data, RomType.HiROM, 0, "TEST ROM", false, 0x01, 0x00, 0x00, 0x0001, 0xFFFE);
-    }
-
-    private SnesRom createRomWithDsp(byte[] data, RomType type) {
-        return new SnesRom(data, type, 0, "TEST ROM", true, 0x01, 0x00, 0x00, 0x0001, 0xFFFE);
     }
 }
