@@ -45,6 +45,19 @@ class FigSramEncoderTest {
             "LoROM,     0, 0x13, 0x11, 0x02",
             "LoROM,     0, 0x14, 0x11, 0x02",
             "LoROM,  8192, 0x1A, 0x11, 0x02",
+            // SuperFX is the whole 0x1x range, not a list of known types, and HiROM makes no difference
+            "LoROM,     0, 0x10, 0x11, 0x02",
+            "LoROM,     0, 0x1F, 0x11, 0x02",
+            "HiROM,  8192, 0x15, 0x11, 0x02",
+            "LoROM,     0, 0x20, 0x77, 0x83",
+            "LoROM,     0, 0x95, 0x77, 0x83",
+            // Neither chip 0x04 nor 1 kB SRAM is a special case
+            "LoROM,     0, 0x04, 0x77, 0x83",
+            "LoROM,  1024, 0x02, 0x00, 0x00",
+            "LoROM, 65536, 0x02, 0x00, 0x00",
+            // The DSP types are three exact values
+            "LoROM,     0, 0x43, 0x77, 0x83",
+            "LoROM,     0, 0xF5, 0x77, 0x83",
             // Other chips (SA-1 0x35, S-DD1 0x45, ...) are not a DSP
             "LoROM, 32768, 0x35, 0x00, 0x00",
             "HiROM,  8192, 0xF9, 0xDD, 0x82",

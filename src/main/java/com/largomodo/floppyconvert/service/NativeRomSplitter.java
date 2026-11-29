@@ -184,20 +184,21 @@ public class NativeRomSplitter implements RomSplitter {
      * <p>
      * A name holds letters and digits only. ucon64 lets '-' through and writes '_' for a space, a dot and a
      * missing character, but the 8.3 name on the floppy keeps letters and digits only, so such a part would
-     * get another name on the disk than in the split, and the X of a small HiROM would leave index 6.
+     * get another name on the disk than in the split, and the X of a ROM below 10 Mbit would leave index 6.
      * Characters that are not letters or digits are therefore skipped, and a missing character is an X.
-     * For a file name that starts with 3 letters or digits the names are ucon64's.
+     * For a file name that starts with 3 letters or digits the names are ucon64's, except for a LoROM below
+     * 10 Mbit in several parts, which ucon64 does not name usably (see gd3PartName).
      *
      * @param sourceFileName full input file name including its extension
      * @param sizeBytes      size of the image being split; its Mbit count is the size digits of the name
      */
     private static FilenameProvider gd3Filenames(String sourceFileName, int sizeBytes) {
         return (workDir, baseName, partIndex, totalParts, rom) ->
-                workDir.resolve(gd3PartName(sourceFileName, sizeBytes, rom.isHiRom(), partIndex, totalParts) + ".078").toFile();
+                workDir.resolve(gd3PartName(sourceFileName, sizeBytes, partIndex, totalParts) + ".078").toFile();
     }
 
     // Package-private so the naming rules are testable without a split.
-    static String gd3PartName(String sourceFileName, int sizeBytes, boolean hiRom, int partIndex, int totalParts) {
+    static String gd3PartName(String sourceFileName, int sizeBytes, int partIndex, int totalParts) {
         boolean below10Mbit = sizeBytes < 10 * SnesConstants.MBIT;
         int stemLength = below10Mbit ? 6 : 7;
 
@@ -219,8 +220,9 @@ public class NativeRomSplitter implements RomSplitter {
         }
 
         // Below 10 Mbit the 6-character stem is padded with X before the part letter. For a HiROM this is ucon64's
-        // name (the firmware checks for the X). For a LoROM in several parts (9 Mbit only) ucon64 writes the letter
-        // past the end of the string, so both parts would get one name and the second would overwrite the first.
+        // name (the firmware checks for the X). For a LoROM in several parts (above 8 and below 10 Mbit) ucon64
+        // writes the letter past the end of the string, so both parts would get one name and the second would
+        // overwrite the first. The X for such a LoROM is our choice and is not verified on hardware.
         String separator = below10Mbit ? "X" : "";
         return upper + separator + (char) ('A' + partIndex);
     }
@@ -229,19 +231,9 @@ public class NativeRomSplitter implements RomSplitter {
         return s.length() > maxLength ? s.substring(0, maxLength) : s;
     }
 
-    // strnicmp semantics: comparison stops at the end of both strings, a shorter string only matches an equally short one
-    private static boolean startsWithIgnoreCase(String a, String b, int count) {
-        for (int i = 0; i < count; i++) {
-            char x = i < a.length() ? Character.toLowerCase(a.charAt(i)) : 0;
-            char y = i < b.length() ? Character.toLowerCase(b.charAt(i)) : 0;
-            if (x != y) {
-                return false;
-            }
-            if (x == 0) {
-                return true;
-            }
-        }
-        return true;
+    // name is never shorter than count, so a shorter source cannot match (as with ucon64's strnicmp)
+    private static boolean startsWithIgnoreCase(String name, String source, int count) {
+        return source.length() >= count && name.regionMatches(true, 0, source, 0, count);
     }
 
     /**

@@ -42,15 +42,16 @@ class CopierFormatTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"SF4SUP.078", "SF12ACTA.078", "SF8ABC_XA.078", "SF96SOEL.078", "sf4.078", "SF16CHRB.078"})
-    // Split output is collected by name, so the filter must accept every shape ucon64 writes, including the
+    @ValueSource(strings = {"SF4SUP.078", "SF12ACTA.078", "SF8ABCXA.078", "SF96SOEL.078", "sf4sup.078", "SF16CHR.078"})
+    // Split output is collected by name, so the filter must accept every shape the splitter writes, including the
     // unlettered single-part form.
-    void gd3SplitPartFilter_acceptsUcon64PartNames(String name) {
+    void gd3SplitPartFilter_acceptsOurPartNames(String name) {
         assertTrue(CopierFormat.GD3.getSplitPartFilter().test(new java.io.File(name)), name);
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"foo.078", "SF.078", "SF4SUP.079", "SF4TOOLONGNAME.078", "game.sfc"})
+    @ValueSource(strings = {"foo.078", "SF.078", "SF4SUP.079", "SF4TOOLONGNAME.078", "game.sfc",
+            "SF4SUPX078", "SF8ABCDEF.078", "SF4AB.078", "SFX4SUP.078", "SF8ABC_A.078"})
     void gd3SplitPartFilter_rejectsOtherFiles(String name) {
         assertFalse(CopierFormat.GD3.getSplitPartFilter().test(new java.io.File(name)), name);
     }

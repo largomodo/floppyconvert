@@ -57,6 +57,17 @@ class FigHeaderGeneratorTest {
     }
 
     @Test
+    void blockCountOfA4MbitPartNeedsTheHighByte() {
+        SnesRom rom = FigSramEncoderTest.rom(RomType.LoROM, 0, 0x00, false);
+
+        byte[] header = generator.generateHeader(rom, 4 * 1024 * 1024, 0, true, (byte) 0x00);
+
+        // 4 MB in 8 kB blocks is 512 = 0x0200, low byte first
+        assertEquals(0x00, header[0]);
+        assertEquals(0x02, header[1]);
+    }
+
+    @Test
     void emulationBytesComeFromTheSramEncoder() {
         // HiROM with 8 kB SRAM, first of several parts of 512 kB: 64 blocks, more files, HiROM, DD 82
         SnesRom rom = FigSramEncoderTest.rom(RomType.HiROM, 8192, 0x02, false);

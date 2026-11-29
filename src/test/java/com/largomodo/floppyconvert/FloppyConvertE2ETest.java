@@ -64,6 +64,9 @@ class FloppyConvertE2ETest {
                 // A Game Doctor does not read 720K disks, so even one small part goes on a 1.44M
                 Arguments.of("gd3", Kind.LOROM, 4, List.of(
                         image("game.img", DISK_144M, "SF4GAM  078", PART_4M))),
+                // A LoROM is cut in 8 Mbit parts; below 10 Mbit the part letter follows an X
+                Arguments.of("gd3", Kind.LOROM, 9, List.of(
+                        image("game.img", DISK_144M, "SF9GAMXA078", PART_8M_HEADERED, "SF9GAMXB078", 131_072))),
                 // GD3 HiROM up to 16 Mbit is cut in two halves
                 Arguments.of("gd3", Kind.HIROM, 8, List.of(
                         image("game.img", DISK_144M, "SF8GAMXA078", PART_4M, "SF8GAMXB078", 524_288))),
@@ -111,8 +114,8 @@ class FloppyConvertE2ETest {
     }
 
     @Test
-    // A dot, dash or space in the file name must not move the X a small HiROM needs at index 6 of the name on the disk.
-    void gd3NamesOnTheDiskKeepTheXOfASmallHiRomAtIndexSix() throws IOException {
+    // A dot, dash or space in the file name must not move the X a ROM below 10 Mbit needs at index 6 of the name on the disk.
+    void gd3NamesOnTheDiskKeepTheXOfASmallRomAtIndexSix() throws IOException {
         Path rom = Files.move(generate(Kind.HIROM, 8), tempDir.resolve("a.b - c.sfc"));
         Path out = tempDir.resolve("out");
 

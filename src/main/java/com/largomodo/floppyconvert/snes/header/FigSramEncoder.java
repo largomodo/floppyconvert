@@ -30,7 +30,7 @@ public class FigSramEncoder implements SramEncoder {
             int sramSize = rom.sramSize();
 
             // The Pro Fighter does not tell 16 kbit from 64 kbit SRAM. Every other size but 0 is written as
-            // 256 kbit, which leaves both bytes 0.
+            // 256 kbit, which sets no bit here.
             if (sramSize == 8 * 1024 || sramSize == 2 * 1024) {
                 emu2 = 0x80;
             } else if (sramSize == 0) {

@@ -13,9 +13,8 @@ public interface SramEncoder {
     /**
      * Encode SRAM size from ROM into format-specific header bytes.
      * <p>
-     * <b>Idempotence:</b> Implementations may use bitwise OR operations (FIG writes its two bytes outright).
-     * Caller must zero-initialize SRAM bit positions before first call.
-     * Repeated calls on same header may accumulate bits (non-idempotent).
+     * Implementations write only their own SRAM and emulation bytes. Some OR into them, so the caller must
+     * pass a header whose SRAM bit positions are zero.
      * <p>
      * Caller is responsible for initializing header with non-SRAM bits before calling.
      *
