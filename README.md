@@ -66,6 +66,8 @@ FloppyConvert splits SNES ROMs into format-specific chunks with the appropriate 
 
 In batch mode a ROM that fails is logged to `failures.log` as `FAILED: <path> - <CATEGORY> - <message>`. The category is one of `CHECKSUM` (invalid SNES checksum/complement pair), `SIZE` (the target format cannot hold this ROM size or layout), `HEADER` (no internal header) or `OTHER`.
 
+A directory or file that cannot be read is skipped and logged there as `SKIPPED: <path> - cannot read - <reason>`; the ROMs in the rest of the tree are still converted. The batch exits with 1 if a ROM failed or anything was skipped.
+
 ## Testing
 
 Tests use synthetic ROMs by default. The test suite uses real SNES ROM files when available for hardware compatibility testing. The expected SHA1 checksums are:

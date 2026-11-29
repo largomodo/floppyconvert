@@ -30,7 +30,7 @@ Automates the conversion of SNES ROM files (.sfc, .fig, .swc, .ufo) into FAT12 f
 
 This tool uses a native ROM splitting engine and FAT12 writer to create .img files.
 It supports recursive directory processing and batch conversion.
-In batch mode a ROM that fails is logged to failures.log as 'FAILED: <path> - <CATEGORY> - <message>', CATEGORY being CHECKSUM, SIZE, HEADER or OTHER.
+In batch mode a ROM that fails is logged to failures.log as 'FAILED: <path> - <CATEGORY> - <message>', CATEGORY being CHECKSUM, SIZE, HEADER or OTHER. A directory or file that cannot be read is skipped and logged there as 'SKIPPED: <path> - cannot read - <reason>'.
 
 // end::picocli-generated-man-section-description[]
 
@@ -86,7 +86,7 @@ If a directory is provided, the tool scans it recursively for ROM files and conv
   Successful completion
 
 *1*::
-  Execution error (I/O, unsupported ROM), or at least one ROM failed in batch mode
+  Execution error (I/O, unsupported ROM), or in batch mode a ROM failed or part of the input tree could not be read
 
 *2*::
   Invalid command line arguments

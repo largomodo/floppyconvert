@@ -51,12 +51,13 @@ import java.util.concurrent.Callable;
                 "This tool uses a native ROM splitting engine and FAT12 writer to create .img files.",
                 "It supports recursive directory processing and batch conversion.",
                 "In batch mode a ROM that fails is logged to failures.log as 'FAILED: <path> - <CATEGORY> - <message>'," +
-                        " CATEGORY being CHECKSUM, SIZE, HEADER or OTHER."
+                        " CATEGORY being CHECKSUM, SIZE, HEADER or OTHER. A directory or file that cannot be read is skipped and" +
+                        " logged there as 'SKIPPED: <path> - cannot read - <reason>'."
         },
         exitCodeListHeading = "%nExit Codes:%n",
         exitCodeList = {
                 "0:Successful completion",
-                "1:Execution error (I/O, unsupported ROM), or at least one ROM failed in batch mode",
+                "1:Execution error (I/O, unsupported ROM), or in batch mode a ROM failed or part of the input tree could not be read",
                 "2:Invalid command line arguments"
         },
         footerHeading = "%nSee Also:%n",

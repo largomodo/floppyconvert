@@ -3,6 +3,7 @@ package com.largomodo.floppyconvert;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import com.largomodo.floppyconvert.core.BatchRunner;
+import com.largomodo.floppyconvert.format.CopierFormat;
 import com.largomodo.floppyconvert.snes.generators.SyntheticRomFactory;
 import com.largomodo.floppyconvert.snes.generators.SyntheticRomFactory.DspChipset;
 import org.junit.jupiter.api.Assumptions;
@@ -15,6 +16,8 @@ import picocli.CommandLine;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -183,22 +186,282 @@ class FloppyConvertRecursionTest {
     }
 
     @Test
-    // A directory that cannot be walked may hide ROMs that were never tried, so the batch must not report success.
-    void batchOverATreeWithAnUnreadableDirectoryExitsNonZero(@TempDir Path tempDir) throws Exception {
+    // A directory that cannot be read is skipped and reported; the ROMs around it are converted. It may hide ROMs
+    // that were never tried, so the batch must not report success.
+    void batchSkipsAnUnreadableDirectoryConvertsTheRestAndExitsNonZero(@TempDir Path tempDir) throws Exception {
         Path inputRoot = Files.createDirectories(tempDir.resolve("input"));
-        SyntheticRomFactory.generateLoRom(4, 0, DspChipset.ABSENT, "GOOD4L", inputRoot);
-        Path locked = Files.createDirectories(inputRoot.resolve("locked"));
+        Path outputRoot = tempDir.resolve("output");
+        romNamed("root.sfc", inputRoot);
+        romNamed("first.sfc", Files.createDirectories(inputRoot.resolve("a_first")));
+        Path locked = Files.createDirectories(inputRoot.resolve("m_locked"));
+        romNamed("hidden.sfc", locked);
+        romNamed("last.sfc", Files.createDirectories(inputRoot.resolve("z_last")));
         Assumptions.assumeTrue(locked.toFile().setReadable(false) && !Files.isReadable(locked),
                 "needs a file system that can deny read access (not Windows, not root)");
-        try {
-            int exitCode = new CommandLine(new FloppyConvert())
-                    .setCaseInsensitiveEnumValuesAllowed(true)
-                    .execute(inputRoot.toString(), "--output-dir", tempDir.resolve("output").toString(), "--format", "swc");
 
-            assertEquals(1, exitCode);
+        List<String> messages;
+        int exitCode;
+        try {
+            ListAppender<ILoggingEvent> appender = attachToBatchLogger();
+            try {
+                exitCode = new CommandLine(new FloppyConvert())
+                        .setCaseInsensitiveEnumValuesAllowed(true)
+                        .execute(inputRoot.toString(), "--output-dir", outputRoot.toString(), "--format", "swc");
+            } finally {
+                detachFromBatchLogger(appender);
+            }
+            messages = appender.list.stream().map(ILoggingEvent::getFormattedMessage).toList();
+            // ERROR is what takes the line to failures.log
+            assertEquals(List.of(ch.qos.logback.classic.Level.ERROR), appender.list.stream()
+                    .filter(event -> event.getFormattedMessage().startsWith("SKIPPED")).map(ILoggingEvent::getLevel).toList());
         } finally {
             locked.toFile().setReadable(true);
         }
+
+        assertEquals(1, exitCode);
+        try (Stream<Path> files = Files.walk(outputRoot)) {
+            assertEquals(
+                    List.of(Path.of("a_first", "first", "first.img"), Path.of("root", "root.img"),
+                            Path.of("z_last", "last", "last.img")),
+                    files.filter(Files::isRegularFile).map(outputRoot::relativize).sorted().toList());
+        }
+        assertEquals(List.of("SKIPPED: m_locked - cannot read - access denied"),
+                messages.stream().filter(message -> message.startsWith("SKIPPED")).toList());
+        assertEquals(List.of("Batch incomplete: 3 successful, 0 failed, 1 skipped (could not be read)"),
+                messages.stream().filter(message -> message.startsWith("Batch")).toList());
+    }
+
+    @Test
+    // What cannot be read is known before the first conversion starts, so it is reported first.
+    void skippedDirectoriesAreReportedBeforeAnyConversion(@TempDir Path tempDir) throws Exception {
+        Path inputRoot = Files.createDirectories(tempDir.resolve("input"));
+        romNamed("a.sfc", inputRoot);
+        Path locked = Files.createDirectories(inputRoot.resolve("z_locked"));
+        Assumptions.assumeTrue(locked.toFile().setReadable(false) && !Files.isReadable(locked),
+                "needs a file system that can deny read access (not Windows, not root)");
+
+        ch.qos.logback.classic.Logger root =
+                (ch.qos.logback.classic.Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME);
+        ListAppender<ILoggingEvent> appender = new ListAppender<>();
+        appender.start();
+        root.addAppender(appender);
+        try {
+            new CommandLine(new FloppyConvert()).setCaseInsensitiveEnumValuesAllowed(true)
+                    .execute(inputRoot.toString(), "--output-dir", tempDir.resolve("output").toString(), "--format", "swc");
+        } finally {
+            root.detachAppender(appender);
+            locked.toFile().setReadable(true);
+        }
+
+        List<String> messages = appender.list.stream().map(ILoggingEvent::getFormattedMessage).toList();
+        int skipped = messages.indexOf("SKIPPED: z_locked - cannot read - access denied");
+        int firstConversion = messages.indexOf("Processing: a.sfc");
+        assertTrue(skipped >= 0 && firstConversion > skipped, "the skip must be logged before the conversion: " + messages);
+    }
+
+    @Test
+    // A directory that can be listed but not entered fails once per entry; it is one skip, not one per file.
+    void directoryThatCanBeListedButNotEnteredIsReportedOnce(@TempDir Path tempDir) throws Exception {
+        Path inputRoot = Files.createDirectories(tempDir.resolve("input"));
+        romNamed("a.sfc", inputRoot);
+        Path closed = Files.createDirectories(inputRoot.resolve("closed"));
+        romNamed("one.sfc", closed);
+        romNamed("two.sfc", closed);
+        Files.writeString(closed.resolve("readme.txt"), "x");
+        Assumptions.assumeTrue(closed.toFile().setExecutable(false) && !Files.isExecutable(closed),
+                "needs a file system that can deny search access (not Windows, not root)");
+
+        ListAppender<ILoggingEvent> appender = attachToBatchLogger();
+        int exitCode;
+        try {
+            exitCode = new CommandLine(new FloppyConvert()).setCaseInsensitiveEnumValuesAllowed(true)
+                    .execute(inputRoot.toString(), "--output-dir", tempDir.resolve("output").toString(), "--format", "swc");
+        } finally {
+            detachFromBatchLogger(appender);
+            closed.toFile().setExecutable(true);
+        }
+
+        assertEquals(1, exitCode);
+        assertEquals(
+                List.of("SKIPPED: closed - cannot read - access denied",
+                        "Batch incomplete: 1 successful, 0 failed, 1 skipped (could not be read)"),
+                appender.list.stream().map(ILoggingEvent::getFormattedMessage).toList());
+    }
+
+    @Test
+    // The walk does not follow links below the root, but the root itself may be one.
+    void inputRootMayBeASymbolicLink(@TempDir Path tempDir) throws Exception {
+        Path real = Files.createDirectories(tempDir.resolve("real"));
+        romNamed("a.sfc", real);
+        Path link = tempDir.resolve("link");
+        try {
+            Files.createSymbolicLink(link, real);
+        } catch (IOException | UnsupportedOperationException e) {
+            Assumptions.abort("symbolic links are not available here");
+        }
+        Path outputRoot = tempDir.resolve("output");
+
+        int exitCode = new CommandLine(new FloppyConvert()).setCaseInsensitiveEnumValuesAllowed(true)
+                .execute(link.toString(), "--output-dir", outputRoot.toString(), "--format", "swc");
+
+        assertEquals(0, exitCode);
+        assertTrue(Files.isRegularFile(outputRoot.resolve(Path.of("a", "a.img"))));
+    }
+
+    @Test
+    // A link to a ROM file is a ROM: only links to directories are left alone.
+    void symbolicLinkToARomFileIsConverted(@TempDir Path tempDir) throws Exception {
+        Path elsewhere = Files.createDirectories(tempDir.resolve("elsewhere"));
+        romNamed("real.sfc", elsewhere);
+        Path inputRoot = Files.createDirectories(tempDir.resolve("input"));
+        try {
+            Files.createSymbolicLink(inputRoot.resolve("link.sfc"), elsewhere.resolve("real.sfc"));
+        } catch (IOException | UnsupportedOperationException e) {
+            Assumptions.abort("symbolic links are not available here");
+        }
+        Path outputRoot = tempDir.resolve("output");
+
+        int exitCode = new CommandLine(new FloppyConvert()).setCaseInsensitiveEnumValuesAllowed(true)
+                .execute(inputRoot.toString(), "--output-dir", outputRoot.toString(), "--format", "swc");
+
+        assertEquals(0, exitCode);
+        assertTrue(Files.isRegularFile(outputRoot.resolve(Path.of("link", "link.img"))));
+    }
+
+    @Test
+    // With the input directory itself unreadable there is nothing to skip to: the batch stops and says why.
+    void unreadableInputRootStopsTheBatch(@TempDir Path tempDir) throws Exception {
+        Path inputRoot = Files.createDirectories(tempDir.resolve("input"));
+        romNamed("a.sfc", inputRoot);
+        Assumptions.assumeTrue(inputRoot.toFile().setReadable(false) && !Files.isReadable(inputRoot),
+                "needs a file system that can deny read access (not Windows, not root)");
+
+        ListAppender<ILoggingEvent> appender = attachToBatchLogger();
+        BatchRunner.Result result;
+        try {
+            result = new BatchRunner(org.mockito.Mockito.mock(com.largomodo.floppyconvert.core.RomProcessor.class))
+                    .run(inputRoot, tempDir.resolve("output"), CopierFormat.SWC);
+        } finally {
+            detachFromBatchLogger(appender);
+            inputRoot.toFile().setReadable(true);
+        }
+
+        assertEquals(new BatchRunner.Result(0, 0, false), result);
+        assertEquals(
+                List.of("ERROR: Cannot traverse input directory: access denied",
+                        "Batch incomplete: input directory could not be read"),
+                appender.list.stream().map(ILoggingEvent::getFormattedMessage).toList());
+    }
+
+    @Test
+    // A root that cannot be resolved must not pass as an empty, complete batch.
+    void danglingLinkAsInputRootStopsTheBatch(@TempDir Path tempDir) throws Exception {
+        Path link = tempDir.resolve("link");
+        try {
+            Files.createSymbolicLink(link, tempDir.resolve("gone"));
+        } catch (IOException | UnsupportedOperationException e) {
+            Assumptions.abort("symbolic links are not available here");
+        }
+
+        ListAppender<ILoggingEvent> appender = attachToBatchLogger();
+        BatchRunner.Result result;
+        try {
+            result = new BatchRunner(org.mockito.Mockito.mock(com.largomodo.floppyconvert.core.RomProcessor.class))
+                    .run(link, tempDir.resolve("output"), CopierFormat.SWC);
+        } finally {
+            detachFromBatchLogger(appender);
+        }
+
+        assertEquals(new BatchRunner.Result(0, 0, false), result);
+        assertEquals(
+                List.of("ERROR: Cannot traverse input directory: does not exist",
+                        "Batch incomplete: input directory could not be read"),
+                appender.list.stream().map(ILoggingEvent::getFormattedMessage).toList());
+    }
+
+    @Test
+    // A file system failure on the output side names the path at fault: the ROM in the line is readable.
+    void failureOnTheOutputSideNamesTheOutputPath(@TempDir Path tempDir) throws Exception {
+        Path inputRoot = Files.createDirectories(tempDir.resolve("input"));
+        romNamed("x.sfc", Files.createDirectories(inputRoot.resolve("blk")));
+        Path outputRoot = Files.createDirectories(tempDir.resolve("output"));
+        // A regular file where the output directory of blk/ is needed
+        Path inTheWay = Files.writeString(outputRoot.resolve("blk"), "not a directory");
+
+        ListAppender<ILoggingEvent> appender = attachToBatchLogger();
+        int exitCode;
+        try {
+            exitCode = new CommandLine(new FloppyConvert()).setCaseInsensitiveEnumValuesAllowed(true)
+                    .execute(inputRoot.toString(), "--output-dir", outputRoot.toString(), "--format", "swc");
+        } finally {
+            detachFromBatchLogger(appender);
+        }
+
+        assertEquals(1, exitCode);
+        assertEquals(List.of("FAILED: " + Path.of("blk", "x.sfc") + " - OTHER - already exists: " + inTheWay),
+                appender.list.stream().map(ILoggingEvent::getFormattedMessage)
+                        .filter(message -> message.startsWith("FAILED")).toList());
+    }
+
+    @Test
+    // For a ROM that cannot be read the path is already in the line; the message is the reason.
+    void unreadableRomFailsWithTheReason(@TempDir Path tempDir) throws Exception {
+        Path inputRoot = Files.createDirectories(tempDir.resolve("input"));
+        romNamed("locked.sfc", inputRoot);
+        Path rom = inputRoot.resolve("locked.sfc");
+        Assumptions.assumeTrue(rom.toFile().setReadable(false) && !Files.isReadable(rom),
+                "needs a file system that can deny read access (not Windows, not root)");
+
+        ListAppender<ILoggingEvent> appender = attachToBatchLogger();
+        int exitCode;
+        try {
+            exitCode = new CommandLine(new FloppyConvert()).setCaseInsensitiveEnumValuesAllowed(true)
+                    .execute(inputRoot.toString(), "--output-dir", tempDir.resolve("output").toString(), "--format", "swc");
+        } finally {
+            detachFromBatchLogger(appender);
+            rom.toFile().setReadable(true);
+        }
+
+        assertEquals(1, exitCode);
+        assertEquals(List.of("FAILED: locked.sfc - OTHER - access denied"),
+                appender.list.stream().map(ILoggingEvent::getFormattedMessage)
+                        .filter(message -> message.startsWith("FAILED")).toList());
+    }
+
+    @Test
+    void readableTreeIsACompleteBatch(@TempDir Path tempDir) throws Exception {
+        Path inputRoot = Files.createDirectories(tempDir.resolve("input"));
+        romNamed("a.sfc", inputRoot);
+        romNamed("b.sfc", Files.createDirectories(inputRoot.resolve("sub")));
+
+        ListAppender<ILoggingEvent> appender = attachToBatchLogger();
+        int exitCode;
+        try {
+            exitCode = new CommandLine(new FloppyConvert()).setCaseInsensitiveEnumValuesAllowed(true)
+                    .execute(inputRoot.toString(), "--output-dir", tempDir.resolve("output").toString(), "--format", "swc");
+        } finally {
+            detachFromBatchLogger(appender);
+        }
+
+        assertEquals(0, exitCode);
+        assertEquals(List.of("Batch complete: 2 successful, 0 failed"),
+                appender.list.stream().map(ILoggingEvent::getFormattedMessage).toList());
+    }
+
+    private static void romNamed(String name, Path dir) throws IOException {
+        Path rom = SyntheticRomFactory.generateLoRom(4, 0, DspChipset.ABSENT, dir);
+        Files.move(rom, dir.resolve(name));
+    }
+
+    private static ListAppender<ILoggingEvent> attachToBatchLogger() {
+        ListAppender<ILoggingEvent> appender = new ListAppender<>();
+        appender.start();
+        ((ch.qos.logback.classic.Logger) LoggerFactory.getLogger(BatchRunner.class)).addAppender(appender);
+        return appender;
+    }
+
+    private static void detachFromBatchLogger(ListAppender<ILoggingEvent> appender) {
+        ((ch.qos.logback.classic.Logger) LoggerFactory.getLogger(BatchRunner.class)).detachAppender(appender);
     }
 
     @Test
