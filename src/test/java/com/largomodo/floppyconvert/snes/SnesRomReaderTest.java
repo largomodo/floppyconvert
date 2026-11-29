@@ -136,6 +136,27 @@ class SnesRomReaderTest {
     }
 
     @ParameterizedTest
+    @org.junit.jupiter.params.provider.EnumSource(value = CopierFormat.class, names = {"FIG", "UFO", "GD3"})
+    // Some HiROMs carry a copy of their header at the LoROM position whose checksum pair is the filler FFFF/0000
+    // (Mario's Early Years - Fun with Numbers, Super Fire Pro Wrestling Special). ucon64 scores that pair one
+    // point below a real one (check_banktype, snes.c 5673), which is what makes the real header win.
+    void fillerChecksumPairAtTheLoRomPositionDoesNotTurnAHiRomIntoLoRom(CopierFormat format) throws IOException {
+        byte[] data = Files.readAllBytes(generate(Kind.HIROM_16));
+        System.arraycopy(data, 0xFFB0, data, 0x7FB0, 0x50);
+        data[0x7FB0 + 0x2C] = (byte) 0xFF;
+        data[0x7FB0 + 0x2D] = (byte) 0xFF;
+        data[0x7FB0 + 0x2E] = 0x00;
+        data[0x7FB0 + 0x2F] = 0x00;
+        Path file = tempDir.resolve("filler-pair.sfc");
+        Files.write(file, data);
+
+        SnesRom rom = reader.load(file, format);
+
+        assertEquals(RomType.HiROM, rom.type());
+        assertFalse(rom.interleavedSource());
+    }
+
+    @ParameterizedTest
     @org.junit.jupiter.params.provider.ValueSource(ints = {93, 96})
     // Street Fighter Alpha 2 repeats its header at all four positions; the size alone must make it the 96 Mbit
     // LoROM class, or the extended probe turns it into a HiROM no Game Doctor layout exists for. (ref: DL-012)

@@ -21,7 +21,7 @@ public class NativeConversionServiceFactory implements ConversionServiceFactory 
         SnesRomReader reader = new SnesRomReader();
         SnesInterleaver interleaver = new SnesInterleaver();
         HeaderGeneratorFactory headerFactory = new HeaderGeneratorFactory();
-        // The splitter owns GD3 padding and interleaving, so the interleaver goes to it and the strategy
+        // The splitter owns GD3 and UFO HiROM padding and interleaving, so the interleaver goes to it and the strategy
         // factory stays free of snes collaborators.
         SplitStrategyFactory strategyFactory = new SplitStrategyFactory();
         return new NativeRomSplitter(reader, headerFactory, strategyFactory, interleaver);

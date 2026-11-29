@@ -53,14 +53,19 @@ class FloppyConvertE2ETest {
                         image("game_1.img", DISK_160M, "GAME    1  ", PART_4M, "GAME    2  ", PART_4M, "GAME    3  ", PART_4M),
                         image("game_2.img", DISK_160M, "GAME    4  ", PART_4M, "GAME    5  ", PART_4M, "GAME    6  ", PART_4M),
                         image("game_3.img", DISK_144M, "GAME    7  ", PART_4M, "GAME    8  ", PART_4M))),
-                // 12 Mbit LoROM is mirrored to 16 Mbit
+                // A UFO LoROM is not padded: 12 Mbit is three parts
                 Arguments.of("ufo", Kind.LOROM, 12, List.of(
-                        image("game_1.img", DISK_160M, "GAME    1GM", PART_4M, "GAME    2GM", PART_4M, "GAME    3GM", PART_4M),
-                        image("game_2.img", DISK_720K, "GAME    4GM", PART_4M))),
+                        image("game.img", DISK_160M, "GAME    1GM", PART_4M, "GAME    2GM", PART_4M, "GAME    3GM", PART_4M))),
                 // UFO HiROM 12 Mbit follows the 4-2-4-2 Mbit table (ucon64 snes.c size_to_partsizes)
                 Arguments.of("ufo", Kind.HIROM, 12, List.of(
                         image("game.img", DISK_160M, "GAME    1GM", PART_4M, "GAME    2GM", 262_656,
                                 "GAME    3GM", PART_4M, "GAME    4GM", 262_656))),
+                // UFO HiROM 8 and 16 Mbit keep their size and are cut in 4 Mbit parts
+                Arguments.of("ufo", Kind.HIROM, 8, List.of(
+                        image("game.img", DISK_144M, "GAME    1GM", PART_4M, "GAME    2GM", PART_4M))),
+                Arguments.of("ufo", Kind.HIROM, 16, List.of(
+                        image("game_1.img", DISK_160M, "GAME    1GM", PART_4M, "GAME    2GM", PART_4M, "GAME    3GM", PART_4M),
+                        image("game_2.img", DISK_720K, "GAME    4GM", PART_4M))),
                 // A Game Doctor does not read 720K disks, so even one small part goes on a 1.44M
                 Arguments.of("gd3", Kind.LOROM, 4, List.of(
                         image("game.img", DISK_144M, "SF4GAM  078", PART_4M))),

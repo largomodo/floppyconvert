@@ -5,7 +5,8 @@ import com.largomodo.floppyconvert.snes.Gd3Layout.PadStrategy;
 import java.util.Arrays;
 
 /**
- * Handles SNES ROM interleaving for Game Doctor (GD3) format.
+ * Handles SNES ROM interleaving for the Game Doctor (GD3) format and for a Super UFO HiROM
+ * ({@link #interleaveUfoHiRom(byte[])}).
  * <p>
  * The image the Game Doctor receives is described by a {@link Gd3Layout}: the layout names the padded size,
  * the pad strategy and the interleave scheme, and this class only moves bytes accordingly. Padding follows
@@ -54,6 +55,45 @@ public class SnesInterleaver {
             case TWO_REGION_24 -> interleaveTwoRegion(source, dest, size, mirror);
             case EXTENDED -> interleaveExtended(source, dest, mirror);
             default -> throw new IllegalArgumentException("Unsupported interleave scheme: " + layout.interleave());
+        }
+        return dest;
+    }
+
+    /**
+     * Size of the Super UFO image of a HiROM, after ucon64 {@code snes_ufo} (snes.c 2021): 10 to 12 Mbit becomes
+     * 12 Mbit, any other size is rounded up to the next Mbit.
+     */
+    public static int ufoHiRomSize(int size) {
+        int mbit = SnesConstants.MBIT;
+        if (size >= 10 * mbit && size <= 12 * mbit) {
+            return 12 * mbit;
+        }
+        return (size + mbit - 1) & ~(mbit - 1);
+    }
+
+    /**
+     * Pads and interleaves a linear HiROM into the image a Super UFO receives. Port of the HiROM branch of
+     * ucon64 {@code snes_ufo} (snes.c 2018-2057): the upper 32 KB of every 64 KB block goes to the first half
+     * of the image, the lower 32 KB to the second half. When the image is larger than the ROM, the last
+     * partial 4 Mbit of each half is repeated up to the half's end; what that leaves open is zero.
+     * <p>
+     * ucon64 moves whole 64 KB blocks only, so a ROM that is not a multiple of 64 KB loses its tail.
+     *
+     * @param linear raw linear HiROM data
+     * @return image of {@link #ufoHiRomSize(int)} bytes
+     */
+    public byte[] interleaveUfoHiRom(byte[] linear) {
+        int size = linear.length;
+        int newSize = ufoHiRomSize(size);
+        int half = newSize / 2;
+        byte[] dest = new byte[newSize];
+
+        intBlocks(linear, 0, dest, half, 0, size / BLOCK_64KB);
+        if (newSize > size) {
+            int halfSize4Mbit = (size / 2) & ~(4 * SnesConstants.MBIT - 1);
+            int halfSize1Mbit = (size / 2 + SnesConstants.MBIT - 1) & ~(SnesConstants.MBIT - 1);
+            mirror(dest, halfSize4Mbit, halfSize1Mbit, half);
+            mirror(dest, half + halfSize4Mbit, half + halfSize1Mbit, newSize);
         }
         return dest;
     }

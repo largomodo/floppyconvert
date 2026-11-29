@@ -1,5 +1,7 @@
 package com.largomodo.floppyconvert.snes.header;
 
+import com.largomodo.floppyconvert.snes.SnesConstants;
+import com.largomodo.floppyconvert.snes.SnesInterleaver;
 import com.largomodo.floppyconvert.snes.SnesRom;
 
 import java.nio.charset.StandardCharsets;
@@ -29,16 +31,17 @@ public class UfoHeaderGenerator implements HeaderGenerator {
         HeaderGenerator.encodeBlockCount(header, partSize);
 
         // 2: Multi-file flag from lookup table (UFO HiROM irregular chunk support)
-        // 0x40 = multi-start (4Mbit bank), 0x10 = multi-continue (2Mbit bank), 0x00 = last
+        // 0x40 and 0x10 = another part follows (which of the two is UfoHiRomChunker's table), 0x00 = last
         header[2] = chunkFlag;
 
         // 8-15: "SUPERUFO"
         byte[] id = "SUPERUFO".getBytes(StandardCharsets.US_ASCII);
         System.arraycopy(id, 0, header, 8, id.length);
 
-        // Byte 17 encodes TOTAL ROM size (hardware uses for memory map selection)
-        int sizeMbit = rom.rawData().length / 131072;
-        header[17] = (byte) sizeMbit;
+        // Byte 17 is the size of the whole image in Mbit (the hardware selects its memory map by it): for a
+        // HiROM the padded size, for a LoROM the ROM as it is (ucon64 snes_ufo, snes.c 2026 and 2069).
+        int imageSize = rom.isHiRom() ? SnesInterleaver.ufoHiRomSize(rom.rawData().length) : rom.rawData().length;
+        header[17] = (byte) (imageSize / SnesConstants.MBIT);
 
         // 18: Bank Type (0=HiROM, 1=LoROM)
         header[18] = (byte) (rom.isHiRom() ? 0 : 1);

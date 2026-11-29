@@ -29,7 +29,7 @@ class UfoHiRomSplitStrategyTest {
     Path tempDir;
 
     @ParameterizedTest
-    @ValueSource(ints = {2, 4, 12, 20, 32})
+    @ValueSource(ints = {1, 2, 4, 6, 8, 12, 16, 20, 24, 32})
     void chunkSequenceMatchesLookupTable(int sizeMbit) throws IOException {
         byte[] data = new byte[sizeMbit * SnesConstants.MBIT];
         SnesRom rom = new SnesRom(data, RomType.HiROM, 0, "TEST ROM", false, 0, 0, 0, 0x0001, 0xFFFE);
@@ -54,10 +54,8 @@ class UfoHiRomSplitStrategyTest {
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {4, 12, 20, 32})
-    void lastPartFlagIs0x00ForMultiChunkSizes(int sizeMbit) throws IOException {
-        // 2 Mbit is a single-chunk size whose lookup flag is 0x10 (not 0x00); excluded here.
-        // All multi-chunk sizes in the lookup table end with 0x00.
+    @ValueSource(ints = {1, 2, 4, 6, 12, 20, 28, 32})
+    void lastPartFlagIs0x00(int sizeMbit) throws IOException {
         byte[] data = new byte[sizeMbit * SnesConstants.MBIT];
         SnesRom rom = new SnesRom(data, RomType.HiROM, 0, "TEST ROM", false, 0, 0, 0, 0x0001, 0xFFFE);
         List<byte[]> capturedFlags = new ArrayList<>();

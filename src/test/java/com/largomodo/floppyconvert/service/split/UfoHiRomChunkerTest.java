@@ -1,153 +1,59 @@
 package com.largomodo.floppyconvert.service.split;
 
 import com.largomodo.floppyconvert.service.split.UfoHiRomChunker.UfoChunk;
-import net.jqwik.api.*;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
-import java.util.List;
+import java.util.stream.Collectors;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/**
- * Property-based tests for UfoHiRomChunker.
- * <p>
- * Tests verify:
- * - Chunk sequences sum to total ROM size
- * - Flag sequences match expected patterns (first 0x40 or 0x10, last 0x00)
- * - Edge cases (2Mbit, 32Mbit, fallback)
- */
 class UfoHiRomChunkerTest {
 
-    @Provide
-    Arbitrary<Integer> supportedSizes() {
-        return Arbitraries.of(2, 4, 12, 20, 32);
+    // Expected parts are worked out from ucon64 snes_split_ufo (snes.c 2558-2622): size_to_partsizes for 2, 4,
+    // 12 and 20 Mbit, 4 Mbit parts plus the surplus for any other size; size_to_flags for 2, 4, 8, 12, 16, 20
+    // and 24 Mbit, its 32 Mbit row for any other size; the last part always 00. Written as size:flag.
+    @ParameterizedTest(name = "{0} Mbit -> {1}")
+    @CsvSource({
+            // sizes with a part list of their own
+            " 2, 1:10 1:00",
+            " 4, 2:10 2:00",
+            "12, 4:40 2:10 4:10 2:00",
+            "20, 4:40 4:40 2:10 4:10 4:10 2:00",
+            // 4 Mbit parts with flags of their own
+            " 8, 4:10 4:00",
+            "16, 4:40 4:10 4:10 4:00",
+            "24, 4:40 4:40 4:10 4:10 4:10 4:00",
+            // 4 Mbit parts with the flags of the 32 Mbit row
+            "28, 4:40 4:40 4:40 4:10 4:10 4:10 4:00",
+            "32, 4:40 4:40 4:40 4:10 4:10 4:10 4:10 4:00",
+            // sizes that leave a surplus: it is the last part
+            " 1, 1:00",
+            " 3, 3:00",
+            " 5, 4:40 1:00",
+            " 6, 4:40 2:00",
+            " 9, 4:40 4:40 1:00",
+            "13, 4:40 4:40 4:40 1:00",
+            "18, 4:40 4:40 4:40 4:10 2:00",
+            "31, 4:40 4:40 4:40 4:10 4:10 4:10 4:10 3:00",
+    })
+    void partsAndFlagsAreUcon64s(int sizeMbit, String expected) {
+        String actual = UfoHiRomChunker.computeChunks(sizeMbit).stream()
+                .map(chunk -> String.format("%d:%02X", chunk.sizeMbit(), chunk.flag()))
+                .collect(Collectors.joining(" "));
+
+        assertEquals(expected, actual);
+        assertEquals(sizeMbit, UfoHiRomChunker.computeChunks(sizeMbit).stream().mapToInt(UfoChunk::sizeMbit).sum());
     }
 
-    @Property
-    void testAllSupportedSizes_ChunkSumEqualsTotal(@ForAll("supportedSizes") int sizeMbit) {
-        List<UfoChunk> chunks = UfoHiRomChunker.computeChunks(sizeMbit);
+    @ParameterizedTest
+    @ValueSource(ints = {-1, 0, 33, 48})
+    void sizesOutsideOneTo32MbitAreRefused(int sizeMbit) {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> UfoHiRomChunker.computeChunks(sizeMbit));
 
-        int sum = chunks.stream().mapToInt(UfoChunk::sizeMbit).sum();
-        assertEquals(sizeMbit, sum, "Sum of chunk sizes must equal total ROM size");
-    }
-
-    @Property
-    void testAllSupportedSizes_FlagSequenceCorrect(@ForAll("supportedSizes") int sizeMbit) {
-        List<UfoChunk> chunks = UfoHiRomChunker.computeChunks(sizeMbit);
-
-        assertFalse(chunks.isEmpty(), "Chunk list must not be empty");
-
-        byte lastFlag = chunks.getLast().flag();
-        if (sizeMbit == 2) {
-            assertEquals((byte) 0x10, lastFlag, "2Mbit single-part must have flag 0x10");
-        } else {
-            assertEquals((byte) 0x00, lastFlag, "Last chunk must have flag 0x00");
-        }
-
-        byte firstFlag = chunks.getFirst().flag();
-        assertTrue(firstFlag == (byte) 0x40 || firstFlag == (byte) 0x10,
-                "First chunk must have flag 0x40 or 0x10");
-    }
-
-    @Test
-    void test2MbitRom_SinglePartWithContinuationFlag() {
-        List<UfoChunk> chunks = UfoHiRomChunker.computeChunks(2);
-
-        assertEquals(1, chunks.size(), "2Mbit ROM should produce 1 chunk");
-        assertEquals(2, chunks.getFirst().sizeMbit(), "Chunk size should be 2 Mbit");
-        assertEquals((byte) 0x10, chunks.getFirst().flag(), "2Mbit single-part flag should be 0x10");
-    }
-
-    @Test
-    void test4MbitRom_TwoPartsWithCorrectFlags() {
-        List<UfoChunk> chunks = UfoHiRomChunker.computeChunks(4);
-
-        assertEquals(2, chunks.size(), "4Mbit ROM should produce 2 chunks");
-        assertEquals(2, chunks.get(0).sizeMbit(), "First chunk size should be 2 Mbit");
-        assertEquals(2, chunks.get(1).sizeMbit(), "Second chunk size should be 2 Mbit");
-        assertEquals((byte) 0x10, chunks.get(0).flag(), "First chunk flag should be 0x10");
-        assertEquals((byte) 0x00, chunks.get(1).flag(), "Last chunk flag should be 0x00");
-    }
-
-    @Test
-    void test12MbitRom_FourPartsWithCorrectFlagsAndSizes() {
-        List<UfoChunk> chunks = UfoHiRomChunker.computeChunks(12);
-
-        assertEquals(4, chunks.size(), "12Mbit ROM should produce 4 chunks");
-
-        assertEquals(4, chunks.get(0).sizeMbit(), "Part 1 size should be 4 Mbit");
-        assertEquals(2, chunks.get(1).sizeMbit(), "Part 2 size should be 2 Mbit");
-        assertEquals(4, chunks.get(2).sizeMbit(), "Part 3 size should be 4 Mbit");
-        assertEquals(2, chunks.get(3).sizeMbit(), "Part 4 size should be 2 Mbit");
-
-        assertEquals((byte) 0x40, chunks.get(0).flag(), "Part 1 flag should be 0x40");
-        assertEquals((byte) 0x10, chunks.get(1).flag(), "Part 2 flag should be 0x10");
-        assertEquals((byte) 0x10, chunks.get(2).flag(), "Part 3 flag should be 0x10");
-        assertEquals((byte) 0x00, chunks.get(3).flag(), "Part 4 flag should be 0x00");
-    }
-
-    @Test
-    void test20MbitRom_SixPartsWithCorrectFlagsAndSizes() {
-        List<UfoChunk> chunks = UfoHiRomChunker.computeChunks(20);
-
-        assertEquals(6, chunks.size(), "20Mbit ROM should produce 6 chunks");
-
-        assertEquals(4, chunks.get(0).sizeMbit(), "Part 1 size should be 4 Mbit");
-        assertEquals(4, chunks.get(1).sizeMbit(), "Part 2 size should be 4 Mbit");
-        assertEquals(2, chunks.get(2).sizeMbit(), "Part 3 size should be 2 Mbit");
-        assertEquals(4, chunks.get(3).sizeMbit(), "Part 4 size should be 4 Mbit");
-        assertEquals(4, chunks.get(4).sizeMbit(), "Part 5 size should be 4 Mbit");
-        assertEquals(2, chunks.get(5).sizeMbit(), "Part 6 size should be 2 Mbit");
-
-        assertEquals((byte) 0x40, chunks.get(0).flag(), "Part 1 flag should be 0x40");
-        assertEquals((byte) 0x40, chunks.get(1).flag(), "Part 2 flag should be 0x40");
-        assertEquals((byte) 0x10, chunks.get(2).flag(), "Part 3 flag should be 0x10");
-        assertEquals((byte) 0x10, chunks.get(3).flag(), "Part 4 flag should be 0x10");
-        assertEquals((byte) 0x10, chunks.get(4).flag(), "Part 5 flag should be 0x10");
-        assertEquals((byte) 0x00, chunks.get(5).flag(), "Part 6 flag should be 0x00");
-    }
-
-    @Test
-    void test32MbitRom_EightPartsWithCorrectFlagsAndSizes() {
-        List<UfoChunk> chunks = UfoHiRomChunker.computeChunks(32);
-
-        assertEquals(8, chunks.size(), "32Mbit ROM should produce 8 chunks");
-
-        for (int i = 0; i < 8; i++) {
-            assertEquals(4, chunks.get(i).sizeMbit(), "All chunks should be 4 Mbit");
-        }
-
-        assertEquals((byte) 0x40, chunks.get(0).flag(), "Part 1 flag should be 0x40");
-        assertEquals((byte) 0x40, chunks.get(1).flag(), "Part 2 flag should be 0x40");
-        assertEquals((byte) 0x40, chunks.get(2).flag(), "Part 3 flag should be 0x40");
-        assertEquals((byte) 0x10, chunks.get(3).flag(), "Part 4 flag should be 0x10");
-        assertEquals((byte) 0x10, chunks.get(4).flag(), "Part 5 flag should be 0x10");
-        assertEquals((byte) 0x10, chunks.get(5).flag(), "Part 6 flag should be 0x10");
-        assertEquals((byte) 0x10, chunks.get(6).flag(), "Part 7 flag should be 0x10");
-        assertEquals((byte) 0x00, chunks.get(7).flag(), "Part 8 flag should be 0x00");
-    }
-
-    @Test
-    void testUnsupportedSize_ThrowsException() {
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-                () -> UfoHiRomChunker.computeChunks(48));
-
-        assertTrue(exception.getMessage().contains("UFO hardware does not support HiROM size: 48 Mbit"));
-    }
-
-    @Test
-    void testNegativeSize_ThrowsException() {
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () ->
-                UfoHiRomChunker.computeChunks(-1)
-        );
-        assertTrue(exception.getMessage().contains("ROM size must be positive"));
-    }
-
-    @Test
-    void testZeroSize_ThrowsException() {
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () ->
-                UfoHiRomChunker.computeChunks(0)
-        );
-        assertTrue(exception.getMessage().contains("ROM size must be positive"));
+        assertEquals("UFO hardware does not support HiROM size: " + sizeMbit + " Mbit", e.getMessage());
     }
 }

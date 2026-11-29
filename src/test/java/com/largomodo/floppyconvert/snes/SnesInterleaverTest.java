@@ -117,6 +117,91 @@ class SnesInterleaverTest {
         assertArrayEquals(slice(output, half + 4 * MBIT, MBIT), slice(output, half + 5 * MBIT, MBIT));
     }
 
+    // Super UFO image of a HiROM (ucon64 snes_ufo): expected block numbers are worked out from snes_int_blocks
+    // and snes_mirror by hand. nonZeroBlocks numbers the 32 KB blocks of the input.
+    @Test
+    void ufoEightMbitHiRomKeepsItsSizeAndPutsUpperBlocksFirst() {
+        byte[] input = numberedBlocks(8 * MBIT);
+
+        byte[] output = interleaver.interleaveUfoHiRom(input);
+
+        assertEquals(8 * MBIT, output.length);
+        for (int block = 0; block < 16; block++) {
+            assertEquals(2 * block + 1, output[block * 0x8000] & 0xFF, "first half, block " + block);
+            assertEquals(2 * block, output[4 * MBIT + block * 0x8000] & 0xFF, "second half, block " + block);
+        }
+    }
+
+    @Test
+    void ufoTenMbitHiRomIsPaddedToTwelveAndMirroredWithinEachHalf() {
+        byte[] input = numberedBlocks(10 * MBIT);
+
+        byte[] output = interleaver.interleaveUfoHiRom(input);
+
+        assertEquals(12 * MBIT, output.length);
+        int half = 6 * MBIT;
+        // each half holds 5 Mbit of data, 20 blocks; its last Mbit repeats the Mbit before it
+        assertEquals(1, output[0] & 0xFF);
+        assertEquals(39, output[half - MBIT - 1] & 0xFF);
+        assertEquals(0, output[half] & 0xFF);
+        assertEquals(38, output[2 * half - MBIT - 1] & 0xFF);
+        assertArrayEquals(slice(output, 4 * MBIT, MBIT), slice(output, 5 * MBIT, MBIT));
+        assertArrayEquals(slice(output, half + 4 * MBIT, MBIT), slice(output, half + 5 * MBIT, MBIT));
+    }
+
+    @Test
+    void ufoHiRomOneByteOverAMbitIsRoundedUpAndZeroFilled() {
+        // 6 Mbit and one 64 KB block: rounded up to 7 Mbit; nothing is mirrored because the data of each half
+        // (3.25 Mbit) does not reach the 4 Mbit the mirror starts from, so the rest of each half stays zero
+        byte[] input = numberedBlocks(6 * MBIT + 0x10000);
+
+        byte[] output = interleaver.interleaveUfoHiRom(input);
+
+        assertEquals(7 * MBIT, output.length);
+        int half = output.length / 2;
+        int dataPerHalf = input.length / 2;
+        assertEquals(25, output[dataPerHalf - 1] & 0xFF);
+        assertEquals(24, output[half + dataPerHalf - 1] & 0xFF);
+        assertArrayEquals(new byte[half - dataPerHalf], slice(output, dataPerHalf, half - dataPerHalf));
+        assertArrayEquals(new byte[half - dataPerHalf], slice(output, half + dataPerHalf, half - dataPerHalf));
+    }
+
+    @Test
+    void ufoHiRomDropsATailThatIsNotAWhole64KbBlock() {
+        // ucon64 moves whole 64 KB blocks only: the trailing 32 KB (block 24) is in neither half
+        byte[] input = numberedBlocks(6 * MBIT + 0x8000);
+
+        byte[] output = interleaver.interleaveUfoHiRom(input);
+
+        assertEquals(7 * MBIT, output.length);
+        int half = output.length / 2;
+        assertEquals(23, output[3 * MBIT - 1] & 0xFF);
+        assertEquals(22, output[half + 3 * MBIT - 1] & 0xFF);
+        assertArrayEquals(new byte[half - 3 * MBIT], slice(output, 3 * MBIT, half - 3 * MBIT));
+        assertArrayEquals(new byte[half - 3 * MBIT], slice(output, half + 3 * MBIT, half - 3 * MBIT));
+    }
+
+    @Test
+    void ufoHiRomSizes() {
+        assertEquals(8 * MBIT, SnesInterleaver.ufoHiRomSize(8 * MBIT));
+        assertEquals(9 * MBIT, SnesInterleaver.ufoHiRomSize(8 * MBIT + 1));
+        assertEquals(10 * MBIT, SnesInterleaver.ufoHiRomSize(10 * MBIT - 1));
+        assertEquals(12 * MBIT, SnesInterleaver.ufoHiRomSize(10 * MBIT));
+        assertEquals(12 * MBIT, SnesInterleaver.ufoHiRomSize(11 * MBIT));
+        assertEquals(12 * MBIT, SnesInterleaver.ufoHiRomSize(12 * MBIT));
+        assertEquals(13 * MBIT, SnesInterleaver.ufoHiRomSize(12 * MBIT + 1));
+        assertEquals(32 * MBIT, SnesInterleaver.ufoHiRomSize(32 * MBIT));
+    }
+
+    // Every 32 KB block is filled with its own number
+    private static byte[] numberedBlocks(int size) {
+        byte[] data = new byte[size];
+        for (int i = 0; i < size; i++) {
+            data[i] = (byte) (i / 0x8000);
+        }
+        return data;
+    }
+
     @Test
     void twentyMbitHiRomUsesTwoRegionsAndMirrorsTheHoles() {
         byte[] input = nonZeroBlocks(20 * MBIT);

@@ -4,7 +4,6 @@ import com.largomodo.floppyconvert.format.CopierFormat;
 import com.largomodo.floppyconvert.service.split.FilenameProvider;
 import com.largomodo.floppyconvert.service.split.SplitStrategy;
 import com.largomodo.floppyconvert.service.split.SplitStrategyFactory;
-import com.largomodo.floppyconvert.service.split.UfoHiRomChunker;
 import com.largomodo.floppyconvert.snes.Gd3HardwareValidator;
 import com.largomodo.floppyconvert.snes.Gd3Layout;
 import com.largomodo.floppyconvert.snes.HardwareValidator;
@@ -66,7 +65,7 @@ public class NativeRomSplitter implements RomSplitter {
      * @param reader          ROM metadata reader
      * @param headerFactory   Factory for format-specific header generators
      * @param strategyFactory Factory for per-format split strategies
-     * @param interleaver     GD3 padding and interleaving, applied in prepareData (ref: DL-007)
+     * @param interleaver     GD3 and UFO HiROM padding and interleaving, applied in prepareData (ref: DL-007)
      */
     public NativeRomSplitter(SnesRomReader reader, HeaderGeneratorFactory headerFactory,
                              SplitStrategyFactory strategyFactory, SnesInterleaver interleaver) {
@@ -144,8 +143,9 @@ public class NativeRomSplitter implements RomSplitter {
             // The layout decides padding and interleave; LoROM comes back unpadded
             return interleaver.interleave(rom.rawData(), Gd3Layout.of(rom));
         }
-        if (format == CopierFormat.UFO && rom.isHiRom()) {
-            return padToUfoHiRomBoundary(rom.rawData());
+        if (format == CopierFormat.UFO) {
+            // ucon64 snes_ufo: a HiROM is padded and interleaved, a LoROM is copied as it is
+            return rom.isHiRom() ? interleaver.interleaveUfoHiRom(rom.rawData()) : rom.rawData();
         }
         return padToMbitBoundary(rom.rawData());
     }
@@ -250,38 +250,12 @@ public class NativeRomSplitter implements RomSplitter {
      * If data is already at a boundary, returns it unmodified.
      * ROMs smaller than 2 Mbit are padded to 2 Mbit.
      * Mirroring repeats source bytes cyclically to fill the padding gap.
-     * Used by FIG, SWC and UFO LoROM; GD3 pads through its Gd3Layout. UFO HiROM uses
-     * {@link #padToUfoHiRomBoundary(byte[])} instead.
+     * Used by FIG and SWC; GD3 pads through its Gd3Layout and UFO through the interleaver (HiROM) or not at
+     * all (LoROM).
      */
     private byte[] padToMbitBoundary(byte[] data) {
         int[] boundaries = {2 * SnesConstants.MBIT, 4 * SnesConstants.MBIT, 8 * SnesConstants.MBIT,
                 16 * SnesConstants.MBIT, 32 * SnesConstants.MBIT};
-        int targetSize = boundaries[boundaries.length - 1];
-        for (int boundary : boundaries) {
-            if (data.length <= boundary) {
-                targetSize = boundary;
-                break;
-            }
-        }
-        if (data.length == targetSize) {
-            return data;
-        }
-        return mirrorTo(data, targetSize);
-    }
-
-    /**
-     * Pads ROM data to the nearest UfoHiRomChunker-supported size {2, 4, 12, 20, 32} Mbit using data mirroring.
-     * If data is already at a supported size, returns it unmodified.
-     * ROMs smaller than 2 Mbit are padded to 2 Mbit.
-     * Supported sizes match {@link UfoHiRomChunker#computeChunks(int)} input domain;
-     * power-of-2 padding would produce unsupported sizes (e.g., 8, 16 Mbit) causing
-     * {@code IllegalArgumentException}. UFO HiROM uses irregular chunk sizes defined by the
-     * {@link UfoHiRomChunker#computeChunks(int)} lookup table; power-of-2 padding would produce
-     * unsupported sizes (e.g., 8, 16 Mbit) that the chunker does not recognize.
-     */
-    private byte[] padToUfoHiRomBoundary(byte[] data) {
-        int[] boundaries = {2 * SnesConstants.MBIT, 4 * SnesConstants.MBIT, 12 * SnesConstants.MBIT,
-                20 * SnesConstants.MBIT, 32 * SnesConstants.MBIT};
         int targetSize = boundaries[boundaries.length - 1];
         for (int boundary : boundaries) {
             if (data.length <= boundary) {

@@ -13,10 +13,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Fixed-size chunk split policy for FIG, SWC, UFO LoROM, FIG/SWC HiROM. (ref: DL-004)
+ * Fixed-size chunk split policy for FIG, SWC and UFO LoROM. (ref: DL-004)
  * <p>
- * Caller (NativeRomSplitter.prepareData) must pre-pad data to an Mbit boundary before passing
- * to split(). Chunks are 4 Mbit. Last chunk receives chunkFlag 0x00; earlier chunks receive 0x40.
+ * Chunks are 4 Mbit; the last one holds what is left. Last chunk receives chunkFlag 0x00; earlier chunks
+ * receive 0x40. FIG and SWC data arrives padded to a power of two (NativeRomSplitter.prepareData), UFO LoROM
+ * data as it is in the ROM, which is ucon64's {@code snes_split_ufo} with a part size of 4 Mbit.
  * GD3 has its own policy in Gd3SplitStrategy.
  */
 public class StandardSplitStrategy implements SplitStrategy {

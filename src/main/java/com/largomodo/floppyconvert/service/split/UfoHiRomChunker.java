@@ -1,60 +1,67 @@
 package com.largomodo.floppyconvert.service.split;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 /**
- * UFO HiROM irregular chunk size calculator.
+ * Part sizes and multi-file flags of a split Super UFO HiROM image.
  * <p>
- * UFO copier has fixed memory bank layout per total ROM size requiring specific chunk sequences.
- * Standard 4Mbit chunks would mismatch bank boundaries causing loader failure.
- * Lookup table encodes copier-specific bank allocation strategies from ucon64 size_to_partsizes.
- * <p>
- * Flag values indicate bank type: 0x40 (4Mbit multi-start), 0x10 (2Mbit multi-continue), 0x00 (last).
+ * Port of the HiROM branch of ucon64 {@code snes_split_ufo} (snes.c 2558-2622). The copier loads the parts
+ * into fixed banks, so four image sizes have a part list of their own and every other size is cut in 4 Mbit
+ * parts plus what is left. The flags come from a second table with its own sizes: 0x40 and 0x10 mark a part
+ * that is followed by another one, 0x00 the last part.
  */
 public class UfoHiRomChunker {
 
-    private static final LookupEntry[] LOOKUP_TABLE = {
-            new LookupEntry(2, new int[]{2}, new byte[]{0x10}),
-            new LookupEntry(4, new int[]{2, 2}, new byte[]{0x10, 0x00}),
-            new LookupEntry(12, new int[]{4, 2, 4, 2}, new byte[]{0x40, 0x10, 0x10, 0x00}),
-            new LookupEntry(20, new int[]{4, 4, 2, 4, 4, 2}, new byte[]{0x40, 0x40, 0x10, 0x10, 0x10, 0x00}),
-            new LookupEntry(32, new int[]{4, 4, 4, 4, 4, 4, 4, 4}, new byte[]{0x40, 0x40, 0x40, 0x10, 0x10, 0x10, 0x10, 0x00})
-    };
+    private static final Map<Integer, int[]> PART_SIZES_MBIT = Map.of(
+            2, new int[]{1, 1},
+            4, new int[]{2, 2},
+            12, new int[]{4, 2, 4, 2},
+            20, new int[]{4, 4, 2, 4, 4, 2});
+
+    private static final Map<Integer, int[]> FLAGS = Map.of(
+            2, new int[]{0x10, 0},
+            4, new int[]{0x10, 0},
+            8, new int[]{0x10, 0},
+            12, new int[]{0x40, 0x10, 0x10, 0},
+            16, new int[]{0x40, 0x10, 0x10, 0},
+            20, new int[]{0x40, 0x40, 0x10, 0x10, 0x10, 0},
+            24, new int[]{0x40, 0x40, 0x10, 0x10, 0x10, 0});
+
+    // The 32 Mbit row, which ucon64 also uses for every size the table does not name
+    private static final int[] DEFAULT_FLAGS = {0x40, 0x40, 0x40, 0x10, 0x10, 0x10, 0x10, 0};
+
+    private static final int MAX_SIZE_MBIT = 32;
 
     /**
-     * Computes chunk sequence for UFO HiROM splitting.
-     * <p>
-     * For supported sizes (2, 4, 12, 20, 32 Mbit), returns specific chunk sequence.
-     * For any other size, throws; callers pad to a supported size first.
-     * <p>
-     * Example: 12 Mbit returns [(4, 0x40), (2, 0x10), (4, 0x10), (2, 0x00)]
-     *
-     * @param totalSizeMbit Total ROM size in Mbit (megabits, where 1 Mbit = 128 KB)
-     * @return List of chunks with sizes and multi-file flags
+     * @param totalSizeMbit size of the padded image in Mbit, 1 to 32 (see SnesInterleaver.ufoHiRomSize)
+     * @return the parts in order, with their sizes and multi-file flags
      */
     public static List<UfoChunk> computeChunks(int totalSizeMbit) {
-        if (totalSizeMbit <= 0) {
-            throw new IllegalArgumentException("ROM size must be positive: " + totalSizeMbit);
+        if (totalSizeMbit <= 0 || totalSizeMbit > MAX_SIZE_MBIT) {
+            throw new IllegalArgumentException("UFO hardware does not support HiROM size: " + totalSizeMbit + " Mbit");
         }
 
-        LookupEntry entry = findEntry(totalSizeMbit);
+        int[] partSizes = PART_SIZES_MBIT.get(totalSizeMbit);
+        int surplus = 0;
+        if (partSizes == null) {
+            partSizes = new int[totalSizeMbit / 4];
+            Arrays.fill(partSizes, 4);
+            surplus = totalSizeMbit % 4;
+        }
+        int[] flags = FLAGS.getOrDefault(totalSizeMbit, DEFAULT_FLAGS);
 
         List<UfoChunk> chunks = new ArrayList<>();
-        for (int i = 0; i < entry.chunkSizesMbit.length; i++) {
-            chunks.add(new UfoChunk(entry.chunkSizesMbit[i], entry.flags[i]));
+        for (int i = 0; i < partSizes.length; i++) {
+            boolean last = surplus == 0 && i == partSizes.length - 1;
+            chunks.add(new UfoChunk(partSizes[i], (byte) (last ? 0 : flags[i])));
         }
-
+        if (surplus > 0) {
+            chunks.add(new UfoChunk(surplus, (byte) 0));
+        }
         return chunks;
-    }
-
-    private static LookupEntry findEntry(int sizeMbit) {
-        for (LookupEntry entry : LOOKUP_TABLE) {
-            if (entry.sizeMbit == sizeMbit) {
-                return entry;
-            }
-        }
-        throw new IllegalArgumentException("UFO hardware does not support HiROM size: " + sizeMbit + " Mbit");
     }
 
     /**
@@ -66,8 +73,5 @@ public class UfoHiRomChunker {
                 throw new IllegalArgumentException("Chunk size must be positive");
             }
         }
-    }
-
-    private record LookupEntry(int sizeMbit, int[] chunkSizesMbit, byte[] flags) {
     }
 }

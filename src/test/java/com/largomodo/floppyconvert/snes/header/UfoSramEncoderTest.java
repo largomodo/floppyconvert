@@ -1,11 +1,10 @@
-// createRom helpers use checksum=0x0001, complement=0xFFFE to satisfy the SnesRom invariant. (ref: DL-003)
 package com.largomodo.floppyconvert.snes.header;
 
 import com.largomodo.floppyconvert.snes.RomType;
 import com.largomodo.floppyconvert.snes.SnesRom;
-import com.largomodo.floppyconvert.snes.generators.RomDataGenerator;
-import net.jqwik.api.*;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.Arrays;
 
@@ -15,198 +14,89 @@ class UfoSramEncoderTest {
 
     private final UfoSramEncoder encoder = new UfoSramEncoder();
 
-    @Property
-    void sramPresentFlagSetCorrectly(@ForAll("romWithSram") SnesRom rom) {
+    // Expected bytes are worked out from ucon64 snes_ufo (snes.c 1996-2008, 2031-2033, 2071-2091) and the
+    // SuperFX rule of snes_init (snes.c 5297). SRAM size in bytes, chip = cartridge type byte of the internal
+    // header. Expected: bytes 16 (uses SRAM), 19 (size code), 20 (A15), 21 (A20/A21), 22 (A22/A23), 23 (type).
+    @ParameterizedTest(name = "{0} SRAM {1} chip {2} -> {3}")
+    @CsvSource({
+            // LoROM without SRAM
+            "LoROM,     0, 0x00, 00 00 00 00 02 00",
+            // ... and a DSP: the three DSP types, and nothing that only looks like one
+            "LoROM,     0, 0x03, 00 00 01 0C 00 03",
+            "LoROM,     0, 0x05, 00 00 01 0C 00 03",
+            "LoROM,     0, 0xF6, 00 00 01 0C 00 03",
+            "LoROM,     0, 0x04, 00 00 00 00 02 00",
+            "LoROM,     0, 0x43, 00 00 00 00 02 00",
+            "LoROM,     0, 0xF5, 00 00 00 00 02 00",
+            // LoROM with SRAM: the size code steps at 2, 8 and 32 kB
+            "LoROM,  1024, 0x02, 01 01 02 0F 03 03",
+            "LoROM,  2048, 0x02, 01 01 02 0F 03 03",
+            "LoROM,  4096, 0x02, 01 02 02 0F 03 03",
+            "LoROM,  8192, 0x02, 01 02 02 0F 03 03",
+            "LoROM, 16384, 0x02, 01 03 02 0F 03 03",
+            "LoROM, 32768, 0x02, 01 03 02 0F 03 03",
+            "LoROM, 65536, 0x02, 01 08 02 0F 03 03",
+            // a DSP makes no difference once there is SRAM
+            "LoROM,  8192, 0x05, 01 02 02 0F 03 03",
+            // SuperFX counts as 32 kB SRAM whatever the header says
+            "LoROM,     0, 0x13, 01 03 02 0F 03 03",
+            "LoROM,     0, 0x14, 01 03 02 0F 03 03",
+            "LoROM,     0, 0x15, 01 03 02 0F 03 03",
+            "LoROM,     0, 0x1A, 01 03 02 0F 03 03",
+            "LoROM,  8192, 0x15, 01 03 02 0F 03 03",
+            "LoROM, 65536, 0x15, 01 03 02 0F 03 03",
+            // ... but only those four types
+            "LoROM,     0, 0x10, 00 00 00 00 02 00",
+            "LoROM,     0, 0x1F, 00 00 00 00 02 00",
+            "LoROM,     0, 0x12, 00 00 00 00 02 00",
+            "LoROM,     0, 0x16, 00 00 00 00 02 00",
+            "LoROM,     0, 0x19, 00 00 00 00 02 00",
+            // ... on either mapping
+            "HiROM,     0, 0x15, 01 03 00 0C 02 00",
+            // HiROM: A20/A21 with SRAM only, and a DSP makes no difference
+            "HiROM,     0, 0x00, 00 00 00 00 02 00",
+            "HiROM,     0, 0x03, 00 00 00 00 02 00",
+            "HiROM,  2048, 0x02, 01 01 00 0C 02 00",
+            "HiROM,  8192, 0x02, 01 02 00 0C 02 00",
+            "HiROM,  8192, 0x05, 01 02 00 0C 02 00",
+            "HiROM, 32768, 0x02, 01 03 00 0C 02 00",
+            "HiROM, 65536, 0x02, 01 08 00 0C 02 00",
+    })
+    void sramBytesAreUcon64s(RomType type, int sramSize, String chip, String expected) {
         byte[] header = new byte[512];
-        encoder.encodeSram(header, rom);
-        assertEquals(1, header[16], "SRAM present flag should be 1 when SRAM > 0");
-    }
 
-    @Property
-    void sramPresentFlagNotSetWhenNoSram(@ForAll("romWithoutSram") SnesRom rom) {
-        byte[] header = new byte[512];
-        encoder.encodeSram(header, rom);
-        assertEquals(0, header[16], "SRAM present flag should be 0 when SRAM = 0");
-    }
+        encoder.encodeSram(header, FigSramEncoderTest.rom(type, sramSize, Integer.decode(chip), false));
 
-    @Property
-    void sramCode1For16Kbit(@ForAll("romWith2KB") SnesRom rom) {
-        byte[] header = new byte[512];
-        encoder.encodeSram(header, rom);
-        assertEquals(1, header[19], "SRAM code should be 1 for 16kbit (2KB)");
-    }
-
-    @Property
-    void sramCode2For64Kbit(@ForAll("romWith8KB") SnesRom rom) {
-        byte[] header = new byte[512];
-        encoder.encodeSram(header, rom);
-        assertEquals(2, header[19], "SRAM code should be 2 for 64kbit (8KB)");
-    }
-
-    @Property
-    void sramCode3For256Kbit(@ForAll("romWith32KB") SnesRom rom) {
-        byte[] header = new byte[512];
-        encoder.encodeSram(header, rom);
-        assertEquals(3, header[19], "SRAM code should be 3 for 256kbit (32KB)");
-    }
-
-    @Property
-    void sramCode8ForLargerThan256Kbit(@ForAll("romWith64KB") SnesRom rom) {
-        byte[] header = new byte[512];
-        encoder.encodeSram(header, rom);
-        assertEquals(8, header[19], "SRAM code should be 8 for > 256kbit");
-    }
-
-    @Property
-    void hiRomSramTypeSetsCorrectValue(@ForAll("hiRomWithSram") SnesRom rom) {
-        byte[] header = new byte[512];
-        encoder.encodeSram(header, rom);
-        assertEquals(0, header[23], "HiROM SRAM type should be 0");
-        assertEquals(0x0C, header[21], "HiROM with SRAM should set A20/A21 to 0x0C");
-        assertEquals(0x02, header[22], "HiROM should set A22/A23 to 0x02");
-    }
-
-    @Property
-    void loRomSramTypeSetsCorrectValue(@ForAll("loRomWithSram") SnesRom rom) {
-        byte[] header = new byte[512];
-        encoder.encodeSram(header, rom);
-        assertEquals(3, header[23], "LoROM SRAM type should be 3");
-        assertEquals(2, header[20], "LoROM with SRAM should set A15 to 2");
-        assertEquals(0x0F, header[21], "LoROM with SRAM should set A20/A21 to 0x0F");
-        assertEquals(3, header[22], "LoROM with SRAM should set A22/A23 to 3");
-    }
-
-    @Property
-    void loRomWithoutSramAndDspSetsMapping(@ForAll("loRomWithoutSramWithDsp") SnesRom rom) {
-        byte[] header = new byte[512];
-        encoder.encodeSram(header, rom);
-        assertEquals(1, header[20], "LoROM without SRAM with DSP should set A15 to 1");
-        assertEquals(0x0C, header[21], "LoROM without SRAM with DSP should set A20/A21 to 0x0C");
-    }
-
-    @Property
-    void loRomWithoutSramWithoutDspSetsDefaults(@ForAll("loRomWithoutSramWithoutDsp") SnesRom rom) {
-        byte[] header = new byte[512];
-        encoder.encodeSram(header, rom);
-        assertEquals(2, header[22], "LoROM without SRAM/DSP should set A22 to 2");
-        assertEquals(0, header[23], "LoROM without SRAM/DSP should set type to 0");
-    }
-
-    @Property
-    void encoderOnlyModifiesExpectedBytes(@ForAll("anyRom") SnesRom rom) {
-        byte[] header = new byte[512];
-        Arrays.fill(header, (byte) 0xFF);
-
-        encoder.encodeSram(header, rom);
-
-        for (int i = 0; i < 512; i++) {
-            if (i == 16 || i == 19 || i == 20 || i == 21 || i == 22 || i == 23) {
-                continue;
-            }
-            assertEquals((byte) 0xFF, header[i],
-                    "Encoder should only modify bytes 16, 19-23, but byte " + i + " was changed");
-        }
+        assertEquals(expected, String.format("%02X %02X %02X %02X %02X %02X",
+                header[16], header[19], header[20], header[21], header[22], header[23]));
     }
 
     @Test
-    void hiRomWithoutSramStillSetsMapping() {
-        SnesRom rom = createTestRom(RomType.HiROM, 0, false);
+    void theChipIsReadFromTheCartridgeTypeByteNotFromHasDsp() {
         byte[] header = new byte[512];
-        encoder.encodeSram(header, rom);
 
-        assertEquals(0, header[23], "HiROM without SRAM should still set type to 0");
-        assertEquals(0x02, header[22], "HiROM without SRAM should still set A22/A23 to 0x02");
-        assertEquals(0, header[21], "HiROM without SRAM should not set A20/A21");
+        // hasDsp is set for SuperFX and other chips by the reader; a plain cartridge must stay plain.
+        encoder.encodeSram(header, FigSramEncoderTest.rom(RomType.LoROM, 0, 0x00, true));
+
+        assertEquals(0, header[20]);
+        assertEquals(0, header[21]);
+        assertEquals(2, header[22]);
+        assertEquals(0, header[23]);
     }
 
-    @Provide
-    Arbitrary<SnesRom> anyRom() {
-        return Combinators.combine(
-                RomDataGenerator.loRomData(),
-                Arbitraries.of(RomType.LoROM, RomType.HiROM),
-                Arbitraries.integers().between(0, 65536),
-                Arbitraries.of(true, false)
-        ).as((data, type, sramSize, hasDsp) ->
-                createRomFromData(data, type, sramSize, hasDsp));
-    }
+    @Test
+    void onlyTheSramBytesAreWritten() {
+        byte[] header = new byte[512];
 
-    @Provide
-    Arbitrary<SnesRom> romWithSram() {
-        return RomDataGenerator.loRomData()
-                .map(data -> createRomFromData(data, RomType.LoROM, 8192, false));
-    }
+        encoder.encodeSram(header, FigSramEncoderTest.rom(RomType.LoROM, 8192, 0x02, false));
 
-    @Provide
-    Arbitrary<SnesRom> romWithoutSram() {
-        return RomDataGenerator.loRomData()
-                .map(data -> createRomFromData(data, RomType.LoROM, 0, false));
-    }
-
-    @Provide
-    Arbitrary<SnesRom> romWith2KB() {
-        return RomDataGenerator.loRomData()
-                .map(data -> createRomFromData(data, RomType.LoROM, 2048, false));
-    }
-
-    @Provide
-    Arbitrary<SnesRom> romWith8KB() {
-        return RomDataGenerator.loRomData()
-                .map(data -> createRomFromData(data, RomType.LoROM, 8192, false));
-    }
-
-    @Provide
-    Arbitrary<SnesRom> romWith32KB() {
-        return RomDataGenerator.loRomData()
-                .map(data -> createRomFromData(data, RomType.LoROM, 32768, false));
-    }
-
-    @Provide
-    Arbitrary<SnesRom> romWith64KB() {
-        return RomDataGenerator.loRomData()
-                .map(data -> createRomFromData(data, RomType.LoROM, 65536, false));
-    }
-
-    @Provide
-    Arbitrary<SnesRom> hiRomWithSram() {
-        return RomDataGenerator.hiRomData()
-                .map(data -> createRomFromData(data, RomType.HiROM, 8192, false));
-    }
-
-    @Provide
-    Arbitrary<SnesRom> loRomWithSram() {
-        return RomDataGenerator.loRomData()
-                .map(data -> createRomFromData(data, RomType.LoROM, 8192, false));
-    }
-
-    @Provide
-    Arbitrary<SnesRom> loRomWithoutSramWithDsp() {
-        return RomDataGenerator.loRomData()
-                .map(data -> createRomFromData(data, RomType.LoROM, 0, true));
-    }
-
-    @Provide
-    Arbitrary<SnesRom> loRomWithoutSramWithoutDsp() {
-        return RomDataGenerator.loRomData()
-                .map(data -> createRomFromData(data, RomType.LoROM, 0, false));
-    }
-
-    private SnesRom createRomFromData(byte[] data, RomType type, int sramSize, boolean hasDsp) {
-        return new SnesRom(
-                data,
-                type,
-                sramSize,
-                "TEST ROM",
-                hasDsp,
-                0,
-                0,
-                0,
-                0x0001,
-                0xFFFE
-        );
-    }
-
-    private SnesRom createTestRom(RomType type, int sramSize, boolean hasDsp) {
-        byte[] data = new byte[1024 * 1024];
-        return createRomFromData(data, type, sramSize, hasDsp);
+        byte[] expected = new byte[512];
+        expected[16] = 1;
+        expected[19] = 2;
+        expected[20] = 2;
+        expected[21] = 0x0F;
+        expected[22] = 3;
+        expected[23] = 3;
+        assertEquals(Arrays.toString(expected), Arrays.toString(header));
     }
 }

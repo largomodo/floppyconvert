@@ -310,9 +310,8 @@ class NativeRomSplitterTest {
         assertTrue(exception.getMessage().contains("Work directory is not a directory"));
     }
 
-    // Padding tests verify sub-chunk-size ROMs are mirrored to the nearest format-appropriate
-    // Mbit boundary before splitting. UFO HiROM uses chunker-supported sizes {2,4,12,20,32}.
-    // All others use power-of-2 boundaries {2,4,8,16,32}.
+    // Padding tests verify FIG and SWC ROMs are mirrored to the next power-of-2 boundary {2,4,8,16,32} Mbit
+    // before splitting. UFO follows ucon64: a LoROM is not padded, a HiROM only to the next Mbit.
 
     @Test
     void testSmallRomPaddedToMbitBoundary_2Mbit() throws IOException {
@@ -437,38 +436,81 @@ class NativeRomSplitterTest {
         verifyNoInteractions(mockHeaderFactory);
     }
 
-    @Test
-    void testUfoHiRomPadsToChunkerSupportedSize_6Mbit() throws IOException {
+    // A UFO HiROM is rounded up to the next Mbit only (10 to 12 Mbit: 12), interleaved, and cut in 4 Mbit parts
+    // plus what is left, unless the size has a part list of its own (ucon64 snes_ufo and snes_split_ufo).
+    @org.junit.jupiter.params.ParameterizedTest(name = "{0} bytes -> parts of {1} Mbit")
+    @org.junit.jupiter.params.provider.CsvSource({
+            "393216,  3",          // 3 Mbit: one part
+            "786432,  4 2",        // 6 Mbit
+            "1048576, 4 4",        // 8 Mbit is not padded to 12
+            "2097152, 4 4 4 4",    // 16 Mbit is not padded to 20
+            "1310720, 4 2 4 2",    // 10 Mbit is padded to 12
+            "1114112, 4 4 1",      // 64 kB over 8 Mbit is rounded up to 9
+    })
+    void testUfoHiRomPartSizes(int sizeBytes, String expectedMbit) throws IOException {
         File inputRom = createRomFile("test.sfc");
-        byte[] romData = createRomData(6 * SnesConstants.MBIT); // 6 Mbit HiROM
-        SnesRom rom = createHiRom(romData);
+        SnesRom rom = createHiRom(createRomData(sizeBytes));
 
         when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
         when(mockHeaderFactory.get(CopierFormat.UFO)).thenReturn(mockHeaderGenerator);
         when(mockHeaderGenerator.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
 
-        // 6Mbit pads to 12Mbit (next UFO-supported size), which produces 4 parts via UfoHiRomChunker
         List<File> parts = splitter.split(inputRom, tempDir, CopierFormat.UFO);
 
-        assertEquals(4, parts.size(),
-                "6Mbit UFO HiROM should pad to 12Mbit (next chunker-supported size), producing 4 parts");
+        assertEquals(expectedMbit, parts.stream()
+                .map(part -> String.valueOf((part.length() - 512) / SnesConstants.MBIT))
+                .collect(java.util.stream.Collectors.joining(" ")));
     }
 
     @Test
-    void testUfoHiRomPadsToChunkerSupportedSize_3Mbit() throws IOException {
+    void testUfoHiRomDataIsInterleaved() throws IOException {
         File inputRom = createRomFile("test.sfc");
-        byte[] romData = createRomData(3 * SnesConstants.MBIT); // 3 Mbit HiROM
+        // 8 Mbit whose every 32 kB block holds its own number
+        byte[] romData = new byte[8 * SnesConstants.MBIT];
+        for (int i = 0; i < romData.length; i++) {
+            romData[i] = (byte) (i / 0x8000);
+        }
         SnesRom rom = createHiRom(romData);
 
         when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
         when(mockHeaderFactory.get(CopierFormat.UFO)).thenReturn(mockHeaderGenerator);
         when(mockHeaderGenerator.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
 
-        // 3Mbit pads to 4Mbit (next UFO-supported size after 2Mbit), which is in chunker table
         List<File> parts = splitter.split(inputRom, tempDir, CopierFormat.UFO);
 
-        assertEquals(2, parts.size(),
-                "3Mbit UFO HiROM should pad to 4Mbit (chunker-supported), producing 2 parts per chunker table");
+        // The first part holds the upper 32 kB of every 64 kB block (odd numbers), the second the lower (even)
+        byte[] first = Files.readAllBytes(parts.getFirst().toPath());
+        byte[] second = Files.readAllBytes(parts.get(1).toPath());
+        for (int block = 0; block < 16; block++) {
+            assertEquals(2 * block + 1, first[512 + block * 0x8000], "first part, block " + block);
+            assertEquals(2 * block, second[512 + block * 0x8000], "second part, block " + block);
+        }
+    }
+
+    @Test
+    void testUfoLoRomIsNotPadded() throws IOException {
+        File inputRom = createRomFile("test.sfc");
+        // 10 Mbit and 5 bytes: ucon64 copies a LoROM as it is, so the last part is what is left
+        byte[] romData = createRomData(10 * SnesConstants.MBIT + 5);
+        SnesRom rom = createLoRom(romData);
+
+        when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
+        when(mockHeaderFactory.get(CopierFormat.UFO)).thenReturn(mockHeaderGenerator);
+        when(mockHeaderGenerator.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
+
+        List<File> parts = splitter.split(inputRom, tempDir, CopierFormat.UFO);
+
+        assertEquals(3, parts.size());
+        byte[] joined = new byte[romData.length];
+        int offset = 0;
+        for (File part : parts) {
+            byte[] bytes = Files.readAllBytes(part.toPath());
+            System.arraycopy(bytes, 512, joined, offset, bytes.length - 512);
+            offset += bytes.length - 512;
+        }
+        assertEquals(romData.length, offset);
+        assertArrayEquals(romData, joined);
+        verify(mockHeaderGenerator).generateHeader(eq(rom), eq(2 * SnesConstants.MBIT + 5), eq(2), eq(true), eq((byte) 0x00));
     }
 
     private File createRomFile(String name) throws IOException {
@@ -652,7 +694,7 @@ class NativeRomSplitterTest {
     @Test
     void testUfo_12MbitLoRom_StandardChunks() throws IOException {
         File inputRom = createRomFile("test.sfc");
-        byte[] romData = createRomData(1536 * 1024); // 12 Mbit LoROM, padded to 16 Mbit
+        byte[] romData = createRomData(1536 * 1024); // 12 Mbit LoROM, not padded
         SnesRom rom = createLoRom(romData);
 
         HeaderGenerator spyHeaderGen = spy(HeaderGenerator.class);
@@ -663,17 +705,15 @@ class NativeRomSplitterTest {
 
         List<File> parts = splitter.split(inputRom, tempDir, CopierFormat.UFO);
 
-        assertEquals(4, parts.size(), "12Mbit LoROM UFO pads to 16Mbit, producing 4 standard 4Mbit chunks");
+        assertEquals(3, parts.size(), "12Mbit LoROM UFO is cut in 3 standard 4Mbit chunks");
 
         assertEquals("test.1gm", parts.getFirst().getName());
         assertEquals("test.2gm", parts.get(1).getName());
         assertEquals("test.3gm", parts.get(2).getName());
-        assertEquals("test.4gm", parts.get(3).getName());
 
-        verify(spyHeaderGen).generateHeader(eq(rom), eq(512 * 1024), eq(0), eq(false), anyByte());
-        verify(spyHeaderGen).generateHeader(eq(rom), eq(512 * 1024), eq(1), eq(false), anyByte());
-        verify(spyHeaderGen).generateHeader(eq(rom), eq(512 * 1024), eq(2), eq(false), anyByte());
-        verify(spyHeaderGen).generateHeader(eq(rom), eq(512 * 1024), eq(3), eq(true), anyByte());
+        verify(spyHeaderGen).generateHeader(eq(rom), eq(512 * 1024), eq(0), eq(false), eq((byte) 0x40));
+        verify(spyHeaderGen).generateHeader(eq(rom), eq(512 * 1024), eq(1), eq(false), eq((byte) 0x40));
+        verify(spyHeaderGen).generateHeader(eq(rom), eq(512 * 1024), eq(2), eq(true), eq((byte) 0x00));
     }
 
     @Test

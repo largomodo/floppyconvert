@@ -12,11 +12,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * UFO HiROM split policy using irregular chunk sizes from the UfoHiRomChunker lookup table. (ref: DL-004)
+ * UFO HiROM split policy: the part sizes and flags of UfoHiRomChunker. (ref: DL-004)
  * <p>
- * Caller (NativeRomSplitter.prepareData) must pre-pad data to a supported size
- * ({2, 4, 12, 20, 32} Mbit) before invoking split(). Chunk flags are sourced from
- * UfoHiRomChunker.computeChunks per the ucon64 size_to_partsizes table.
+ * Caller (NativeRomSplitter.prepareData) passes the padded, interleaved image of
+ * SnesInterleaver.interleaveUfoHiRom, a whole number of Mbit up to 32.
  */
 public class UfoHiRomSplitStrategy implements SplitStrategy {
 

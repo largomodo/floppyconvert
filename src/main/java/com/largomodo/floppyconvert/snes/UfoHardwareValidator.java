@@ -5,7 +5,7 @@ import com.largomodo.floppyconvert.format.CopierFormat;
 /**
  * Hardware validator for Super UFO backup unit format.
  * <p>
- * UFO hardware constraints from ucon64 snes.c:1445:
+ * UFO hardware constraints from ucon64 snes_split_ufo (snes.c 2526):
  * - HiROM maximum: 32Mbit (4,194,304 bytes) due to bank mapping limitations beyond $40
  * - LoROM: Max 9 parts at 4Mbit chunks (36Mbit ceiling) per ucon64 snes_split_ufo lines 2537-2551
  */

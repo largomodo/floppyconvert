@@ -222,7 +222,8 @@ public class SnesRomReader {
         // SRAM Size calculation: 0 = 0, otherwise 1KB << size
         int sramSize = (sramSizeByte == 0) ? 0 : (1024 << sramSizeByte);
 
-        // DSP detection (SuperFX, SA-1, etc.)
+        // DSP (0x03, 0x05) and SuperFX types. No header generator reads this any more: each takes the chip
+        // from the cartridge type byte itself.
         // ROM Type: 0x03=DSP, 0x05=DSP, 0x13=MarioChip, 0x14=GSU, 0x15=GSU, 0x1A=GSU
         boolean hasDsp = (romType == 0x03 || romType == 0x05 ||
                 (romType >= 0x13 && romType <= 0x15) || romType == 0x1A);
@@ -322,7 +323,8 @@ public class SnesRomReader {
         int comp = readWord(data, base + 0x2C);
         int sum = readWord(data, base + 0x2E);
         if ((sum + comp) == 0xFFFF) {
-            score += 4;
+            // FFFF with 0000 is what erased or filler bytes give too, so it counts for less than a real pair
+            score += (sum == 0xFFFF || comp == 0xFFFF) ? 3 : 4;
         }
 
         // Reset Vector (0x3D) points to ROM (high bit set) (ucon64: score += 3)

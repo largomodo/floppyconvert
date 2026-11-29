@@ -97,7 +97,11 @@ class FigSramEncoderTest {
 
     // checksum 0x0001 / complement 0xFFFE satisfy the SnesRom invariant. (ref: DL-003)
     static SnesRom rom(RomType type, int sramSize, int chip, boolean hasDsp) {
-        byte[] data = new byte[1024 * 1024];
+        return rom(type, sramSize, chip, hasDsp, 1024 * 1024);
+    }
+
+    static SnesRom rom(RomType type, int sramSize, int chip, boolean hasDsp, int sizeBytes) {
+        byte[] data = new byte[sizeBytes];
         SnesRom rom = new SnesRom(data, type, sramSize, "TEST ROM", hasDsp, 0, 0, 0, 0x0001, 0xFFFE);
         data[rom.headerOffset() + 0x26] = (byte) chip;
         return new SnesRom(data, type, sramSize, "TEST ROM", hasDsp, 0, 0, 0, 0x0001, 0xFFFE);
