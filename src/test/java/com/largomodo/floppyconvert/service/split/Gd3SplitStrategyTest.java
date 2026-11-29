@@ -30,7 +30,7 @@ class Gd3SplitStrategyTest {
     Path tempDir;
 
     private SnesRom rom(RomType type, int size) {
-        return new SnesRom(new byte[size], type, 0, "TEST ROM", false, 0, 0, 0, 0x0001, 0xFFFE);
+        return new SnesRom(new byte[size], type, 0, "TEST ROM", 0, 0, 0, 0x0001, 0xFFFE);
     }
 
     private List<Integer> splitSizes(RomType type, int sizeMbit) throws IOException {
@@ -110,21 +110,21 @@ class Gd3SplitStrategyTest {
 
     @Test
     void validationIsTheGameDoctorValidators() {
-        SnesRom tooLarge = new SnesRom(new byte[33 * SnesConstants.MBIT], RomType.HiROM, 0, "TEST ROM", false,
+        SnesRom tooLarge = new SnesRom(new byte[33 * SnesConstants.MBIT], RomType.HiROM, 0, "TEST ROM",
                 0, 0, 0, 0x0001, 0xFFFE);
 
         assertThrows(com.largomodo.floppyconvert.snes.UnsupportedHardwareException.class,
                 () -> strategy.validate(tooLarge));
         assertDoesNotThrow(() -> strategy.validate(new SnesRom(new byte[32 * SnesConstants.MBIT], RomType.HiROM, 0,
-                "TEST ROM", false, 0, 0, 0, 0x0001, 0xFFFE)));
+                "TEST ROM", 0, 0, 0, 0x0001, 0xFFFE)));
     }
 
     @Test
     void theImageFollowsTheLayout() {
         // A 20 Mbit HiROM is padded to 24 Mbit; a LoROM is neither padded nor interleaved
-        SnesRom hiRom = new SnesRom(new byte[20 * SnesConstants.MBIT], RomType.HiROM, 0, "TEST ROM", false,
+        SnesRom hiRom = new SnesRom(new byte[20 * SnesConstants.MBIT], RomType.HiROM, 0, "TEST ROM",
                 0, 0, 0, 0x0001, 0xFFFE);
-        SnesRom loRom = new SnesRom(new byte[12 * SnesConstants.MBIT], RomType.LoROM, 0, "TEST ROM", false,
+        SnesRom loRom = new SnesRom(new byte[12 * SnesConstants.MBIT], RomType.LoROM, 0, "TEST ROM",
                 0, 0, 0, 0x0001, 0xFFFE);
 
         assertEquals(24 * SnesConstants.MBIT, strategy.prepare(hiRom).length);

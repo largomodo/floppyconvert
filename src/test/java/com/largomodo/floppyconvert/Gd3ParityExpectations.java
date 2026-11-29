@@ -11,11 +11,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 
 import static com.largomodo.floppyconvert.snes.generators.SyntheticRomFactory.SRAM_0KB;
 import static com.largomodo.floppyconvert.snes.generators.SyntheticRomFactory.SRAM_2KB;
@@ -30,9 +28,6 @@ import static com.largomodo.floppyconvert.snes.generators.SyntheticRomFactory.SR
  * ({@link Row#pinsOwnOutput()}), our own output pinned as a regression guard. Regenerating such a row after a
  * splitter change blesses the change, so review its digests by hand.
  * <p>
- * Each row carries known-gap tags from the vocabulary G1..G14. While a row has tags, Gd3ParityTest asserts
- * that our output still differs and reports the tags; the milestone that closes a gap removes its tag. (ref: DL-005)
- * <p>
  * The DIGESTS and REJECTIONS entries are pasted from the output of
  * {@code mvn test -Dtest=Gd3ParityTest#regenerate -Dgd3.parity.regenerate=true}; synthetic rows change whenever
  * SyntheticRomFactory changes. A change to fixture bytes (SyntheticRomFactory or the real-ROM set) is regenerated
@@ -40,11 +35,6 @@ import static com.largomodo.floppyconvert.snes.generators.SyntheticRomFactory.SR
  * (ref: R-007)
  */
 public final class Gd3ParityExpectations {
-
-    /**
-     * Known-gap vocabulary of the parity plan; G2, G11 and G12 are never row tags (DL-005).
-     */
-    public enum Gap {G1, G2, G3, G4, G5, G6, G7, G8, G9, G10, G11, G12, G13, G14}
 
     public enum LiveOracle {UCON64, EXEMPT}
 
@@ -69,23 +59,19 @@ public final class Gd3ParityExpectations {
      * @param twinOf        id of the linear row whose output this row must reproduce from an interleaved copy of
      *                      the same ROM; null for ordinary rows
      */
-    public record Row(String id, Source source, Set<Gap> gaps, LiveOracle liveOracle,
+    public record Row(String id, Source source, LiveOracle liveOracle,
                       String exemptReason, String hardwareParts, boolean preHeadered, String twinOf) {
 
         Row(String id, Source source) {
-            this(id, source, Set.of(), LiveOracle.UCON64, null, null, false, null);
-        }
-
-        Row tagged(Gap... tags) {
-            return new Row(id, source, Set.copyOf(Arrays.asList(tags)), liveOracle, exemptReason, hardwareParts, preHeadered, twinOf);
+            this(id, source, LiveOracle.UCON64, null, null, false, null);
         }
 
         Row exempt(String reason, String partsDir) {
-            return new Row(id, source, gaps, LiveOracle.EXEMPT, reason, partsDir, preHeadered, twinOf);
+            return new Row(id, source, LiveOracle.EXEMPT, reason, partsDir, preHeadered, twinOf);
         }
 
         Row asPreHeadered() {
-            return new Row(id, source, gaps, liveOracle, exemptReason, hardwareParts, true, twinOf);
+            return new Row(id, source, liveOracle, exemptReason, hardwareParts, true, twinOf);
         }
 
         /**
@@ -93,7 +79,7 @@ public final class Gd3ParityExpectations {
          * {@code --gd3} output, so the live layer skips it. (ref: DL-028)
          */
         Row interleavedTwin() {
-            return new Row(id + "-interleaved-twin", source, Set.of(), LiveOracle.EXEMPT,
+            return new Row(id + "-interleaved-twin", source, LiveOracle.EXEMPT,
                     "expected output is the linear twin's, not ucon64 --gd3 output", null, false, id);
         }
 

@@ -18,8 +18,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
 
 class UfoHiRomSplitStrategyTest {
 
@@ -32,7 +30,7 @@ class UfoHiRomSplitStrategyTest {
     @ValueSource(ints = {1, 2, 4, 6, 8, 12, 16, 20, 24, 32})
     void chunkSequenceMatchesLookupTable(int sizeMbit) throws IOException {
         byte[] data = new byte[sizeMbit * SnesConstants.MBIT];
-        SnesRom rom = new SnesRom(data, RomType.HiROM, 0, "TEST ROM", false, 0, 0, 0, 0x0001, 0xFFFE);
+        SnesRom rom = new SnesRom(data, RomType.HiROM, 0, "TEST ROM", 0, 0, 0, 0x0001, 0xFFFE);
 
         List<byte[]> capturedFlags = new ArrayList<>();
         HeaderGenerator headerGen = (r, partSize, idx, isLast, flag) -> {
@@ -57,7 +55,7 @@ class UfoHiRomSplitStrategyTest {
     @ValueSource(ints = {1, 2, 4, 6, 12, 20, 28, 32})
     void lastPartFlagIs0x00(int sizeMbit) throws IOException {
         byte[] data = new byte[sizeMbit * SnesConstants.MBIT];
-        SnesRom rom = new SnesRom(data, RomType.HiROM, 0, "TEST ROM", false, 0, 0, 0, 0x0001, 0xFFFE);
+        SnesRom rom = new SnesRom(data, RomType.HiROM, 0, "TEST ROM", 0, 0, 0, 0x0001, 0xFFFE);
         List<byte[]> capturedFlags = new ArrayList<>();
         HeaderGenerator headerGen = (r, partSize, idx, isLast, flag) -> {
             capturedFlags.add(new byte[]{flag});
@@ -67,7 +65,7 @@ class UfoHiRomSplitStrategyTest {
         strategy.split(rom, data, headerGen, tempDir, "test",
                 (wd, bn, idx, total, r) -> wd.resolve(bn + "." + (idx + 1) + "gm").toFile());
 
-        assertEquals((byte) 0x00, capturedFlags.get(capturedFlags.size() - 1)[0],
+        assertEquals((byte) 0x00, capturedFlags.getLast()[0],
                 "Last part flag must be 0x00 for multi-chunk size " + sizeMbit + " Mbit");
     }
 
@@ -79,7 +77,7 @@ class UfoHiRomSplitStrategyTest {
         for (int i = 0; i < data.length; i++) {
             data[i] = (byte) (i & 0xFF);
         }
-        SnesRom rom = new SnesRom(data, RomType.HiROM, 0, "TEST ROM", false, 0, 0, 0, 0x0001, 0xFFFE);
+        SnesRom rom = new SnesRom(data, RomType.HiROM, 0, "TEST ROM", 0, 0, 0, 0x0001, 0xFFFE);
         // No header so chunk files contain only raw data bytes
         HeaderGenerator headerGen = (r, partSize, idx, isLast, flag) -> new byte[0];
 
@@ -122,7 +120,7 @@ class UfoHiRomSplitStrategyTest {
         for (int i = 0; i < data.length; i++) {
             data[i] = (byte) (i / 0x8000);
         }
-        SnesRom rom = new SnesRom(data, RomType.HiROM, 0, "TEST ROM", false, 0, 0, 0, 0x0001, 0xFFFE);
+        SnesRom rom = new SnesRom(data, RomType.HiROM, 0, "TEST ROM", 0, 0, 0, 0x0001, 0xFFFE);
 
         byte[] image = strategy.prepare(rom);
 
@@ -132,6 +130,6 @@ class UfoHiRomSplitStrategyTest {
     }
 
     private static SnesRom hiRom(int sizeBytes) {
-        return new SnesRom(new byte[sizeBytes], RomType.HiROM, 0, "TEST ROM", false, 0, 0, 0, 0x0001, 0xFFFE);
+        return new SnesRom(new byte[sizeBytes], RomType.HiROM, 0, "TEST ROM", 0, 0, 0, 0x0001, 0xFFFE);
     }
 }

@@ -1,7 +1,6 @@
 package com.largomodo.floppyconvert.snes.header;
 
 import com.largomodo.floppyconvert.snes.RomType;
-import com.largomodo.floppyconvert.snes.SnesRom;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -65,30 +64,17 @@ class UfoSramEncoderTest {
     void sramBytesAreUcon64s(RomType type, int sramSize, String chip, String expected) {
         byte[] header = new byte[512];
 
-        encoder.encodeSram(header, FigSramEncoderTest.rom(type, sramSize, Integer.decode(chip), false));
+        encoder.encodeSram(header, FigSramEncoderTest.rom(type, sramSize, Integer.decode(chip)));
 
         assertEquals(expected, String.format("%02X %02X %02X %02X %02X %02X",
                 header[16], header[19], header[20], header[21], header[22], header[23]));
     }
 
     @Test
-    void theChipIsReadFromTheCartridgeTypeByteNotFromHasDsp() {
-        byte[] header = new byte[512];
-
-        // hasDsp is set for SuperFX and other chips by the reader; a plain cartridge must stay plain.
-        encoder.encodeSram(header, FigSramEncoderTest.rom(RomType.LoROM, 0, 0x00, true));
-
-        assertEquals(0, header[20]);
-        assertEquals(0, header[21]);
-        assertEquals(2, header[22]);
-        assertEquals(0, header[23]);
-    }
-
-    @Test
     void onlyTheSramBytesAreWritten() {
         byte[] header = new byte[512];
 
-        encoder.encodeSram(header, FigSramEncoderTest.rom(RomType.LoROM, 8192, 0x02, false));
+        encoder.encodeSram(header, FigSramEncoderTest.rom(RomType.LoROM, 8192, 0x02));
 
         byte[] expected = new byte[512];
         expected[16] = 1;

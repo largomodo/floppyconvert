@@ -87,7 +87,7 @@ GD3 parity tests (`Gd3ParityTest`) also use these local-only inputs, resolved fr
 | sf48Tal (Game Doctor file, 48 Mbit) | `4c8f2ce490a44b38a2c7ed31f74430c142f4ebf2` |
 | SF96soe (Game Doctor file, 96 Mbit) | `aea309ed2e70b2eed8f6b841d0e212f825124358` |
 | SF96SFA2 (Game Doctor file, 96 Mbit) | `561528d4908547158100ef26d1eb5f2759d147f3` |
-| Tales of Phantasia (J) T+Eng v1.2 DeJap [LCase].sfc | `5d1f0ab7bc58ebf5423e23bc1ee9bff5a070c742` |
+| Tales of Phantasia (J) T+Eng v1.2 DeJap \[LCase\].sfc | `5d1f0ab7bc58ebf5423e23bc1ee9bff5a070c742` |
 | Bahamut Lagoon (J) T+Eng v1.2 Near.sfc | `47c66b9e6aa85883cf642c1ca68f538f17c20760` |
 | Star Ocean (J) T+Eng, SDD1 Patched v1 DeJap, SDD1 v1 Neviksti.sfc | `7dbaa0265bb5d33422808bad1041cdc8f9585eb4` |
 | Trials of Mana (World) (Rev 1) (Collection of Mana).sfc | `128d966ecf656957b9b9b39128817d1c6a9cbd21` |

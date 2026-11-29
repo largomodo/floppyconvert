@@ -48,7 +48,7 @@ class SpecialCaseRegistryTest {
 
     @Test
     void titleAndMakerOfTheOldRuleNoLongerMatch() {
-        SnesRom rom = new SnesRom(new byte[EXTENDED_HEADER + 0x50], RomType.HiROM, 0, "TALES OF PHANTASIA", false,
+        SnesRom rom = new SnesRom(new byte[EXTENDED_HEADER + 0x50], RomType.HiROM, 0, "TALES OF PHANTASIA",
                 0, 0x36, 0, 0x0001, 0xFFFE, SnesRom.EXTENDED_BASE, false, false);
         assertFalse(SpecialCaseRegistry.isTalesOfPhantasia(rom));
     }
@@ -57,7 +57,7 @@ class SpecialCaseRegistryTest {
         byte[] data = new byte[sizeMbit * SnesConstants.MBIT];
         byte[] idBytes = id.getBytes(StandardCharsets.US_ASCII);
         System.arraycopy(idBytes, 0, data, 0x7FB0, idBytes.length);
-        return new SnesRom(data, RomType.LoROM, 0, "TITLE", false, 0, 0, 0, 0x0001, 0xFFFE);
+        return new SnesRom(data, RomType.LoROM, 0, "TITLE", 0, 0, 0, 0x0001, 0xFFFE);
     }
 
     @Test
@@ -81,7 +81,7 @@ class SpecialCaseRegistryTest {
         int headerOffset = extended ? EXTENDED_HEADER : 0xFFB0;
         byte[] idBytes = id.getBytes(StandardCharsets.US_ASCII);
         System.arraycopy(idBytes, 0, data, headerOffset, idBytes.length);
-        return new SnesRom(data, RomType.HiROM, 0, "TITLE", false, 0, maker, 0, 0x0001, 0xFFFE,
+        return new SnesRom(data, RomType.HiROM, 0, "TITLE", 0, maker, 0, 0x0001, 0xFFFE,
                 extended ? SnesRom.EXTENDED_BASE : 0, false, false);
     }
 }

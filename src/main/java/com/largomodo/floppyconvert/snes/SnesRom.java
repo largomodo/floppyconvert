@@ -19,7 +19,6 @@ public record SnesRom(
         RomType type,
         int sramSize,
         String title,
-        boolean hasDsp,
         int region,
         int maker,
         int version,
@@ -40,9 +39,9 @@ public record SnesRom(
     /**
      * Ordinary ROM: header at the base-0 position, linear, no copier header of its own.
      */
-    public SnesRom(byte[] rawData, RomType type, int sramSize, String title, boolean hasDsp, int region,
+    public SnesRom(byte[] rawData, RomType type, int sramSize, String title, int region,
                    int maker, int version, int checksum, int complement) {
-        this(rawData, type, sramSize, title, hasDsp, region, maker, version, checksum, complement, 0, false, false);
+        this(rawData, type, sramSize, title, region, maker, version, checksum, complement, 0, false, false);
     }
 
     public SnesRom {
@@ -101,7 +100,7 @@ public record SnesRom(
 
     /**
      * @return whether the cartridge has a DSP chip as ucon64 tests it: type 0x03, 0x05 or 0xF6 (Seta).
-     *         SuperFX is not a DSP; {@link #hasDsp()} says otherwise and no header generator may use it.
+     *         SuperFX is not a DSP.
      */
     public boolean usesDsp() {
         int chipset = chipset();
@@ -151,7 +150,6 @@ public record SnesRom(
         if (o == null || getClass() != o.getClass()) return false;
         SnesRom snesRom = (SnesRom) o;
         return sramSize == snesRom.sramSize &&
-                hasDsp == snesRom.hasDsp &&
                 region == snesRom.region &&
                 maker == snesRom.maker &&
                 version == snesRom.version &&
@@ -167,7 +165,7 @@ public record SnesRom(
 
     @Override
     public int hashCode() {
-        int result = Objects.hash(type, sramSize, title, hasDsp, region, maker, version, checksum, complement,
+        int result = Objects.hash(type, sramSize, title, region, maker, version, checksum, complement,
                 headerBase, interleavedSource, gd3Headered);
         result = 31 * result + Arrays.hashCode(rawData);
         return result;

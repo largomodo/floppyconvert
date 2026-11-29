@@ -42,7 +42,7 @@ class HardwareValidatorTest {
         byte[] data = new byte[96 * SnesConstants.MBIT];
         byte[] idBytes = id.getBytes(java.nio.charset.StandardCharsets.US_ASCII);
         System.arraycopy(idBytes, 0, data, 0x7FB0, idBytes.length);
-        return new SnesRom(data, RomType.LoROM, sramSize, "TEST 96", false, 0, 0, 0, 0x0001, 0xFFFE);
+        return new SnesRom(data, RomType.LoROM, sramSize, "TEST 96", 0, 0, 0, 0x0001, 0xFFFE);
     }
 
     @Test
@@ -85,8 +85,7 @@ class HardwareValidatorTest {
     @Test
     // Extended LoROM is the one class the layout does not size-check, so only the 16-part limit stops it.
     void gd3RejectsExtendedLoRomNeedingMoreThan16Parts() {
-        SnesRom rom = new SnesRom(new byte[72 * SnesConstants.MBIT], RomType.LoROM, 0, "Test extended LoROM",
-                false, 0, 0, 0, 0x0001, 0xFFFE, SnesRom.EXTENDED_BASE, false, false);
+        SnesRom rom = new SnesRom(new byte[72 * SnesConstants.MBIT], RomType.LoROM, 0, "Test extended LoROM", 0, 0, 0, 0x0001, 0xFFFE, SnesRom.EXTENDED_BASE, false, false);
 
         UnsupportedHardwareException e = assertThrows(UnsupportedHardwareException.class,
                 () -> new Gd3HardwareValidator().validate(rom));
@@ -100,7 +99,6 @@ class HardwareValidatorTest {
                 RomType.HiROM,
                 0,
                 "Test HiROM",
-                false,
                 0x00,
                 0x00,
                 0x00,
@@ -115,7 +113,6 @@ class HardwareValidatorTest {
                 RomType.HiROM,
                 0,
                 "Test extended HiROM",
-                false,
                 0x00,
                 0x00,
                 0x00,
@@ -133,7 +130,6 @@ class HardwareValidatorTest {
                 RomType.LoROM,
                 0,
                 "Test LoROM",
-                false,
                 0x00,
                 0x00,
                 0x00,

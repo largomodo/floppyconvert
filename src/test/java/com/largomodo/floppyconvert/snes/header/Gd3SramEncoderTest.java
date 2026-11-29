@@ -126,7 +126,6 @@ class Gd3SramEncoderTest {
                 type,
                 sramSize,
                 "TEST ROM",
-                false,
                 0,
                 0,
                 0,

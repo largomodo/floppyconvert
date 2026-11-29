@@ -277,7 +277,7 @@ class SnesInterleaverTest {
     }
 
     private static SnesRom rom(byte[] data, RomType type, boolean extended) {
-        return new SnesRom(data, type, 0, "TEST", false, 0, 0, 0, 0x0001, 0xFFFE,
+        return new SnesRom(data, type, 0, "TEST", 0, 0, 0, 0x0001, 0xFFFE,
                 extended ? SnesRom.EXTENDED_BASE : 0, false, false);
     }
 
@@ -386,7 +386,7 @@ class SnesInterleaverTest {
     @Provide
     Arbitrary<byte[]> data8Mbit() {
         return Arbitraries.just(CHUNK_8MBIT)
-                .map(size -> new byte[size])
+                .map(byte[]::new)
                 .map(this::fillWithRandomPattern);
     }
 

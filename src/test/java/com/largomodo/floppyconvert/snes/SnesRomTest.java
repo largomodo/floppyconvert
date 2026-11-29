@@ -14,7 +14,7 @@ class SnesRomTest {
     @Test
     void testConstructorCreatesValidRom() {
         byte[] data = new byte[4 * 1024 * 1024];
-        SnesRom rom = new SnesRom(data, RomType.LoROM, 0, "TEST TITLE", false, (byte) 0, (byte) 0, (byte) 0, 0x0001, 0xFFFE);
+        SnesRom rom = new SnesRom(data, RomType.LoROM, 0, "TEST TITLE", (byte) 0, (byte) 0, (byte) 0, 0x0001, 0xFFFE);
 
         assertNotNull(rom);
         assertEquals(RomType.LoROM, rom.type());
@@ -24,7 +24,7 @@ class SnesRomTest {
     @Test
     void testNullRawDataThrowsNPE() {
         assertThrows(NullPointerException.class, () ->
-                new SnesRom(null, RomType.LoROM, 0, "TITLE", false, (byte) 0, (byte) 0, (byte) 0, 0x0001, 0xFFFE)
+                new SnesRom(null, RomType.LoROM, 0, "TITLE", (byte) 0, (byte) 0, (byte) 0, 0x0001, 0xFFFE)
         );
     }
 
@@ -32,7 +32,7 @@ class SnesRomTest {
     void testNullRomTypeThrowsNPE() {
         byte[] data = new byte[1024];
         assertThrows(NullPointerException.class, () ->
-                new SnesRom(data, null, 0, "TITLE", false, (byte) 0, (byte) 0, (byte) 0, 0x0001, 0xFFFE)
+                new SnesRom(data, null, 0, "TITLE", (byte) 0, (byte) 0, (byte) 0, 0x0001, 0xFFFE)
         );
     }
 
@@ -40,21 +40,21 @@ class SnesRomTest {
     void testNullTitleThrowsNPE() {
         byte[] data = new byte[1024];
         assertThrows(NullPointerException.class, () ->
-                new SnesRom(data, RomType.LoROM, 0, null, false, (byte) 0, (byte) 0, (byte) 0, 0x0001, 0xFFFE)
+                new SnesRom(data, RomType.LoROM, 0, null, (byte) 0, (byte) 0, (byte) 0, 0x0001, 0xFFFE)
         );
     }
 
     @Test
     void testIsHiRomReturnsTrueForHiROM() {
         byte[] data = new byte[1024];
-        SnesRom rom = new SnesRom(data, RomType.HiROM, 0, "TITLE", false, (byte) 0, (byte) 0, (byte) 0, 0x0001, 0xFFFE);
+        SnesRom rom = new SnesRom(data, RomType.HiROM, 0, "TITLE", (byte) 0, (byte) 0, (byte) 0, 0x0001, 0xFFFE);
         assertTrue(rom.isHiRom());
     }
 
     @Test
     void testExtendedHiRomIsHiRomWithExtendedHeader() {
         byte[] data = new byte[1024];
-        SnesRom rom = new SnesRom(data, RomType.HiROM, 0, "TITLE", false, 0, 0, 0, 0x0001, 0xFFFE,
+        SnesRom rom = new SnesRom(data, RomType.HiROM, 0, "TITLE", 0, 0, 0, 0x0001, 0xFFFE,
                 SnesRom.EXTENDED_BASE, false, false);
         assertTrue(rom.isHiRom());
         assertTrue(rom.isExtended());
@@ -64,7 +64,7 @@ class SnesRomTest {
     @Test
     void testExtendedLoRomHeaderOffset() {
         byte[] data = new byte[1024];
-        SnesRom rom = new SnesRom(data, RomType.LoROM, 0, "TITLE", false, 0, 0, 0, 0x0001, 0xFFFE,
+        SnesRom rom = new SnesRom(data, RomType.LoROM, 0, "TITLE", 0, 0, 0, 0x0001, 0xFFFE,
                 SnesRom.EXTENDED_BASE, false, false);
         assertFalse(rom.isHiRom());
         assertEquals(SnesRom.EXTENDED_BASE + 0x7FB0, rom.headerOffset());
@@ -74,14 +74,14 @@ class SnesRomTest {
     void testInvalidHeaderBaseThrowsIllegalArgumentException() {
         byte[] data = new byte[1024];
         assertThrows(IllegalArgumentException.class, () ->
-                new SnesRom(data, RomType.HiROM, 0, "TITLE", false, 0, 0, 0, 0x0001, 0xFFFE, 0x1000, false, false));
+                new SnesRom(data, RomType.HiROM, 0, "TITLE", 0, 0, 0, 0x0001, 0xFFFE, 0x1000, false, false));
     }
 
     @Test
     void testHeaderBytesAreReadRelativeToTheHeaderOffset() {
         byte[] data = new byte[0x10000];
         data[0xFFB0 + 0x26] = 0x05;
-        SnesRom rom = new SnesRom(data, RomType.HiROM, 0, "TITLE", false, 0, 0, 0, 0x0001, 0xFFFE);
+        SnesRom rom = new SnesRom(data, RomType.HiROM, 0, "TITLE", 0, 0, 0, 0x0001, 0xFFFE);
         assertEquals(0x05, rom.headerByte(0x26));
         assertThrows(IllegalStateException.class, () -> rom.headerBytes(0x60, 1));
     }
@@ -89,8 +89,8 @@ class SnesRomTest {
     @Test
     void testEqualsDistinguishesHeaderBase() {
         byte[] data = new byte[]{1, 2, 3};
-        SnesRom base = new SnesRom(data, RomType.HiROM, 0, "TITLE", false, 0, 0, 0, 0x0001, 0xFFFE);
-        SnesRom extended = new SnesRom(data, RomType.HiROM, 0, "TITLE", false, 0, 0, 0, 0x0001, 0xFFFE,
+        SnesRom base = new SnesRom(data, RomType.HiROM, 0, "TITLE", 0, 0, 0, 0x0001, 0xFFFE);
+        SnesRom extended = new SnesRom(data, RomType.HiROM, 0, "TITLE", 0, 0, 0, 0x0001, 0xFFFE,
                 SnesRom.EXTENDED_BASE, false, false);
         assertNotEquals(base, extended);
     }
@@ -98,7 +98,7 @@ class SnesRomTest {
     @Test
     void testIsHiRomReturnsFalseForLoROM() {
         byte[] data = new byte[1024];
-        SnesRom rom = new SnesRom(data, RomType.LoROM, 0, "TITLE", false, (byte) 0, (byte) 0, (byte) 0, 0x0001, 0xFFFE);
+        SnesRom rom = new SnesRom(data, RomType.LoROM, 0, "TITLE", (byte) 0, (byte) 0, (byte) 0, 0x0001, 0xFFFE);
         assertFalse(rom.isHiRom());
     }
 
@@ -107,8 +107,8 @@ class SnesRomTest {
         byte[] data1 = new byte[]{1, 2, 3};
         byte[] data2 = new byte[]{1, 2, 3};
 
-        SnesRom rom1 = new SnesRom(data1, RomType.LoROM, 0, "TITLE", false, (byte) 0, (byte) 0, (byte) 0, 0x0001, 0xFFFE);
-        SnesRom rom2 = new SnesRom(data2, RomType.LoROM, 0, "TITLE", false, (byte) 0, (byte) 0, (byte) 0, 0x0001, 0xFFFE);
+        SnesRom rom1 = new SnesRom(data1, RomType.LoROM, 0, "TITLE", (byte) 0, (byte) 0, (byte) 0, 0x0001, 0xFFFE);
+        SnesRom rom2 = new SnesRom(data2, RomType.LoROM, 0, "TITLE", (byte) 0, (byte) 0, (byte) 0, 0x0001, 0xFFFE);
 
         assertEquals(rom1, rom2);
         assertEquals(rom1.hashCode(), rom2.hashCode());
@@ -119,7 +119,7 @@ class SnesRomTest {
             @ForAll("validPairs") int checksum) {
         int complement = 0xFFFF - checksum;
         byte[] data = new byte[1024];
-        assertDoesNotThrow(() -> new SnesRom(data, RomType.LoROM, 0, "TITLE", false, 0, 0, 0, checksum, complement));
+        assertDoesNotThrow(() -> new SnesRom(data, RomType.LoROM, 0, "TITLE", 0, 0, 0, checksum, complement));
     }
 
     @Property
@@ -129,7 +129,7 @@ class SnesRomTest {
         int complement = 0;
         byte[] data = new byte[1024];
         assertThrows(InvalidChecksumException.class,
-                () -> new SnesRom(data, RomType.LoROM, 0, "TITLE", false, 0, 0, 0, checksum, complement));
+                () -> new SnesRom(data, RomType.LoROM, 0, "TITLE", 0, 0, 0, checksum, complement));
     }
 
     @Provide
@@ -170,8 +170,7 @@ class SnesRomTest {
         for (RomType type : RomType.values()) {
             byte[] data = new byte[0x10000];
             data[(type == RomType.HiROM ? 0xFFB0 : 0x7FB0) + 0x26] = (byte) (int) Integer.decode(chip);
-            // hasDsp is set the wrong way round on purpose: none of the three may follow it
-            SnesRom rom = new SnesRom(data, type, sramSize, "TEST ROM", !usesDsp, 0, 0, 0, 0x0001, 0xFFFE);
+            SnesRom rom = new SnesRom(data, type, sramSize, "TEST ROM", 0, 0, 0, 0x0001, 0xFFFE);
 
             assertEquals(Integer.decode(chip), rom.chipset(), type + " chipset");
             assertEquals(usesDsp, rom.usesDsp(), type + " usesDsp");

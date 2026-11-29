@@ -1,6 +1,5 @@
 package com.largomodo.floppyconvert;
 
-import com.largomodo.floppyconvert.Gd3ParityExpectations.Gap;
 import com.largomodo.floppyconvert.Gd3ParityExpectations.LiveOracle;
 import com.largomodo.floppyconvert.Gd3ParityExpectations.Row;
 import com.largomodo.floppyconvert.Ucon64Oracle.Converted;
@@ -33,7 +32,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 
@@ -75,22 +73,14 @@ class Gd3ParityTest {
         Result expected = Gd3ParityExpectations.expected(row.twinOf() != null ? row.twinOf() : row.id());
 
         if (expected instanceof Rejected rejected) {
-            if (row.gaps().isEmpty()) {
-                Rejected oursRejected = assertInstanceOf(Rejected.class, ours,
-                        "ucon64 rejects " + row.id() + "; we must reject it too");
-                // Rejecting for another reason (a bad checksum, say) is not parity: the wording is ucon64's.
-                assertEquals(rejected.errorLine(), "ERROR: " + oursRejected.errorLine(),
-                        "Rejection reason for " + row.id() + " differs from ucon64");
-            } else {
-                assertFalse(ours instanceof Rejected, "Row " + row.id() + " is now rejected like ucon64: remove its tags " + row.gaps());
-            }
+            Rejected oursRejected = assertInstanceOf(Rejected.class, ours,
+                    "ucon64 rejects " + row.id() + "; we must reject it too");
+            // Rejecting for another reason (a bad checksum, say) is not parity: the wording is ucon64's.
+            assertEquals(rejected.errorLine(), "ERROR: " + oursRejected.errorLine(),
+                    "Rejection reason for " + row.id() + " differs from ucon64");
             return;
         }
-        if (row.gaps().isEmpty()) {
-            assertTrue(matches(row, expected, ours), "Parity mismatch for " + row.id() + ": expected " + expected + " but was " + ours);
-            return;
-        }
-        assertKnownGap(row, expected, ours);
+        assertTrue(matches(row, expected, ours), "Parity mismatch for " + row.id() + ": expected " + expected + " but was " + ours);
     }
 
     @ParameterizedTest(name = "{0}")
@@ -253,24 +243,6 @@ class Gd3ParityTest {
             List<File> parts = files.filter(p -> p.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".078"))
                     .map(Path::toFile).toList();
             return digest(parts);
-        }
-    }
-
-    // A tagged row must still differ; G14-only rows differ in names alone and G13-only rows in part A alone,
-    // so a name gap or a header gap cannot hide a body regression. (ref: DL-005)
-    private static void assertKnownGap(Row row, Result expected, Result ours) {
-        assertFalse(matches(row, expected, ours), "Row " + row.id() + " now matches ucon64: remove its tags " + row.gaps());
-        System.out.println("KNOWN GAP " + row.id() + " " + row.gaps());
-
-        if (row.gaps().equals(Set.of(Gap.G14))) {
-            assertEquals(sha1s(expected), sha1s(ours), "G14 row " + row.id() + " must differ in names only");
-        }
-        if (row.gaps().equals(Set.of(Gap.G13))) {
-            List<PartDigest> want = ((Converted) expected).parts();
-            List<PartDigest> got = ((Converted) ours).parts();
-            assertEquals(want.stream().map(PartDigest::name).toList(), got.stream().map(PartDigest::name).toList());
-            assertEquals(want.subList(1, want.size()), got.subList(1, got.size()),
-                    "G13 row " + row.id() + " must differ in part A only");
         }
     }
 

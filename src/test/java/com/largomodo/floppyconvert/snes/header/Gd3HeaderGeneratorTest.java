@@ -297,13 +297,13 @@ class Gd3HeaderGeneratorTest {
     private SnesRom loRomWithChipset(int chipset) {
         byte[] rawData = new byte[1024 * 1024];
         rawData[0x7FB0 + 0x26] = (byte) chipset;
-        return new SnesRom(rawData, RomType.LoROM, 0, "TEST TITLE", chipset == 0x14, 0, 0, 0, 0x0001, 0xFFFE);
+        return new SnesRom(rawData, RomType.LoROM, 0, "TEST TITLE", 0, 0, 0, 0x0001, 0xFFFE);
     }
 
     private SnesRom loRom96(int sramSize, String id) {
         byte[] data = new byte[96 * SnesConstants.MBIT];
         System.arraycopy(id.getBytes(StandardCharsets.US_ASCII), 0, data, 0x7FB0, id.length());
-        return new SnesRom(data, RomType.LoROM, sramSize, "TEST 96", false, 0, 0, 0, 0x0001, 0xFFFE);
+        return new SnesRom(data, RomType.LoROM, sramSize, "TEST 96", 0, 0, 0, 0x0001, 0xFFFE);
     }
 
     @Test
@@ -384,7 +384,7 @@ class Gd3HeaderGeneratorTest {
 
     @Test
     void extendedHiRom48MbitUsesMap48() {
-        SnesRom rom = new SnesRom(new byte[48 * SnesConstants.MBIT], RomType.HiROM, 0, "TEST TITLE", false,
+        SnesRom rom = new SnesRom(new byte[48 * SnesConstants.MBIT], RomType.HiROM, 0, "TEST TITLE",
                 0, 0, 0, 0x0001, 0xFFFE, SnesRom.EXTENDED_BASE, false, false);
 
         byte[] header = generator.generateHeader(rom, 1024 * 1024, 0, false, (byte) 0x00);
@@ -427,8 +427,7 @@ class Gd3HeaderGeneratorTest {
     @Test
     // ucon64 snes.c LoROM map_64mb: the only map for a LoROM above 32 Mbit that is not the 96 Mbit class.
     void extendedLoRom48MbitUsesTheLoRom64Map() {
-        SnesRom rom = new SnesRom(new byte[48 * SnesConstants.MBIT], RomType.LoROM, 0, "TEST TITLE",
-                false, 0, 0, 0, 0x0001, 0xFFFE, SnesRom.EXTENDED_BASE, false, false);
+        SnesRom rom = new SnesRom(new byte[48 * SnesConstants.MBIT], RomType.LoROM, 0, "TEST TITLE", 0, 0, 0, 0x0001, 0xFFFE, SnesRom.EXTENDED_BASE, false, false);
 
         byte[] header = generator.generateHeader(rom, 1024 * 1024, 0, false, (byte) 0x00);
 
@@ -443,7 +442,7 @@ class Gd3HeaderGeneratorTest {
     private SnesRom createTestRom(RomType type, int size, int sramSize, boolean hasDsp) {
         byte[] rawData = new byte[size];
         if (hasDsp) {
-            // The generator reads the raw chipset byte (internal header offset 0x26), not hasDsp()
+            // The generator reads the chipset byte (internal header offset 0x26)
             rawData[(type == RomType.HiROM ? 0xFFB0 : 0x7FB0) + 0x26] = 0x03;
         }
         return new SnesRom(
@@ -451,7 +450,6 @@ class Gd3HeaderGeneratorTest {
                 type,
                 sramSize,
                 "TEST TITLE",
-                hasDsp,
                 (byte) 0x00,  // region
                 (byte) 0x00,  // maker
                 (byte) 0x00,  // version
@@ -464,7 +462,7 @@ class Gd3HeaderGeneratorTest {
         byte[] data = new byte[sizeMbit * SnesConstants.MBIT];
         byte[] idBytes = id.getBytes(StandardCharsets.US_ASCII);
         System.arraycopy(idBytes, 0, data, SnesRom.EXTENDED_BASE + 0xFFB0, idBytes.length);
-        return new SnesRom(data, RomType.HiROM, sramSize, "EXTENDED TITLE", false, 0, maker, 0, 0x0001, 0xFFFE,
+        return new SnesRom(data, RomType.HiROM, sramSize, "EXTENDED TITLE", 0, maker, 0, 0x0001, 0xFFFE,
                 SnesRom.EXTENDED_BASE, false, false);
     }
 
@@ -503,7 +501,7 @@ class Gd3HeaderGeneratorTest {
     void talesOfPhantasiaIdWithoutExtendedHeaderGetsTheOrdinaryBytes() {
         byte[] data = new byte[8 * SnesConstants.MBIT];
         System.arraycopy("AFATV".getBytes(StandardCharsets.US_ASCII), 0, data, 0xFFB0, 5);
-        SnesRom rom = new SnesRom(data, RomType.HiROM, 8192, "TITLE", false, 0, 0x33, 0, 0x0001, 0xFFFE);
+        SnesRom rom = new SnesRom(data, RomType.HiROM, 8192, "TITLE", 0, 0x33, 0, 0x0001, 0xFFFE);
 
         byte[] header = generator.generateHeader(rom, 1024 * 1024, 0, false, (byte) 0x00);
 

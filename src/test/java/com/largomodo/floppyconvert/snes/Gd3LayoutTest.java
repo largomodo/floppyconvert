@@ -20,7 +20,7 @@ class Gd3LayoutTest {
     private static final int MBIT = SnesConstants.MBIT;
 
     private static SnesRom rom(boolean hiRom, boolean extended, int sizeBytes) {
-        return new SnesRom(new byte[sizeBytes], hiRom ? RomType.HiROM : RomType.LoROM, 0, "TEST", false, 0, 0, 0,
+        return new SnesRom(new byte[sizeBytes], hiRom ? RomType.HiROM : RomType.LoROM, 0, "TEST", 0, 0, 0,
                 0x0001, 0xFFFE, extended ? SnesRom.EXTENDED_BASE : 0, false, false);
     }
 

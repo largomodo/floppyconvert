@@ -166,7 +166,7 @@ class UfoHeaderGeneratorTest {
             "LoROM, 4718592, 36",
     })
     void sizeByteIsTheImageSizeInMbit(RomType type, int sizeBytes, int expectedMbit) {
-        SnesRom rom = new SnesRom(new byte[sizeBytes], type, 0, "TEST ROM", false, 0, 0, 0, 0x0001, 0xFFFE);
+        SnesRom rom = new SnesRom(new byte[sizeBytes], type, 0, "TEST ROM", 0, 0, 0, 0x0001, 0xFFFE);
 
         byte[] header = generator.generateHeader(rom, 512 * 1024, 0, true, (byte) 0x00);
 
@@ -176,7 +176,7 @@ class UfoHeaderGeneratorTest {
     @Test
     void wholeHeaderOfAHiRomPart() {
         // 10 Mbit HiROM with 8 kB SRAM, a 2 Mbit part that is followed by another one
-        SnesRom rom = FigSramEncoderTest.rom(RomType.HiROM, 8192, 0x02, false, 10 * 131072);
+        SnesRom rom = FigSramEncoderTest.rom(RomType.HiROM, 8192, 0x02, 10 * 131072);
 
         byte[] header = generator.generateHeader(rom, 256 * 1024, 1, false, (byte) 0x10);
 
@@ -197,7 +197,7 @@ class UfoHeaderGeneratorTest {
     void chronoTrigger32MbitRomHasCorrectSizeCode() {
         int chronoTriggerSize = 4 * 1024 * 1024;
         byte[] data = new byte[chronoTriggerSize];
-        SnesRom rom = new SnesRom(data, RomType.HiROM, 0, "CHRONO TRIGGER", false, (byte) 0, (byte) 0, (byte) 0, 0x0001, 0xFFFE);
+        SnesRom rom = new SnesRom(data, RomType.HiROM, 0, "CHRONO TRIGGER", (byte) 0, (byte) 0, (byte) 0, 0x0001, 0xFFFE);
 
         byte[] header = generator.generateHeader(rom, 512 * 1024, 0, true, (byte) 0x00);
 
@@ -209,7 +209,7 @@ class UfoHeaderGeneratorTest {
     void header8MbitRomHasCorrectSizeCode() {
         int size8Mbit = 1024 * 1024;
         byte[] data = new byte[size8Mbit];
-        SnesRom rom = new SnesRom(data, RomType.LoROM, 0, "TEST ROM", false, (byte) 0, (byte) 0, (byte) 0, 0x0001, 0xFFFE);
+        SnesRom rom = new SnesRom(data, RomType.LoROM, 0, "TEST ROM", (byte) 0, (byte) 0, (byte) 0, 0x0001, 0xFFFE);
 
         byte[] header = generator.generateHeader(rom, 512 * 1024, 0, true, (byte) 0x00);
 
@@ -222,8 +222,7 @@ class UfoHeaderGeneratorTest {
         return Combinators.combine(
                 Arbitraries.of(RomType.LoROM, RomType.HiROM),
                 romSize(),
-                sramSize(),
-                hasDsp()
+                sramSize()
         ).as(this::createRom);
     }
 
@@ -232,8 +231,7 @@ class UfoHeaderGeneratorTest {
         return Combinators.combine(
                 Arbitraries.just(RomType.HiROM),
                 romSize(),
-                sramSize(),
-                hasDsp()
+                sramSize()
         ).as(this::createRom);
     }
 
@@ -242,8 +240,7 @@ class UfoHeaderGeneratorTest {
         return Combinators.combine(
                 Arbitraries.just(RomType.LoROM),
                 romSize(),
-                sramSize(),
-                hasDsp()
+                sramSize()
         ).as(this::createRom);
     }
 
@@ -252,8 +249,7 @@ class UfoHeaderGeneratorTest {
         return Combinators.combine(
                 Arbitraries.of(RomType.LoROM, RomType.HiROM),
                 romSize(),
-                Arbitraries.just(0),
-                hasDsp()
+                Arbitraries.just(0)
         ).as(this::createRom);
     }
 
@@ -262,8 +258,7 @@ class UfoHeaderGeneratorTest {
         return Combinators.combine(
                 Arbitraries.of(RomType.LoROM, RomType.HiROM),
                 romSize(),
-                Arbitraries.integers().between(1, 2048),
-                hasDsp()
+                Arbitraries.integers().between(1, 2048)
         ).as(this::createRom);
     }
 
@@ -272,8 +267,7 @@ class UfoHeaderGeneratorTest {
         return Combinators.combine(
                 Arbitraries.of(RomType.LoROM, RomType.HiROM),
                 romSize(),
-                Arbitraries.integers().between(2049, 8192),
-                hasDsp()
+                Arbitraries.integers().between(2049, 8192)
         ).as(this::createRom);
     }
 
@@ -282,8 +276,7 @@ class UfoHeaderGeneratorTest {
         return Combinators.combine(
                 Arbitraries.of(RomType.LoROM, RomType.HiROM),
                 romSize(),
-                Arbitraries.integers().between(8193, 32768),
-                hasDsp()
+                Arbitraries.integers().between(8193, 32768)
         ).as(this::createRom);
     }
 
@@ -292,8 +285,7 @@ class UfoHeaderGeneratorTest {
         return Combinators.combine(
                 Arbitraries.of(RomType.LoROM, RomType.HiROM),
                 romSize(),
-                Arbitraries.integers().between(32769, 262144),
-                hasDsp()
+                Arbitraries.integers().between(32769, 262144)
         ).as(this::createRom);
     }
 
@@ -302,8 +294,7 @@ class UfoHeaderGeneratorTest {
         return Combinators.combine(
                 Arbitraries.just(RomType.HiROM),
                 romSize(),
-                Arbitraries.integers().between(16384, 262144),
-                hasDsp()
+                Arbitraries.integers().between(16384, 262144)
         ).as(this::createRom);
     }
 
@@ -312,8 +303,7 @@ class UfoHeaderGeneratorTest {
         return Combinators.combine(
                 Arbitraries.just(RomType.LoROM),
                 romSize(),
-                Arbitraries.integers().between(16384, 262144),
-                Arbitraries.just(false)
+                Arbitraries.integers().between(16384, 262144)
         ).as(this::createRom);
     }
 
@@ -322,8 +312,7 @@ class UfoHeaderGeneratorTest {
         return Combinators.combine(
                 Arbitraries.just(RomType.LoROM),
                 romSize(),
-                Arbitraries.just(0),
-                Arbitraries.just(false)
+                Arbitraries.just(0)
         ).as(this::createRom);
     }
 
@@ -337,18 +326,13 @@ class UfoHeaderGeneratorTest {
         return Arbitraries.of(0, 2048, 8192, 16384, 32768, 65536, 131072, 262144);
     }
 
-    private Arbitrary<Boolean> hasDsp() {
-        return Arbitraries.of(true, false);
-    }
-
-    private SnesRom createRom(RomType type, int size, int sramSize, boolean hasDsp) {
+    private SnesRom createRom(RomType type, int size, int sramSize) {
         byte[] data = new byte[size];
         return new SnesRom(
                 data,
                 type,
                 sramSize,
                 "TEST ROM",
-                hasDsp,
                 (byte) 0,
                 (byte) 0,
                 (byte) 0,

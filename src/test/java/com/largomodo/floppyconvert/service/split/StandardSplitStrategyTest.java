@@ -104,7 +104,7 @@ class StandardSplitStrategyTest {
     }
 
     private SnesRom createLoRom(byte[] data) {
-        return new SnesRom(data, RomType.LoROM, 0, "TEST ROM", false, 0, 0, 0, 0x0001, 0xFFFE);
+        return new SnesRom(data, RomType.LoROM, 0, "TEST ROM", 0, 0, 0, 0x0001, 0xFFFE);
     }
 
     private HeaderGenerator mockHeader() {
@@ -149,6 +149,6 @@ class StandardSplitStrategyTest {
     }
 
     private static SnesRom rom(int sizeBytes) {
-        return new SnesRom(new byte[sizeBytes], RomType.LoROM, 0, "TEST ROM", false, 0, 0, 0, 0x0001, 0xFFFE);
+        return new SnesRom(new byte[sizeBytes], RomType.LoROM, 0, "TEST ROM", 0, 0, 0, 0x0001, 0xFFFE);
     }
 }

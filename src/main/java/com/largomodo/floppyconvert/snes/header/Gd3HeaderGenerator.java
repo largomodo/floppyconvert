@@ -152,8 +152,7 @@ public class Gd3HeaderGenerator implements HeaderGenerator {
 
     private static void applyLoRomSpecials(byte[] header, SnesRom rom, Gd3Layout layout) {
         // ucon64 snes_set_gd3_header (snes.c 1717-1721, DL-009): chipset byte 0x26 in {0x03, 0x05 (DSP),
-        // 0xF6 Seta DSP} sets header bytes 0x14 and 0x1C to 0x60. hasDsp() is true for SuperFX and
-        // false for the Seta DSP (0xF6), so it would write the DSP bytes for the wrong chips.
+        // 0xF6 Seta DSP} sets header bytes 0x14 and 0x1C to 0x60.
         if (rom.usesDsp()) {
             header[0x14] = 0x60;
             header[0x1C] = 0x60;

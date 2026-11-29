@@ -344,18 +344,6 @@ class SnesRomReaderTest {
         }
     }
 
-    @Property
-    void dspDetectionWorksForKnownTypes(@ForAll("dspRomType") int romTypeByte) throws Exception {
-        byte[] data = createRomWithRomType((byte) romTypeByte);
-        Path tempFile = writeToTempFile(data);
-        try {
-            SnesRom rom = reader.load(tempFile);
-            assertTrue(rom.hasDsp(), "ROM type " + String.format("0x%02X", romTypeByte) + " should be detected as DSP");
-        } finally {
-            Files.deleteIfExists(tempFile);
-        }
-    }
-
     @ParameterizedTest
     @org.junit.jupiter.params.provider.EnumSource(value = CopierFormat.class, names = {"FIG", "GD3"})
     // A ROM whose checksum and complement do not add up is refused by type, which the batch log reports as CHECKSUM.
@@ -426,11 +414,6 @@ class SnesRomReaderTest {
         return Arbitraries.integers().between(0, 7);
     }
 
-    @Provide
-    Arbitrary<Integer> dspRomType() {
-        return Arbitraries.of(0x03, 0x05, 0x13, 0x14, 0x15, 0x1A);
-    }
-
     private Path writeToTempFile(byte[] data) throws IOException {
         Path tempFile = Files.createTempFile("snes-rom-test-", ".sfc");
         Files.write(tempFile, data);
@@ -442,44 +425,13 @@ class SnesRomReaderTest {
         int size = headerBase + 0x50;
         byte[] data = new byte[size];
 
-        for (int i = 0; i < data.length; i++) {
-            data[i] = (byte) 0xFF;
-        }
+        Arrays.fill(data, (byte) 0xFF);
 
         writeString(data, headerBase + 0x10, "TEST ROM            ", 21);
         data[headerBase + 0x25] = 0x20;
         data[headerBase + 0x26] = 0x00;
         data[headerBase + 0x27] = 0x09;
         data[headerBase + 0x28] = sramSize;
-        data[headerBase + 0x29] = 0x01;
-        data[headerBase + 0x2A] = 0x00;
-        data[headerBase + 0x2B] = 0x00;
-
-        int checksum = calculateChecksum(data);
-        int complement = checksum ^ 0xFFFF;
-        writeWord(data, headerBase + 0x2C, complement);
-        writeWord(data, headerBase + 0x2E, checksum);
-
-        data[headerBase + 0x3C] = (byte) 0x00;
-        data[headerBase + 0x3D] = (byte) 0x80;
-
-        return data;
-    }
-
-    private byte[] createRomWithRomType(byte romType) {
-        int headerBase = 0x7FB0;
-        int size = headerBase + 0x50;
-        byte[] data = new byte[size];
-
-        for (int i = 0; i < data.length; i++) {
-            data[i] = (byte) 0xFF;
-        }
-
-        writeString(data, headerBase + 0x10, "TEST ROM            ", 21);
-        data[headerBase + 0x25] = 0x20;
-        data[headerBase + 0x26] = romType;
-        data[headerBase + 0x27] = 0x09;
-        data[headerBase + 0x28] = 0x00;
         data[headerBase + 0x29] = 0x01;
         data[headerBase + 0x2A] = 0x00;
         data[headerBase + 0x2B] = 0x00;

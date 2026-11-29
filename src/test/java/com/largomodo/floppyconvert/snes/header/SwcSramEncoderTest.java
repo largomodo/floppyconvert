@@ -46,7 +46,7 @@ class SwcSramEncoderTest {
     void sramBitsAreUcon64s(RomType type, int sramSize, String chip, String expected) {
         byte[] header = new byte[512];
 
-        encoder.encodeSram(header, FigSramEncoderTest.rom(type, sramSize, Integer.decode(chip), false));
+        encoder.encodeSram(header, FigSramEncoderTest.rom(type, sramSize, Integer.decode(chip)));
 
         assertEquals(expected, String.format("0x%02X", header[2] & 0xFF));
     }
@@ -56,7 +56,7 @@ class SwcSramEncoderTest {
         byte[] header = new byte[512];
         header[2] = 0x70;
 
-        encoder.encodeSram(header, FigSramEncoderTest.rom(RomType.LoROM, 2048, 0x02, false));
+        encoder.encodeSram(header, FigSramEncoderTest.rom(RomType.LoROM, 2048, 0x02));
 
         byte[] expected = new byte[512];
         expected[2] = 0x78;

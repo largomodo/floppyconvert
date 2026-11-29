@@ -76,9 +76,16 @@ public class StandardSplitStrategy implements SplitStrategy {
                 StandardOpenOption.CREATE, StandardOpenOption.WRITE,
                 StandardOpenOption.TRUNCATE_EXISTING)) {
             if (header != null && header.length > 0) {
-                channel.write(ByteBuffer.wrap(header));
+                writeFully(channel, ByteBuffer.wrap(header));
             }
-            channel.write(ByteBuffer.wrap(data, offset, length));
+            writeFully(channel, ByteBuffer.wrap(data, offset, length));
+        }
+    }
+
+    // A channel may take fewer bytes than it is given
+    private static void writeFully(FileChannel channel, ByteBuffer buffer) throws IOException {
+        while (buffer.hasRemaining()) {
+            channel.write(buffer);
         }
     }
 }

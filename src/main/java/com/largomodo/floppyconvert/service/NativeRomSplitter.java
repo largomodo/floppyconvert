@@ -97,7 +97,7 @@ public class NativeRomSplitter implements RomSplitter {
 
         FilenameProvider filenameProvider = format == CopierFormat.GD3
                 ? gd3Filenames(inputRom.getName(), prepared.gd3NameBytes())
-                : (wd, bn, partIndex, totalParts, r) -> createFilename(wd, bn, format, partIndex, totalParts);
+                : (wd, bn, partIndex, totalParts, r) -> createFilename(wd, bn, format, partIndex);
 
         List<File> parts = strategy.split(rom, prepared.data(), prepared.headerGen(), workDir, baseName, filenameProvider);
         logger.debug("Split {} into {} parts [{}]", inputRom.getName(), parts.size(), format.name());
@@ -137,7 +137,7 @@ public class NativeRomSplitter implements RomSplitter {
      * </ul>
      * GD3 names depend on the full source file name and the image size; see {@link #gd3Filenames}.
      */
-    private File createFilename(Path workDir, String baseName, CopierFormat format, int partIndex, int totalParts) {
+    private File createFilename(Path workDir, String baseName, CopierFormat format, int partIndex) {
         String filename = switch (format) {
             case FIG, SWC -> baseName + "." + (partIndex + 1);
             case UFO -> baseName + "." + (partIndex + 1) + "gm";

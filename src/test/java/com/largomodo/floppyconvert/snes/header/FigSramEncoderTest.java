@@ -65,20 +65,9 @@ class FigSramEncoderTest {
     void emulationBytesAreUcon64s(RomType type, int sramSize, String chip, String emu1, String emu2) {
         byte[] header = new byte[512];
 
-        encoder.encodeSram(header, rom(type, sramSize, Integer.decode(chip), false));
+        encoder.encodeSram(header, rom(type, sramSize, Integer.decode(chip)));
 
         assertEquals(emu1 + " " + emu2, String.format("0x%02X 0x%02X", header[4] & 0xFF, header[5] & 0xFF));
-    }
-
-    @Test
-    void theChipIsReadFromTheCartridgeTypeByteNotFromHasDsp() {
-        byte[] header = new byte[512];
-
-        // hasDsp is set for SuperFX and other chips by the reader; a plain cartridge must stay plain.
-        encoder.encodeSram(header, rom(RomType.LoROM, 0, 0x00, true));
-
-        assertEquals(0x77, header[4] & 0xFF);
-        assertEquals(0x83, header[5] & 0xFF);
     }
 
     @Test
@@ -86,7 +75,7 @@ class FigSramEncoderTest {
         byte[] header = new byte[512];
         Arrays.fill(header, (byte) 0xFF);
 
-        encoder.encodeSram(header, rom(RomType.LoROM, 32768, 0x02, false));
+        encoder.encodeSram(header, rom(RomType.LoROM, 32768, 0x02));
 
         byte[] expected = new byte[512];
         Arrays.fill(expected, (byte) 0xFF);
@@ -96,14 +85,14 @@ class FigSramEncoderTest {
     }
 
     // checksum 0x0001 / complement 0xFFFE satisfy the SnesRom invariant. (ref: DL-003)
-    static SnesRom rom(RomType type, int sramSize, int chip, boolean hasDsp) {
-        return rom(type, sramSize, chip, hasDsp, 1024 * 1024);
+    static SnesRom rom(RomType type, int sramSize, int chip) {
+        return rom(type, sramSize, chip, 1024 * 1024);
     }
 
-    static SnesRom rom(RomType type, int sramSize, int chip, boolean hasDsp, int sizeBytes) {
+    static SnesRom rom(RomType type, int sramSize, int chip, int sizeBytes) {
         byte[] data = new byte[sizeBytes];
-        SnesRom rom = new SnesRom(data, type, sramSize, "TEST ROM", hasDsp, 0, 0, 0, 0x0001, 0xFFFE);
+        SnesRom rom = new SnesRom(data, type, sramSize, "TEST ROM", 0, 0, 0, 0x0001, 0xFFFE);
         data[rom.headerOffset() + 0x26] = (byte) chip;
-        return new SnesRom(data, type, sramSize, "TEST ROM", hasDsp, 0, 0, 0, 0x0001, 0xFFFE);
+        return new SnesRom(data, type, sramSize, "TEST ROM", 0, 0, 0, 0x0001, 0xFFFE);
     }
 }

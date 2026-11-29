@@ -353,7 +353,7 @@ class NativeRomSplitterTest {
     void testGameDoctorInputIsNotPassedThroughForOtherFormats(CopierFormat format) throws IOException {
         File inputRom = createRomFile("SF8TEST");
         byte[] romData = createRomData(8 * SnesConstants.MBIT);
-        SnesRom rom = new SnesRom(romData, RomType.LoROM, 0, "TEST ROM", false, 0, 0, 0, 0x0001, 0xFFFE,
+        SnesRom rom = new SnesRom(romData, RomType.LoROM, 0, "TEST ROM", 0, 0, 0, 0x0001, 0xFFFE,
                 0, false, true);
 
         when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
@@ -443,7 +443,7 @@ class NativeRomSplitterTest {
         Files.write(input, file);
 
         // The reader reports the linear body; the splitter must still cut the file's own bytes
-        SnesRom rom = new SnesRom(new byte[bodySize], RomType.LoROM, 0, "Test ROM", false, 0, 0, 0, 0x0001, 0xFFFE,
+        SnesRom rom = new SnesRom(new byte[bodySize], RomType.LoROM, 0, "Test ROM", 0, 0, 0, 0x0001, 0xFFFE,
                 0, false, true);
         when(mockReader.load(eq(input), any(CopierFormat.class))).thenReturn(rom);
 
@@ -558,7 +558,6 @@ class NativeRomSplitterTest {
                 RomType.LoROM,
                 0,
                 "Test ROM",
-                false,
                 0,
                 0,
                 0,
@@ -573,7 +572,6 @@ class NativeRomSplitterTest {
                 RomType.HiROM,
                 0,
                 "Test ROM",
-                false,
                 0,
                 0,
                 0,
@@ -588,7 +586,6 @@ class NativeRomSplitterTest {
                 RomType.HiROM,
                 0,
                 "Test ROM",
-                false,
                 0,
                 0,
                 0,
@@ -799,7 +796,7 @@ class NativeRomSplitterTest {
     void gd3PartNameIsAlwaysAPlainDosName(
             @net.jqwik.api.ForAll @net.jqwik.api.constraints.StringLength(min = 1, max = 40) String fileName,
             @net.jqwik.api.ForAll @net.jqwik.api.constraints.IntRange(min = 1, max = 96) int sizeMbit,
-            @net.jqwik.api.ForAll @net.jqwik.api.constraints.IntRange(min = 0, max = 11) int partIndex) {
+            @net.jqwik.api.ForAll @net.jqwik.api.constraints.IntRange(max = 11) int partIndex) {
         String name = NativeRomSplitter.gd3PartName(fileName, sizeMbit * SnesConstants.MBIT, partIndex, 12);
 
         assertTrue(name.matches("SF" + sizeMbit + "[A-Z0-9]{3,5}"), name);

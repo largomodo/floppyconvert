@@ -176,7 +176,6 @@ class SwcHeaderGeneratorTest {
                 type,
                 sramSize,
                 "TEST ROM",
-                false,
                 0,
                 0,
                 0,
