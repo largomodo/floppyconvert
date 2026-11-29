@@ -39,6 +39,19 @@ class SnesRomMatcherTest {
         assertTrue(SnesRomMatcher.isRom(createFile(tempDir, "sf1abc")));
         assertTrue(SnesRomMatcher.isRom(createFile(tempDir, "sf01test.048")));
         assertTrue(SnesRomMatcher.isRom(createFile(tempDir, "sf99abcd.058")));
+        // Parts of a ROM below 10 Mbit: SF + digit + 3 characters + X + part letter
+        assertTrue(SnesRomMatcher.isRom(createFile(tempDir, "SF8GAMXA.078")));
+        assertTrue(SnesRomMatcher.isRom(createFile(tempDir, "sf9tesxb.078")));
+        // ucon64 carries punctuation over from the ROM's file name: "P.T.O." and "F-Zero"
+        assertTrue(SnesRomMatcher.isRom(createFile(tempDir, "SF10P_TA.078")));
+        assertTrue(SnesRomMatcher.isRom(createFile(tempDir, "SF4F-Z.078")));
+        assertTrue(SnesRomMatcher.isRom(createFile(tempDir, "SF8F-ZXA.078")));
+        assertTrue(SnesRomMatcher.isRom(createFile(tempDir, "SF8WE'.078")));
+        assertTrue(SnesRomMatcher.isRom(createFile(tempDir, "SF4GO!.078")));
+        assertTrue(SnesRomMatcher.isRom(createFile(tempDir, "SF16+ABA.078")));
+        assertTrue(SnesRomMatcher.isRom(createFile(tempDir, "SF16[X]A.078")));
+        assertTrue(SnesRomMatcher.isRom(createFile(tempDir, "SF16A,BA.078")));
+        assertTrue(SnesRomMatcher.isRom(createFile(tempDir, "SF16A;=A.078")));
     }
 
     @Test
@@ -50,6 +63,11 @@ class SnesRomMatcherTest {
         assertFalse(SnesRomMatcher.isRom(createFile(tempDir, "readme")), "No extension, doesn't match Game Doctor pattern");
         assertFalse(SnesRomMatcher.isRom(createFile(tempDir, "sf123abcd")), "9 characters is not a DOS base name");
         assertFalse(SnesRomMatcher.isRom(createFile(tempDir, "sf123abcd.078")), "9 characters is not a DOS base name");
+        assertFalse(SnesRomMatcher.isRom(createFile(tempDir, "sf2turbo")), "8 characters without the X of a small ROM's part");
+        assertFalse(SnesRomMatcher.isRom(createFile(tempDir, "sf4a b.078")), "a space is not carried over");
+        assertFalse(SnesRomMatcher.isRom(createFile(tempDir, "sf4a.b.078")), "nor is a dot");
+        assertFalse(SnesRomMatcher.isRom(createFile(tempDir, "SF16GAMXA.078")), "the X form has one size digit");
+        assertFalse(SnesRomMatcher.isRom(createFile(tempDir, "SF8GAMX1.078")), "the part letter is a letter");
     }
 
     @Test

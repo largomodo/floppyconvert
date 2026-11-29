@@ -15,7 +15,8 @@ import java.util.Map;
  * change those formats unnoticed.
  * <p>
  * Keys are {@code <row id>|<FORMAT>}. A format that rejects a fixture is recorded in REJECTIONS with its message.
- * Entries are pasted from {@code CrossFormatStabilityTest#regenerate}: they are our own output, not ucon64's.
+ * Entries are pasted from {@code CrossFormatStabilityTest#regenerate}, so they are our own output;
+ * {@code CrossFormatStabilityTest#committedTableAgreesWithLiveUcon64} checks them against the ucon64 binary.
  */
 public final class CrossFormatExpectations {
 
@@ -340,6 +341,42 @@ public final class CrossFormatExpectations {
                     new PartDigest("synthetic_lorom_16mbit_0kb_chipf6.2gm", "064df218aa240169c9ad6710712b033b0a86d9a1"),
                     new PartDigest("synthetic_lorom_16mbit_0kb_chipf6.3gm", "c6d5371f40de32bd617a4ddd1c8926da2d8ae05e"),
                     new PartDigest("synthetic_lorom_16mbit_0kb_chipf6.4gm", "6f87cf3cf33723e67905e6150134b54e89f0c3f6")
+            )),
+            Map.entry("lorom-8-superfx|FIG", List.of(
+                    new PartDigest("synthetic_lorom_8mbit_0kb_chip13.1", "764ce9c3e7598be5541c0de999885e4bbc978089"),
+                    new PartDigest("synthetic_lorom_8mbit_0kb_chip13.2", "c025bc8e50970350576d5957e4549ee7f2ae2d97")
+            )),
+            Map.entry("lorom-8-superfx|SWC", List.of(
+                    new PartDigest("synthetic_lorom_8mbit_0kb_chip13.1", "e46044f9e6f7dbb5ac5fc56755840322d3425c85"),
+                    new PartDigest("synthetic_lorom_8mbit_0kb_chip13.2", "f29f4edd914f9bd927897f259a3c23912a389b4f")
+            )),
+            Map.entry("lorom-8-superfx|UFO", List.of(
+                    new PartDigest("synthetic_lorom_8mbit_0kb_chip13.1gm", "3e791298d691023a46f865cc1291078fd4033369"),
+                    new PartDigest("synthetic_lorom_8mbit_0kb_chip13.2gm", "80490567a69f6b4d7ad6ae570808158cb1d3c44a")
+            )),
+            Map.entry("lorom-8-satellaview|FIG", List.of(
+                    new PartDigest("synthetic_satellaview_lorom_8mbit.1", "f3c92637aac542e9b86804ec3c507d403fed745e"),
+                    new PartDigest("synthetic_satellaview_lorom_8mbit.2", "3442b96988b37079e2333e651e67fe6d12d1bf53")
+            )),
+            Map.entry("lorom-8-satellaview|SWC", List.of(
+                    new PartDigest("synthetic_satellaview_lorom_8mbit.1", "faf51d94340db85669c19d5a026946bf170382a6"),
+                    new PartDigest("synthetic_satellaview_lorom_8mbit.2", "2ded538d167382a9b2b8a5781935f43b36a7e744")
+            )),
+            Map.entry("lorom-8-satellaview|UFO", List.of(
+                    new PartDigest("synthetic_satellaview_lorom_8mbit.1gm", "9a0d46fe0c77dcbe788d07c625501cb4ee104f47"),
+                    new PartDigest("synthetic_satellaview_lorom_8mbit.2gm", "e3b43d07a5f9a088e7ba08b303e080e95d8fe018")
+            )),
+            Map.entry("hirom-8-satellaview|FIG", List.of(
+                    new PartDigest("synthetic_satellaview_hirom_8mbit.1", "d2ab29e633d0f8cd7c3c5b6d43250fc8f73cf3b8"),
+                    new PartDigest("synthetic_satellaview_hirom_8mbit.2", "451057e56e1a4bf1eca5888c85a8e80475f573a3")
+            )),
+            Map.entry("hirom-8-satellaview|SWC", List.of(
+                    new PartDigest("synthetic_satellaview_hirom_8mbit.1", "5b7d2c3241edc94d52086e1dba01618e8e00d0a9"),
+                    new PartDigest("synthetic_satellaview_hirom_8mbit.2", "c3016e416cf129f037c1af5b606aa52fcacfb3cc")
+            )),
+            Map.entry("hirom-8-satellaview|UFO", List.of(
+                    new PartDigest("synthetic_satellaview_hirom_8mbit.1gm", "053805fa5034a014c4c2d698b50a7385bd278a56"),
+                    new PartDigest("synthetic_satellaview_hirom_8mbit.2gm", "f58a2aaeefdeda98c56a7eeb27272bc30ec4285d")
             )),
             Map.entry("lorom-20|FIG", List.of(
                     new PartDigest("synthetic_lorom_20mbit_0kb.1", "a02291addf344889127ad70bab8d35ae7fef88c8"),

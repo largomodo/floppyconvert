@@ -86,7 +86,9 @@ public record SnesRom(
     // Cartridge facts every copier header needs, read the way ucon64 reads them. They live here so that all
     // header generators agree.
 
+    private static final int MAP_TYPE_OFFSET = 0x25;
     private static final int CHIPSET_OFFSET = 0x26;
+    private static final int MAKER_OFFSET = 0x2A;
     private static final int SUPER_FX_SRAM_SIZE = 32 * 1024;
 
     /**
@@ -114,10 +116,37 @@ public record SnesRom(
     }
 
     /**
-     * @return the SRAM size a copier header describes (ucon64 {@code snes_sram_size}, snes.c 5297-5310): the
-     *         header's size, but 32 kB for a SuperFX cartridge whatever its header says (usually 0)
+     * @return whether the internal header is a Satellaview (BS-X) header, as ucon64 tests it
+     *         ({@code snes_check_bs}, snes.c 5371): maker 0x33 or 0xFF, a map byte of 0 or 0x80 (ignoring bits
+     *         2 to 6) and a broadcast date in the two bytes an ordinary header uses for chip and ROM size
+     */
+    public boolean isSatellaview() {
+        int maker = headerByte(MAKER_OFFSET);
+        int mapType = headerByte(MAP_TYPE_OFFSET);
+        if ((maker != 0x33 && maker != 0xFF) || (mapType != 0 && (mapType & 0x83) != 0x80)) {
+            return false;
+        }
+        int month = headerByte(CHIPSET_OFFSET);
+        int day = headerByte(CHIPSET_OFFSET + 1);
+        if (month == 0 && day == 0) {
+            return true;                                    // add-on cartridge
+        }
+        if (month == 0xFF && day == 0xFF) {
+            return true;
+        }
+        int monthNumber = month >> 4;
+        return (month & 0x0F) == 0 && monthNumber >= 1 && monthNumber <= 12;
+    }
+
+    /**
+     * @return the SRAM size a copier header describes (ucon64 {@code snes_sram_size}, snes.c 5214 and
+     *         5297-5310): none for a Satellaview header, which has no SRAM size; 32 kB for a SuperFX cartridge
+     *         whatever its header says (usually 0); the header's size otherwise
      */
     public int copierSramSize() {
+        if (isSatellaview()) {
+            return 0;
+        }
         return hasSuperFxRam() ? SUPER_FX_SRAM_SIZE : sramSize;
     }
 

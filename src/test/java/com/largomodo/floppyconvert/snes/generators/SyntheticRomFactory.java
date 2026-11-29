@@ -186,6 +186,52 @@ public class SyntheticRomFactory {
         return generateRom(sizeMbit, sramSizeKb, mapType, romType, new int[]{headerOffset}, title, outputPath);
     }
 
+    /**
+     * Generates a LoROM whose internal header is a Satellaview (BS-X) header, as ucon64 recognises one
+     * ({@code snes_check_bs}): maker 0x33, a zero map byte and a broadcast date. The byte an ordinary header
+     * uses for the SRAM size holds the BS map type here, so a reader that takes it for an SRAM size is wrong.
+     */
+    public static Path generateSatellaviewLoRom(int sizeMbit, String title, Path outputDir) throws IOException {
+        return generateSatellaview(sizeMbit, title, LOROM_HEADER_OFFSET, 0x20,
+                outputDir.resolve(String.format("synthetic_satellaview_lorom_%dmbit.sfc", sizeMbit)));
+    }
+
+    /**
+     * The HiROM counterpart of {@link #generateSatellaviewLoRom}: the byte at the SRAM size position is the BS
+     * map type 0x21.
+     */
+    public static Path generateSatellaviewHiRom(int sizeMbit, String title, Path outputDir) throws IOException {
+        return generateSatellaview(sizeMbit, title, HIROM_HEADER_OFFSET, 0x21,
+                outputDir.resolve(String.format("synthetic_satellaview_hirom_%dmbit.sfc", sizeMbit)));
+    }
+
+    private static Path generateSatellaview(int sizeMbit, String title, int header, int bsMapType, Path outputPath)
+            throws IOException {
+        byte[] data = new byte[sizeMbit * 1024 * 1024 / 8];
+        fillBody(data, sizeMbit, header);
+        writeString(data, header + 0x10, title, 16);
+        for (int i = 0x20; i < 0x25; i++) {
+            data[header + i] = 0x00;
+        }
+        data[header + 0x25] = 0x00;                 // map type: none
+        data[header + 0x26] = 0x20;                 // broadcast month: February
+        data[header + 0x27] = 0x08;                 // broadcast day
+        data[header + 0x28] = (byte) bsMapType;
+        data[header + 0x29] = 0x00;                 // BS type
+        data[header + 0x2A] = 0x33;                 // maker
+        data[header + 0x2B] = 0x00;
+        writeWord(data, header + 0x2C, 0);
+        writeWord(data, header + 0x2E, 0);
+        data[header + 0x3C] = (byte) 0x00;
+        data[header + 0x3D] = (byte) 0x80;
+        int checksum = (calculateChecksum(data) + 0xFF + 0xFF) & 0xFFFF;
+        writeWord(data, header + 0x2C, checksum ^ 0xFFFF);
+        writeWord(data, header + 0x2E, checksum);
+
+        Files.write(outputPath, data);
+        return outputPath;
+    }
+
     // Extended ROMs carry the same header at several offsets, as real carts do: the base-0 copy is what the
     // scorer reads, the 0x400000-based copy is what the extended probe finds. The fill is seeded
     // with the last offset so a single-header ROM and its two-header sibling share every body byte.

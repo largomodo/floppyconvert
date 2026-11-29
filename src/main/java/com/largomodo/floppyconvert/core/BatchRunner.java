@@ -2,6 +2,7 @@ package com.largomodo.floppyconvert.core;
 
 import com.largomodo.floppyconvert.core.workspace.CleanupException;
 import com.largomodo.floppyconvert.format.CopierFormat;
+import com.largomodo.floppyconvert.util.GameDoctorSet;
 import com.largomodo.floppyconvert.util.SnesRomMatcher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -186,8 +187,9 @@ public class BatchRunner {
 
         @Override
         public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
-            // isRom follows a link to a file, which the attributes given here do not
-            if (SnesRomMatcher.isRom(file)) {
+            // isRom follows a link to a file, which the attributes given here do not. A later part of a split
+            // Game Doctor set is converted with its first part, not on its own.
+            if (SnesRomMatcher.isRom(file) && !GameDoctorSet.isLaterPart(file)) {
                 roms.add(file);
             }
             return FileVisitResult.CONTINUE;

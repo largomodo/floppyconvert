@@ -123,8 +123,12 @@ public final class Gd3ParityExpectations {
             loRom("lorom-10", 10, SRAM_0KB, DspChipset.ABSENT),
             loRom("lorom-12-sram2-dsp", 12, SRAM_2KB, DspChipset.PRESENT),
             loRom("lorom-16", 16, SRAM_0KB, DspChipset.ABSENT),
-            synthetic("lorom-16-chipset-f6", dir -> SyntheticRomFactory.generateLoRom(16, SRAM_0KB, 0xF6, "SYNLO16F6", dir))
-                    ,
+            synthetic("lorom-16-chipset-f6", dir -> SyntheticRomFactory.generateLoRom(16, SRAM_0KB, 0xF6, "SYNLO16F6", dir)),
+            // SuperFX has its RAM on the chip: the header says no SRAM, ucon64 writes 32 kB
+            synthetic("lorom-8-superfx", dir -> SyntheticRomFactory.generateLoRom(8, SRAM_0KB, 0x13, "SYNLO8FX", dir)),
+            // A Satellaview header has no SRAM size; ucon64 writes none
+            synthetic("lorom-8-satellaview", dir -> SyntheticRomFactory.generateSatellaviewLoRom(8, "SYNLO8BS", dir)),
+            synthetic("hirom-8-satellaview", dir -> SyntheticRomFactory.generateSatellaviewHiRom(8, "SYNHI8BS", dir)),
             loRom("lorom-20", 20, SRAM_0KB, DspChipset.ABSENT),
             loRom("lorom-24", 24, SRAM_0KB, DspChipset.ABSENT),
             loRom("lorom-32", 32, SRAM_0KB, DspChipset.ABSENT),
@@ -243,6 +247,16 @@ public final class Gd3ParityExpectations {
             Map.entry("lorom-16-chipset-f6", List.of(
                     new PartDigest("SF16SYNA.078", "884dd2d890a1260b54725c2cadfc2312b77ac79f"),
                     new PartDigest("SF16SYNB.078", "0b826e6523e5c22e3f82e653b24f17340dca6351")
+            )),
+            Map.entry("lorom-8-superfx", List.of(
+                    new PartDigest("SF8SYN.078", "9021603ed139d98add4ac8b401c22a251008ac7e")
+            )),
+            Map.entry("lorom-8-satellaview", List.of(
+                    new PartDigest("SF8SYN.078", "53346d1829ebe09fae2b776637c7f9beb9f30577")
+            )),
+            Map.entry("hirom-8-satellaview", List.of(
+                    new PartDigest("SF8SYNXA.078", "05586509dc42aec01afe48e1eee8496f59021c80"),
+                    new PartDigest("SF8SYNXB.078", "611dee5d51f8ffd953120bbcdeba47911b7c1158")
             )),
             Map.entry("lorom-20", List.of(
                     new PartDigest("SF20SYNA.078", "5c2559a738b53a7657f2ba7639f2139aee7ca182"),

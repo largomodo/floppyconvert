@@ -138,4 +138,23 @@ class Gd3SramEncoderTest {
         byte[] data = new byte[1024 * 1024];
         return createRomFromData(data, type, sramSize);
     }
+
+    // ucon64 snes_set_gd3_header (snes.c 1574-1579) on its snes_sram_size: 0x81 for 8 kB, 0x82 for 2 kB, 0x80
+    // otherwise. A SuperFX cartridge counts as 32 kB whatever its header says.
+    @org.junit.jupiter.params.ParameterizedTest(name = "SRAM {0} chip {1} -> {2}")
+    @org.junit.jupiter.params.provider.CsvSource({
+            "    0, 0x00, 0x80",
+            " 2048, 0x02, 0x82",
+            " 8192, 0x02, 0x81",
+            "32768, 0x02, 0x80",
+            " 8192, 0x15, 0x80",
+            " 2048, 0x13, 0x80",
+    })
+    void sramCodeFollowsTheSizeUcon64Derives(int sramSize, String chip, String expected) {
+        byte[] header = new byte[512];
+
+        new Gd3SramEncoder().encodeSram(header, FigSramEncoderTest.rom(RomType.LoROM, sramSize, Integer.decode(chip)));
+
+        assertEquals(expected, String.format("0x%02X", header[16] & 0xFF));
+    }
 }

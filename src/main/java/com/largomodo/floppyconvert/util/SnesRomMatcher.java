@@ -20,8 +20,14 @@ public class SnesRomMatcher {
             ".sfc", ".fig", ".swc", ".ufo"
     );
 
+    private static final String ID = "[a-z0-9_!#$%&'()@^`{}~+,;=\\[\\]-]";
+
     private static final Pattern GAME_DOCTOR_PATTERN =
-            Pattern.compile("(?i)^sf\\d{1,2}[a-z0-9]{3,4}(\\.(048|058|078))?$");
+            // SF + size + 3 or 4 characters; or, for a part of a ROM below 10 Mbit, SF + digit + 3 characters +
+            // X + part letter (NativeRomSplitter.gd3PartName). The characters are letters, digits and the
+            // punctuation a DOS name can hold, which ucon64 carries over from the ROM's file name: SF10P_TA for
+            // "P.T.O.", SF4F-Z for "F-Zero".
+            Pattern.compile("(?i)^(sf\\d{1,2}" + ID + "{3,4}|sf\\d" + ID + "{3}x[a-z])(\\.(048|058|078))?$");
 
     private SnesRomMatcher() {
         // Static utility class - prevent instantiation
@@ -58,6 +64,13 @@ public class SnesRomMatcher {
 
         // Game Doctor files may not have extensions (e.g., SF12TEST)
         // or may have split part extensions (.048, .058, .078)
-        return GAME_DOCTOR_PATTERN.matcher(filename).matches();
+        return isGameDoctorName(filename);
+    }
+
+    /**
+     * @return whether fileName has the shape of a Game Doctor file name: SF, the size in Mbit and a short id
+     */
+    public static boolean isGameDoctorName(String fileName) {
+        return GAME_DOCTOR_PATTERN.matcher(fileName).matches();
     }
 }

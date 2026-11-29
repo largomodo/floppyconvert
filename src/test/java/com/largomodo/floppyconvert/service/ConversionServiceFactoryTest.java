@@ -15,6 +15,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Verifies the wiring NativeConversionServiceFactory performs: the splitter it hands out interleaves GD3 data.
@@ -70,6 +71,42 @@ class ConversionServiceFactoryTest {
             assertEquals(fromPlain.get(i).getName(), fromDump.get(i).getName());
             assertArrayEquals(Files.readAllBytes(fromPlain.get(i).toPath()), Files.readAllBytes(fromDump.get(i).toPath()),
                     "part " + (i + 1));
+        }
+    }
+
+    // A Game Doctor set split for floppies is one ROM: given its first part, every format gets the parts it
+    // gets from the ROM the set was made from, and GD3 gets the set itself back.
+    @org.junit.jupiter.params.ParameterizedTest(name = "{0} {1} Mbit to {2}")
+    @org.junit.jupiter.params.provider.CsvSource({
+            "HiROM, 16, FIG", "HiROM, 16, SWC", "HiROM, 16, UFO", "HiROM, 16, GD3",
+            "LoROM, 20, FIG", "LoROM, 20, SWC", "LoROM, 20, UFO", "LoROM, 20, GD3",
+            // below 10 Mbit the parts carry an X before their letter
+            "HiROM,  8, FIG", "HiROM,  8, GD3",
+    })
+    void splitGameDoctorSetConvertsLikeTheRomItWasMadeFrom(String type, int sizeMbit, CopierFormat format,
+                                                           @TempDir Path tempDir) throws IOException {
+        Path romDir = Files.createDirectories(tempDir.resolve("rom"));
+        Path rom = type.equals("HiROM")
+                ? SyntheticRomFactory.generateHiRom(sizeMbit, SyntheticRomFactory.SRAM_0KB, SyntheticRomFactory.DspChipset.ABSENT, romDir)
+                : SyntheticRomFactory.generateLoRom(sizeMbit, SyntheticRomFactory.SRAM_0KB, SyntheticRomFactory.DspChipset.ABSENT, romDir);
+        Path setDir = Files.createDirectories(tempDir.resolve("set"));
+        List<File> set = factory.createRomSplitter().split(rom.toFile(), setDir, CopierFormat.GD3);
+        assertTrue(set.size() > 1, "the fixture must be a set of several parts");
+        File firstPart = set.stream().min(Comparator.comparing(File::getName)).orElseThrow();
+
+        List<File> fromRom = factory.createRomSplitter()
+                .split(rom.toFile(), Files.createDirectories(tempDir.resolve("from-rom")), format);
+        List<File> fromSet = factory.createRomSplitter()
+                .split(firstPart, Files.createDirectories(tempDir.resolve("from-set")), format);
+
+        assertEquals(fromRom.size(), fromSet.size());
+        for (int i = 0; i < fromRom.size(); i++) {
+            assertArrayEquals(Files.readAllBytes(fromRom.get(i).toPath()), Files.readAllBytes(fromSet.get(i).toPath()),
+                    "part " + (i + 1));
+        }
+        if (format == CopierFormat.GD3) {
+            assertEquals(set.stream().map(File::getName).sorted().toList(),
+                    fromSet.stream().map(File::getName).sorted().toList(), "the set keeps its part names");
         }
     }
 }

@@ -11,6 +11,7 @@ import com.largomodo.floppyconvert.service.ConversionServiceFactory;
 import com.largomodo.floppyconvert.service.DefaultConversionFacade;
 import com.largomodo.floppyconvert.service.NativeConversionServiceFactory;
 import com.largomodo.floppyconvert.service.SnesFailureClassifier;
+import com.largomodo.floppyconvert.util.GameDoctorSet;
 import com.largomodo.floppyconvert.util.SnesRomMatcher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -182,6 +183,11 @@ public class FloppyConvert implements Callable<Integer> {
         Path rom = inputPath.toPath();
         if (!SnesRomMatcher.isRom(rom)) {
             throw new IOException("Input file is not a recognized SNES ROM format: " + rom.toAbsolutePath());
+        }
+        Path firstPart = GameDoctorSet.firstPartOf(rom);
+        if (firstPart != null) {
+            throw new IOException("Input file is a later part of a split Game Doctor set; convert its first part: "
+                    + firstPart);
         }
 
         try {

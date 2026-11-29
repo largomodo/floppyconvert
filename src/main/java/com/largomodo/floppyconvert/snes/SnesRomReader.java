@@ -1,8 +1,9 @@
 package com.largomodo.floppyconvert.snes;
 
+import com.largomodo.floppyconvert.util.GameDoctorSet;
+
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Set;
@@ -61,7 +62,8 @@ public class SnesRomReader {
      * @throws IOException If file I/O fails or the ROM format is invalid.
      */
     public SnesRom load(Path path) throws IOException {
-        byte[] file = Files.readAllBytes(path);
+        // A split Game Doctor set is read as the file it was cut from
+        byte[] file = GameDoctorSet.read(path);
 
         boolean copierHeader = file.length % 1024 == COPIER_HEADER_SIZE;
         boolean gd3Headered = copierHeader && startsWith(file, GD3_MAGIC);

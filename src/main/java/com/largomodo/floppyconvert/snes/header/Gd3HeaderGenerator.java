@@ -130,7 +130,7 @@ public class Gd3HeaderGenerator implements HeaderGenerator {
     // SRAM mapping for HiROM (ucon64 snes_set_gd3_header 1645-1667): only extended-header ROMs with maker 0x33
     // and the Tales of Phantasia / Dai Kaiju Monogatari 2 ID bytes get the special map.
     private static void applyHiRomSram(byte[] header, SnesRom rom) {
-        if (rom.sramSize() <= 0) {
+        if (rom.copierSramSize() <= 0) {
             return;
         }
         boolean isTop = SpecialCaseRegistry.isTalesOfPhantasia(rom);
@@ -164,7 +164,7 @@ public class Gd3HeaderGenerator implements HeaderGenerator {
                 header[0x24] = 0x00;
                 header[0x29] = 0x08;
             }
-        } else if (rom.sramSize() > 0) {
+        } else if (rom.copierSramSize() > 0) {
             header[0x24] = 0x40;
             header[0x28] = 0x40;
         }

@@ -32,7 +32,7 @@ public class Gd3HardwareValidator {
                     "ROM needs %d parts of 4 Mbit; GD3 hardware supports at most %d",
                     layout.totalParts4Mbit(), GD3_MAX_UNITS));
         }
-        if (loRom96 && rom.sramSize() > 0 && !SpecialCaseRegistry.isStarOcean96(rom, layout)) {
+        if (loRom96 && rom.copierSramSize() > 0 && !SpecialCaseRegistry.isStarOcean96(rom, layout)) {
             throw new UnsupportedHardwareException(
                     "96 Mbit LoROM with SRAM is only converted for Star Ocean: no verified SRAM map for this ROM");
         }

@@ -1,5 +1,7 @@
 package com.largomodo.floppyconvert;
 
+import com.largomodo.floppyconvert.format.CopierFormat;
+
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -22,7 +24,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
- * Live oracle for GD3 parity tests: runs the uCON64 2.2.3 binary at classpath resource /ucon64.
+ * Live oracle for the parity tests: runs the uCON64 2.2.3 binary at classpath resource /ucon64.
  * <p>
  * The binary is Linux x86-64 only and never committed (src/test/resources/.gitignore), so callers skip
  * through {@link #locateOrSkip(Path)} when it is absent. The version check guards the committed digest
@@ -104,7 +106,7 @@ public final class Ucon64Oracle {
 
         Path toSplit = rom;
         if (!preHeadered) {
-            String output = run(List.of(binary.toString(), "--gd3", "--nbak", "--ncol", "-q",
+            String output = run(List.of(binary.toString(), "--snes", "--gd3", "--nbak", "--ncol", "-q",
                     "-o=" + gd3Dir, rom.toString()), home, workDir);
             Optional<String> error = errorLine(output);
             if (error.isPresent()) {
@@ -116,7 +118,7 @@ public final class Ucon64Oracle {
             }
         }
 
-        String output = run(List.of(binary.toString(), "-s", "--nbak", "--ncol", "-q",
+        String output = run(List.of(binary.toString(), "--snes", "-s", "--nbak", "--ncol", "-q",
                 "-o=" + partsDir, toSplit.toString()), home, workDir);
         Optional<String> error = errorLine(output);
         if (error.isPresent()) {
@@ -134,15 +136,66 @@ public final class Ucon64Oracle {
     }
 
     /**
+     * Converts rom to FIG, SWC or UFO the way a user would: {@code --fig} (or {@code --swc}, {@code --ufo}), then
+     * {@code -s --ssize=4}, the part size this tool uses. ucon64 leaves a file of one part or less unsplit;
+     * that file is then the one part of the result, under the name ucon64 gave it.
+     */
+    public static Result convert(Path binary, Path rom, CopierFormat format, Path workDir)
+            throws IOException, InterruptedException {
+        if (format == CopierFormat.GD3) {
+            return convert(binary, rom, false, workDir);
+        }
+        Path home = Files.createDirectories(workDir.resolve("home"));
+        Path convertedDir = Files.createDirectories(workDir.resolve("converted"));
+        Path partsDir = Files.createDirectories(workDir.resolve("parts"));
+        String option = "--" + format.name().toLowerCase(Locale.ROOT);
+
+        String output = run(List.of(binary.toString(), "--snes", option, "--nbak", "--ncol", "-q",
+                "-o=" + convertedDir, rom.toString()), home, workDir);
+        Optional<String> error = errorLine(output);
+        if (error.isPresent()) {
+            return new Rejected(error.get());
+        }
+        Path converted;
+        try (Stream<Path> files = Files.list(convertedDir)) {
+            converted = files.findFirst().orElseThrow(() ->
+                    new IOException("ucon64 " + option + " wrote no file for " + rom));
+        }
+
+        output = run(List.of(binary.toString(), "--snes", "-s", "--ssize=4", "--nbak", "--ncol", "-q",
+                "-o=" + partsDir, converted.toString()), home, workDir);
+        error = errorLine(output);
+        if (error.isPresent() && error.get().contains("will not be split")) {
+            return new Converted(List.of(PartDigest.of(converted)));
+        }
+        if (error.isPresent()) {
+            return new Rejected(error.get());
+        }
+        List<PartDigest> parts = new ArrayList<>();
+        try (Stream<Path> files = Files.list(partsDir)) {
+            for (Path part : files.sorted(Comparator.comparing(p -> p.getFileName().toString())).toList()) {
+                parts.add(PartDigest.of(part));
+            }
+        }
+        return new Converted(parts);
+    }
+
+    /**
      * Runs ucon64's plain info mode; the sweep reads its "HiROM:" line to compare bank-type detection.
      */
     public static String info(Path binary, Path rom, Path workDir) throws IOException, InterruptedException {
         Path home = Files.createDirectories(workDir.resolve("home"));
-        return run(List.of(binary.toString(), "--nbak", "--ncol", rom.toString()), home, workDir);
+        return run(List.of(binary.toString(), "--snes", "--nbak", "--ncol", rom.toString()), home, workDir);
     }
 
-    private static Optional<String> errorLine(String output) {
-        return output.lines().map(String::trim).filter(line -> line.startsWith("ERROR:")).findFirst();
+    // The console is given with --snes: left to detect it, ucon64 fails on some headers ("encountered a
+    // problem"), which is no refusal of the ROM and must not pass for one.
+    private static Optional<String> errorLine(String output) throws IOException {
+        Optional<String> error = output.lines().map(String::trim).filter(line -> line.startsWith("ERROR:")).findFirst();
+        if (error.isPresent() && error.get().contains("encountered a problem")) {
+            throw new IOException("ucon64 failed instead of converting or refusing: " + output);
+        }
+        return error;
     }
 
     // List arguments only: no shell is involved. stdin is /dev/null so a prompt cannot block the run.

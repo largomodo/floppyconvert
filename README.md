@@ -66,6 +66,10 @@ When a single file is converted, the images go straight into the output director
 | UFO | Super UFO | `.1gm`, `.2gm`, `.3gm` | `game.1gm`, `game.2gm` |
 | GD3 | Game Doctor SF3/SF6/SF7 | SF-Code (`.078`) | `SF16CHRA.078`, `SF16CHRB.078` |
 
+### Game Doctor files as input
+
+A Game Doctor file can be converted like any other ROM, also to another format. A file that was split for floppies (`SF16GAMA.078`, `SF16GAMB.078`, ...) is read as one ROM: give its first part, or a directory that holds the parts. The parts must sit together in one directory under their original names: the name of a Game Doctor file says how many Mbit it holds (`SF16...` is 16 Mbit), and that is how a set is told from a whole file and how a missing part is noticed. A Game Doctor file or set that does not hold what its name says is refused. Parts that were renamed to something else are not recognised as a set.
+
 ### Batch failures
 
 In batch mode a ROM that fails is logged to `failures.log` as `FAILED: <path> - <CATEGORY> - <message>`. The category is one of `CHECKSUM` (invalid SNES checksum/complement pair), `SIZE` (the target format cannot hold this ROM size or layout), `HEADER` (no internal header) or `OTHER`.

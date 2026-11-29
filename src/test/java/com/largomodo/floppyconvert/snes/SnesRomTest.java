@@ -178,4 +178,53 @@ class SnesRomTest {
             assertEquals(copierSram, rom.copierSramSize(), type + " copierSramSize");
         }
     }
+
+    // ucon64 snes_check_bs (snes.c 5371): maker 0x33 or 0xff, map byte 0 or 0x80 (bits 2 to 6 ignored), and in the
+    // chip and ROM-size bytes a date: 00 00 (add-on cartridge), ff ff, or a month in the high nibble with a zero
+    // low nibble. Such a header has no SRAM size, so the byte at its place counts for nothing.
+    // Columns: maker, map byte, month byte, day byte, Satellaview.
+    @org.junit.jupiter.params.ParameterizedTest(name = "maker {0} map {1} date {2} {3} -> {4}")
+    @org.junit.jupiter.params.provider.CsvSource({
+            "0x33, 0x00, 0x20, 0x08, true",
+            "0xFF, 0x00, 0x20, 0x08, true",
+            "0x33, 0x80, 0x20, 0x08, true",
+            "0x33, 0xFC, 0x20, 0x08, true",     // 0xFC & 0x83 is 0x80
+            "0x33, 0x00, 0x00, 0x00, true",     // add-on cartridge
+            "0x33, 0x00, 0xFF, 0xFF, true",
+            "0x33, 0x00, 0x10, 0x00, true",     // January
+            "0x33, 0x00, 0xC0, 0x1F, true",     // December
+            "0x01, 0x00, 0x20, 0x08, false",    // another maker
+            "0x33, 0x20, 0x20, 0x08, false",    // an ordinary LoROM map byte
+            "0x33, 0x81, 0x20, 0x08, false",
+            "0x33, 0x00, 0x21, 0x08, false",    // low nibble of the month set
+            "0x33, 0x00, 0xD0, 0x08, false",    // month 13
+            "0x33, 0x00, 0x00, 0x08, false",    // month 0 with a day
+            "0x33, 0x00, 0xFF, 0x08, false",
+    })
+    void satellaviewHeaderIsRecognisedAsUcon64Does(String maker, String map, String month, String day, boolean expected) {
+        for (RomType type : RomType.values()) {
+            byte[] data = new byte[0x10000];
+            int header = type == RomType.HiROM ? 0xFFB0 : 0x7FB0;
+            data[header + 0x2A] = (byte) (int) Integer.decode(maker);
+            data[header + 0x25] = (byte) (int) Integer.decode(map);
+            data[header + 0x26] = (byte) (int) Integer.decode(month);
+            data[header + 0x27] = (byte) (int) Integer.decode(day);
+            SnesRom rom = new SnesRom(data, type, 8192, "TEST ROM", 0, 0, 0, 0x0001, 0xFFFE);
+
+            assertEquals(expected, rom.isSatellaview(), type + " isSatellaview");
+            assertEquals(expected ? 0 : 8192, rom.copierSramSize(), type + " copierSramSize");
+        }
+    }
+
+    @Test
+    // The Satellaview rule comes first: a month byte that reads as a SuperFX type does not bring 32 kB back.
+    void satellaviewHeaderHasNoSramEvenWhenItsMonthByteLooksLikeSuperFx() {
+        byte[] data = new byte[0x10000];
+        data[0x7FB0 + 0x2A] = 0x33;
+        data[0x7FB0 + 0x26] = 0x10;     // January; 0x1x is the SuperFX range
+        SnesRom rom = new SnesRom(data, RomType.LoROM, 0, "TEST ROM", 0, 0, 0, 0x0001, 0xFFFE);
+
+        assertTrue(rom.isSatellaview());
+        assertEquals(0, rom.copierSramSize());
+    }
 }

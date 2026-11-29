@@ -3,10 +3,10 @@ package com.largomodo.floppyconvert.service.split;
 import com.largomodo.floppyconvert.snes.SnesInterleaver;
 import com.largomodo.floppyconvert.snes.SnesRom;
 import com.largomodo.floppyconvert.snes.header.HeaderGenerator;
+import com.largomodo.floppyconvert.util.GameDoctorSet;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.util.Arrays;
 
 /**
@@ -14,7 +14,7 @@ import java.util.Arrays;
  * 512-byte header goes on part A and its body is neither re-detected nor re-interleaved. This is what
  * {@code ucon64 -s} does, and it reproduces the hardware-verified disk sets.
  * <p>
- * The file is read again because SnesRom holds the linear body only.
+ * The file is read again because SnesRom holds the linear body only. A split set is read as one file.
  */
 public class Gd3PassThroughSplitStrategy extends Gd3SplitStrategy {
 
@@ -27,7 +27,7 @@ public class Gd3PassThroughSplitStrategy extends Gd3SplitStrategy {
     @Override
     public SplitImage prepare(SnesRom rom, File source, HeaderGenerator formatHeaders) throws IOException {
         validate(rom);
-        byte[] file = Files.readAllBytes(source.toPath());
+        byte[] file = GameDoctorSet.read(source.toPath());
         byte[] sourceHeader = Arrays.copyOf(file, HEADER_SIZE);
         byte[] body = Arrays.copyOfRange(file, HEADER_SIZE, file.length);
         HeaderGenerator sourceHeaders = (r, partSize, partIndex, isLastPart, chunkFlag) ->
