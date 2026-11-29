@@ -2,7 +2,9 @@ package com.largomodo.floppyconvert.service.split;
 
 import com.largomodo.floppyconvert.service.split.UfoHiRomChunker.UfoChunk;
 import com.largomodo.floppyconvert.snes.SnesConstants;
+import com.largomodo.floppyconvert.snes.SnesInterleaver;
 import com.largomodo.floppyconvert.snes.SnesRom;
+import com.largomodo.floppyconvert.snes.UnsupportedHardwareException;
 import com.largomodo.floppyconvert.snes.header.HeaderGenerator;
 
 import java.io.File;
@@ -10,14 +12,41 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
- * UFO HiROM split policy: the part sizes and flags of UfoHiRomChunker. (ref: DL-004)
+ * The Super UFO HiROM path: padded to the next Mbit and interleaved (SnesInterleaver.interleaveUfoHiRom), then
+ * cut in the part sizes and flags of UfoHiRomChunker. (ref: DL-004)
  * <p>
- * Caller (NativeRomSplitter.prepareData) passes the padded, interleaved image of
- * SnesInterleaver.interleaveUfoHiRom, a whole number of Mbit up to 32.
+ * Port of the HiROM branches of ucon64 {@code snes_ufo} and {@code snes_split_ufo}, which refuses a HiROM above
+ * 32 Mbit (snes.c 2526).
  */
 public class UfoHiRomSplitStrategy implements SplitStrategy {
+
+    private static final int MAX_SIZE = 32 * SnesConstants.MBIT;
+
+    private final SnesInterleaver interleaver;
+
+    public UfoHiRomSplitStrategy(SnesInterleaver interleaver) {
+        this.interleaver = interleaver;
+    }
+
+    @Override
+    public void validate(SnesRom rom) throws UnsupportedHardwareException {
+        int size = rom.rawData().length;
+        if (size > MAX_SIZE) {
+            // Rounded up, so that a ROM a few bytes over the limit does not read "ROM is 32 Mbit"
+            int sizeMbit = (size + SnesConstants.MBIT - 1) / SnesConstants.MBIT;
+            throw new UnsupportedHardwareException(
+                    String.format(Locale.ROOT,
+                            "UFO hardware does not support HiROM > 32Mbit: ROM is %d Mbit", sizeMbit));
+        }
+    }
+
+    @Override
+    public byte[] prepare(SnesRom rom) {
+        return interleaver.interleaveUfoHiRom(rom.rawData());
+    }
 
     @Override
     public List<File> split(SnesRom rom, byte[] preparedData, HeaderGenerator headerGen,

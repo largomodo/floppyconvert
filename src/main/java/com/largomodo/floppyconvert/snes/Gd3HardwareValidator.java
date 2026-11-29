@@ -1,7 +1,5 @@
 package com.largomodo.floppyconvert.snes;
 
-import com.largomodo.floppyconvert.format.CopierFormat;
-
 import java.util.Locale;
 
 /**
@@ -17,17 +15,15 @@ import java.util.Locale;
  * The DRAM fitted to the target unit is not checked: a set too large for it fails to load on the copier,
  * which is harmless.
  */
-public class Gd3HardwareValidator implements HardwareValidator {
+public class Gd3HardwareValidator {
 
     // ucon64 GD3_MAX_UNITS: the most 4 Mbit parts a Game Doctor holds.
     private static final int GD3_MAX_UNITS = 16;
 
-    @Override
-    public void validate(SnesRom rom, CopierFormat format) throws UnsupportedHardwareException {
-        if (format != CopierFormat.GD3) {
-            return;
-        }
-
+    /**
+     * @throws UnsupportedHardwareException if a Game Doctor cannot take the ROM
+     */
+    public void validate(SnesRom rom) throws UnsupportedHardwareException {
         Gd3Layout layout = Gd3Layout.of(rom);
         boolean loRom96 = layout.isLoRom96();
 

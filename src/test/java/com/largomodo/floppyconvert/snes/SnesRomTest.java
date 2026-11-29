@@ -142,4 +142,41 @@ class SnesRomTest {
         // checksum != 0 and complement == 0 ensures sum != 0xFFFF
         return Arbitraries.integers().between(1, 0xFFFE);
     }
+
+    // The cartridge facts every copier header uses, as ucon64 reads them: rom_type 3, 5 and 0xf6 are a DSP
+    // (snes.c 1365), and types 0x13, 0x14, 0x15 and 0x1a have 32 kB of RAM on the chip whatever the header
+    // says (snes.c 5297). Columns: chip, header SRAM size, usesDsp, hasSuperFxRam, copierSramSize.
+    @org.junit.jupiter.params.ParameterizedTest(name = "chip {0} SRAM {1}")
+    @org.junit.jupiter.params.provider.CsvSource({
+            "0x00,     0, false, false,     0",
+            "0x02,  8192, false, false,  8192",
+            "0x03,     0, true,  false,     0",
+            "0x05,  2048, true,  false,  2048",
+            "0xF6,     0, true,  false,     0",
+            "0x04,     0, false, false,     0",
+            "0xF5,     0, false, false,     0",
+            "0x43,     0, false, false,     0",
+            "0x13,     0, false, true,  32768",
+            "0x14,     0, false, true,  32768",
+            "0x15,  8192, false, true,  32768",
+            "0x1A, 65536, false, true,  32768",
+            "0x10,     0, false, false,     0",
+            "0x12,  8192, false, false,  8192",
+            "0x16,     0, false, false,     0",
+            "0x1F,     0, false, false,     0",
+            "0x35, 65536, false, false, 65536",
+    })
+    void cartridgeFactsAreUcon64s(String chip, int sramSize, boolean usesDsp, boolean superFxRam, int copierSram) {
+        for (RomType type : RomType.values()) {
+            byte[] data = new byte[0x10000];
+            data[(type == RomType.HiROM ? 0xFFB0 : 0x7FB0) + 0x26] = (byte) (int) Integer.decode(chip);
+            // hasDsp is set the wrong way round on purpose: none of the three may follow it
+            SnesRom rom = new SnesRom(data, type, sramSize, "TEST ROM", !usesDsp, 0, 0, 0, 0x0001, 0xFFFE);
+
+            assertEquals(Integer.decode(chip), rom.chipset(), type + " chipset");
+            assertEquals(usesDsp, rom.usesDsp(), type + " usesDsp");
+            assertEquals(superFxRam, rom.hasSuperFxRam(), type + " hasSuperFxRam");
+            assertEquals(copierSram, rom.copierSramSize(), type + " copierSramSize");
+        }
+    }
 }

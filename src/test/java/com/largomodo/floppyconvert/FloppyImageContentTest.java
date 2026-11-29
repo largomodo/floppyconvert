@@ -55,23 +55,23 @@ class FloppyImageContentTest {
     }
 
     @Test
-    // 12 Mbit is mirrored to 16 Mbit: four parts, three on a 1.6M disk and the last on a second disk.
+    // 16 Mbit is four parts: three on a 1.6M disk and the last on a second disk.
     void figImagesHoldEverySplitPartByteForByte() throws IOException {
-        Path rom = romNamed("lo12.sfc", SyntheticRomFactory.generateLoRom(12, 0, DspChipset.ABSENT, Files.createDirectories(tempDir.resolve("gen"))));
+        Path rom = romNamed("lo16.sfc", SyntheticRomFactory.generateLoRom(16, 0, DspChipset.ABSENT, Files.createDirectories(tempDir.resolve("gen"))));
         Path out = tempDir.resolve("out");
 
         convert(rom, out, "fig");
 
         Map<String, Path> images = imagesIn(out);
-        assertEquals(List.of("lo12_1.img", "lo12_2.img"), List.copyOf(images.keySet()),
+        assertEquals(List.of("lo16_1.img", "lo16_2.img"), List.copyOf(images.keySet()),
                 "Output must hold the two images and nothing else");
-        assertEquals(1_638_400, Files.size(images.get("lo12_1.img")));
-        assertEquals(737_280, Files.size(images.get("lo12_2.img")));
+        assertEquals(1_638_400, Files.size(images.get("lo16_1.img")));
+        assertEquals(737_280, Files.size(images.get("lo16_2.img")));
 
-        Map<String, byte[]> onDisk = new LinkedHashMap<>(new Fat12TestReader(images.get("lo12_1.img")).files());
-        assertEquals(List.of("LO12    1  ", "LO12    2  ", "LO12    3  "), List.copyOf(onDisk.keySet()));
-        Map<String, byte[]> second = new Fat12TestReader(images.get("lo12_2.img")).files();
-        assertEquals(List.of("LO12    4  "), List.copyOf(second.keySet()));
+        Map<String, byte[]> onDisk = new LinkedHashMap<>(new Fat12TestReader(images.get("lo16_1.img")).files());
+        assertEquals(List.of("LO16    1  ", "LO16    2  ", "LO16    3  "), List.copyOf(onDisk.keySet()));
+        Map<String, byte[]> second = new Fat12TestReader(images.get("lo16_2.img")).files();
+        assertEquals(List.of("LO16    4  "), List.copyOf(second.keySet()));
         onDisk.putAll(second);
 
         // The splitter's own output is the reference for the bytes; its content is pinned by CrossFormatStabilityTest
@@ -81,7 +81,7 @@ class FloppyImageContentTest {
         assertEquals(4, parts.size());
         for (File part : parts) {
             String extension = part.getName().substring(part.getName().lastIndexOf('.') + 1);
-            assertArrayEquals(Files.readAllBytes(part.toPath()), onDisk.get("LO12    " + extension + "  "),
+            assertArrayEquals(Files.readAllBytes(part.toPath()), onDisk.get("LO16    " + extension + "  "),
                     "Content of " + part.getName() + " on the image");
         }
     }

@@ -10,17 +10,9 @@ import com.largomodo.floppyconvert.snes.SnesRom;
  */
 public class UfoSramEncoder implements SramEncoder {
 
-    private static final int CHIPSET_OFFSET = 0x26;
-
     @Override
     public void encodeSram(byte[] header, SnesRom rom) {
-        // The chip comes from the cartridge type byte, as in ucon64: hasDsp() is true for SuperFX and false
-        // for the Seta DSP (0xF6).
-        int chipset = rom.headerByte(CHIPSET_OFFSET);
-        // A SuperFX cartridge has its RAM on the chip, and the header says 0: ucon64 takes it as 32 kB
-        // (snes.c 5297).
-        boolean superFx = chipset == 0x13 || chipset == 0x14 || chipset == 0x15 || chipset == 0x1A;
-        int sramSize = superFx ? 32 * 1024 : rom.sramSize();
+        int sramSize = rom.copierSramSize();
 
         header[16] = (byte) (sramSize > 0 ? 1 : 0);
 
@@ -42,7 +34,7 @@ public class UfoSramEncoder implements SramEncoder {
             header[23] = 3;
 
             if (sramSize == 0) {
-                if (chipset == 0x03 || chipset == 0x05 || chipset == 0xF6) {
+                if (rom.usesDsp()) {
                     header[20] = 1;
                     header[21] = 0x0C;
                 } else {

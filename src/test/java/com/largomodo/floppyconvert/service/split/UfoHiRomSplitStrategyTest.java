@@ -23,7 +23,7 @@ import static org.mockito.Mockito.*;
 
 class UfoHiRomSplitStrategyTest {
 
-    private final UfoHiRomSplitStrategy strategy = new UfoHiRomSplitStrategy();
+    private final UfoHiRomSplitStrategy strategy = new UfoHiRomSplitStrategy(new com.largomodo.floppyconvert.snes.SnesInterleaver());
 
     @TempDir
     Path tempDir;
@@ -95,5 +95,43 @@ class UfoHiRomSplitStrategyTest {
             offset += chunk.length;
         }
         assertEquals(data.length, offset, "Total bytes written must equal input data length");
+    }
+
+    @Test
+    void thirtyTwoMbitIsAccepted() {
+        assertDoesNotThrow(() -> strategy.validate(hiRom(32 * SnesConstants.MBIT)));
+    }
+
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+            "4194305, 33",     // one byte over 32 Mbit: the size is rounded up, not shown as 32
+            "4325376, 33",
+            "8388608, 64",
+    })
+    void aboveThirtyTwoMbitIsRefused(int sizeBytes, int shownMbit) {
+        var e = assertThrows(com.largomodo.floppyconvert.snes.UnsupportedHardwareException.class,
+                () -> strategy.validate(hiRom(sizeBytes)));
+
+        assertEquals("UFO hardware does not support HiROM > 32Mbit: ROM is " + shownMbit + " Mbit", e.getMessage());
+    }
+
+    @Test
+    void theImageIsPaddedAndInterleaved() {
+        // 10 Mbit whose every 32 KB block holds its own number
+        byte[] data = new byte[10 * SnesConstants.MBIT];
+        for (int i = 0; i < data.length; i++) {
+            data[i] = (byte) (i / 0x8000);
+        }
+        SnesRom rom = new SnesRom(data, RomType.HiROM, 0, "TEST ROM", false, 0, 0, 0, 0x0001, 0xFFFE);
+
+        byte[] image = strategy.prepare(rom);
+
+        assertEquals(12 * SnesConstants.MBIT, image.length);
+        assertEquals(1, image[0], "the first half starts with the upper 32 KB of the first 64 KB block");
+        assertEquals(0, image[6 * SnesConstants.MBIT], "the second half starts with the lower 32 KB");
+    }
+
+    private static SnesRom hiRom(int sizeBytes) {
+        return new SnesRom(new byte[sizeBytes], RomType.HiROM, 0, "TEST ROM", false, 0, 0, 0, 0x0001, 0xFFFE);
     }
 }

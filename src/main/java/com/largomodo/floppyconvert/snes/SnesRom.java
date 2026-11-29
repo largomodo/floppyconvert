@@ -85,6 +85,45 @@ public record SnesRom(
         return headerBase + (isHiRom() ? HIROM_HEADER_START : LOROM_HEADER_START);
     }
 
+    // Cartridge facts every copier header needs, read the way ucon64 reads them. They live here, and not in
+    // the header generators, so that all formats agree: each generator used to work them out for itself and
+    // three of them got it wrong in the same way.
+
+    private static final int CHIPSET_OFFSET = 0x26;
+    private static final int SUPER_FX_SRAM_SIZE = 32 * 1024;
+
+    /**
+     * @return the cartridge type byte of the internal header (ucon64 {@code snes_header.rom_type})
+     */
+    public int chipset() {
+        return headerByte(CHIPSET_OFFSET);
+    }
+
+    /**
+     * @return whether the cartridge has a DSP chip as ucon64 tests it: type 0x03, 0x05 or 0xF6 (Seta).
+     *         SuperFX is not a DSP; {@link #hasDsp()} says otherwise and no header generator may use it.
+     */
+    public boolean usesDsp() {
+        int chipset = chipset();
+        return chipset == 0x03 || chipset == 0x05 || chipset == 0xF6;
+    }
+
+    /**
+     * @return whether the cartridge is one of the SuperFX types whose RAM sits on the chip: 0x13, 0x14, 0x15, 0x1A
+     */
+    public boolean hasSuperFxRam() {
+        int chipset = chipset();
+        return chipset == 0x13 || chipset == 0x14 || chipset == 0x15 || chipset == 0x1A;
+    }
+
+    /**
+     * @return the SRAM size a copier header describes (ucon64 {@code snes_sram_size}, snes.c 5297-5310): the
+     *         header's size, but 32 kB for a SuperFX cartridge whatever its header says (usually 0)
+     */
+    public int copierSramSize() {
+        return hasSuperFxRam() ? SUPER_FX_SRAM_SIZE : sramSize;
+    }
+
     /**
      * @param offset byte offset relative to {@link #headerOffset()}
      * @throws IllegalStateException if the byte lies outside {@code rawData}

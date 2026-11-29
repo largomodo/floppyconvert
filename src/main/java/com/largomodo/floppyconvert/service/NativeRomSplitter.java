@@ -4,14 +4,10 @@ import com.largomodo.floppyconvert.format.CopierFormat;
 import com.largomodo.floppyconvert.service.split.FilenameProvider;
 import com.largomodo.floppyconvert.service.split.SplitStrategy;
 import com.largomodo.floppyconvert.service.split.SplitStrategyFactory;
-import com.largomodo.floppyconvert.snes.Gd3HardwareValidator;
 import com.largomodo.floppyconvert.snes.Gd3Layout;
-import com.largomodo.floppyconvert.snes.HardwareValidator;
 import com.largomodo.floppyconvert.snes.SnesConstants;
-import com.largomodo.floppyconvert.snes.SnesInterleaver;
 import com.largomodo.floppyconvert.snes.SnesRom;
 import com.largomodo.floppyconvert.snes.SnesRomReader;
-import com.largomodo.floppyconvert.snes.UfoHardwareValidator;
 import com.largomodo.floppyconvert.snes.UnsupportedHardwareException;
 import com.largomodo.floppyconvert.snes.header.HeaderGenerator;
 import com.largomodo.floppyconvert.snes.header.HeaderGeneratorFactory;
@@ -57,22 +53,19 @@ public class NativeRomSplitter implements RomSplitter {
     private final SnesRomReader reader;
     private final HeaderGeneratorFactory headerFactory;
     private final SplitStrategyFactory strategyFactory;
-    private final SnesInterleaver interleaver;
 
     /**
      * Constructs a NativeRomSplitter with required dependencies.
      *
      * @param reader          ROM metadata reader
      * @param headerFactory   Factory for format-specific header generators
-     * @param strategyFactory Factory for per-format split strategies
-     * @param interleaver     GD3 and UFO HiROM padding and interleaving, applied in prepareData (ref: DL-007)
+     * @param strategyFactory Factory for the conversion path of each format
      */
     public NativeRomSplitter(SnesRomReader reader, HeaderGeneratorFactory headerFactory,
-                             SplitStrategyFactory strategyFactory, SnesInterleaver interleaver) {
+                             SplitStrategyFactory strategyFactory) {
         this.reader = reader;
         this.headerFactory = headerFactory;
         this.strategyFactory = strategyFactory;
-        this.interleaver = interleaver;
     }
 
     @Override
@@ -86,25 +79,22 @@ public class NativeRomSplitter implements RomSplitter {
 
         SnesRom rom = reader.load(inputRom.toPath(), format);
 
-        HardwareValidator validator = createValidator(format);
+        // The strategy is the whole conversion path of the (format, ROM type) combination: what it refuses,
+        // the image it cuts and how it cuts it. What is still decided here by format is the part names and
+        // the Game Doctor input that is split as it is (see prepare). (ref: DL-004)
+        // Dependency direction: NativeRomSplitter (service) depends on SplitStrategy (service.split)
+        // which depends on snes/format abstractions. SplitStrategy impls must not import core/.
+        SplitStrategy strategy = strategyFactory.get(format, rom.type());
         try {
-            validator.validate(rom, format);
+            strategy.validate(rom);
         } catch (UnsupportedHardwareException e) {
             logger.error("Hardware validation failed: {}", e.getMessage());
             throw e;
         }
 
         String baseName = getBaseName(inputRom);
+        Prepared prepared = prepare(inputRom, rom, format, strategy);
 
-        // prepareData separates data preparation from chunk iteration: padding and interleaving happen here
-        // for every format, so a split strategy is a pure policy over prepared bytes. (ref: DL-004, DL-007)
-        // Dependency direction: NativeRomSplitter (service) depends on SplitStrategy (service.split)
-        // which depends on snes/format abstractions. SplitStrategy impls must not import core/.
-        Prepared prepared = prepare(inputRom, rom, format);
-
-        // Strategy selection: strategyFactory.get(format, rom.type()) dispatches the (format, isHiRom)
-        // combination. (ref: DL-004)
-        SplitStrategy strategy = strategyFactory.get(format, rom.type());
         FilenameProvider filenameProvider = format == CopierFormat.GD3
                 ? gd3Filenames(inputRom.getName(), prepared.gd3NameBytes())
                 : (wd, bn, partIndex, totalParts, r) -> createFilename(wd, bn, format, partIndex, totalParts);
@@ -114,13 +104,14 @@ public class NativeRomSplitter implements RomSplitter {
         return parts;
     }
 
-    private Prepared prepare(File inputRom, SnesRom rom, CopierFormat format) throws IOException {
+    private Prepared prepare(File inputRom, SnesRom rom, CopierFormat format, SplitStrategy strategy)
+            throws IOException {
         // Only GD3 output passes a Game Doctor input through; other formats treat it as a headered ROM.
         if (format == CopierFormat.GD3 && rom.gd3Headered()) {
             return passThroughGd3(inputRom);
         }
         int gd3NameBytes = format == CopierFormat.GD3 ? Gd3Layout.of(rom).sizeMbitForName() * SnesConstants.MBIT : 0;
-        return new Prepared(prepareData(rom, format), headerFactory.get(format), gd3NameBytes);
+        return new Prepared(strategy.prepare(rom), headerFactory.get(format), gd3NameBytes);
     }
 
     /**
@@ -136,29 +127,6 @@ public class NativeRomSplitter implements RomSplitter {
         HeaderGenerator sourceHeaderGen = (rom, partSize, partIndex, isLastPart, chunkFlag) ->
                 partIndex == 0 ? sourceHeader : new byte[0];
         return new Prepared(body, sourceHeaderGen, body.length);
-    }
-
-    private byte[] prepareData(SnesRom rom, CopierFormat format) {
-        if (format == CopierFormat.GD3) {
-            // The layout decides padding and interleave; LoROM comes back unpadded
-            return interleaver.interleave(rom.rawData(), Gd3Layout.of(rom));
-        }
-        if (format == CopierFormat.UFO) {
-            // ucon64 snes_ufo: a HiROM is padded and interleaved, a LoROM is copied as it is
-            return rom.isHiRom() ? interleaver.interleaveUfoHiRom(rom.rawData()) : rom.rawData();
-        }
-        return padToMbitBoundary(rom.rawData());
-    }
-
-    /**
-     * Creates format-specific hardware validator for ROM compatibility check.
-     */
-    private HardwareValidator createValidator(CopierFormat format) {
-        return switch (format) {
-            case UFO -> new UfoHardwareValidator();
-            case GD3 -> new Gd3HardwareValidator();
-            case FIG, SWC -> (rom, fmt) -> { };
-        };
     }
 
     /**
@@ -243,40 +211,5 @@ public class NativeRomSplitter implements RomSplitter {
         String name = file.getName();
         int lastDot = name.lastIndexOf('.');
         return (lastDot > 0) ? name.substring(0, lastDot) : name;
-    }
-
-    /**
-     * Pads ROM data to the nearest power-of-2 Mbit boundary {2, 4, 8, 16, 32} using data mirroring.
-     * If data is already at a boundary, returns it unmodified.
-     * ROMs smaller than 2 Mbit are padded to 2 Mbit.
-     * Mirroring repeats source bytes cyclically to fill the padding gap.
-     * Used by FIG and SWC; GD3 pads through its Gd3Layout and UFO through the interleaver (HiROM) or not at
-     * all (LoROM).
-     */
-    private byte[] padToMbitBoundary(byte[] data) {
-        int[] boundaries = {2 * SnesConstants.MBIT, 4 * SnesConstants.MBIT, 8 * SnesConstants.MBIT,
-                16 * SnesConstants.MBIT, 32 * SnesConstants.MBIT};
-        int targetSize = boundaries[boundaries.length - 1];
-        for (int boundary : boundaries) {
-            if (data.length <= boundary) {
-                targetSize = boundary;
-                break;
-            }
-        }
-        if (data.length == targetSize) {
-            return data;
-        }
-        return mirrorTo(data, targetSize);
-    }
-
-    /**
-     * Fills a new byte array of targetSize by mirroring source data cyclically.
-     */
-    private byte[] mirrorTo(byte[] source, int targetSize) {
-        byte[] result = new byte[targetSize];
-        for (int i = 0; i < targetSize; i++) {
-            result[i] = source[i % source.length];
-        }
-        return result;
     }
 }

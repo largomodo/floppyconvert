@@ -1,7 +1,11 @@
 package com.largomodo.floppyconvert.service.split;
 
 import com.largomodo.floppyconvert.snes.SnesConstants;
+import com.largomodo.floppyconvert.snes.Gd3HardwareValidator;
+import com.largomodo.floppyconvert.snes.Gd3Layout;
+import com.largomodo.floppyconvert.snes.SnesInterleaver;
 import com.largomodo.floppyconvert.snes.SnesRom;
+import com.largomodo.floppyconvert.snes.UnsupportedHardwareException;
 import com.largomodo.floppyconvert.snes.header.HeaderGenerator;
 
 import java.io.File;
@@ -11,7 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * GD3 split policy over already padded and interleaved bytes. (ref: DL-007)
+ * The Game Doctor path: what Gd3HardwareValidator accepts, padded and interleaved as its Gd3Layout says, then
+ * cut as follows. (ref: DL-007)
  * <p>
  * Port of ucon64 {@code snes_split_gd3} (snes.c 2445): a HiROM image of up to 16 Mbit is cut into two halves,
  * every other image into 8 Mbit parts plus the remainder. Only part 0 carries a header; the header generator
@@ -21,6 +26,24 @@ public class Gd3SplitStrategy implements SplitStrategy {
 
     private static final int MBIT_8_BYTES = 8 * SnesConstants.MBIT;
     private static final int MBIT_16_BYTES = 16 * SnesConstants.MBIT;
+
+    private final SnesInterleaver interleaver;
+    private final Gd3HardwareValidator validator = new Gd3HardwareValidator();
+
+    public Gd3SplitStrategy(SnesInterleaver interleaver) {
+        this.interleaver = interleaver;
+    }
+
+    @Override
+    public void validate(SnesRom rom) throws UnsupportedHardwareException {
+        validator.validate(rom);
+    }
+
+    // The layout decides padding and interleave; LoROM comes back unpadded
+    @Override
+    public byte[] prepare(SnesRom rom) {
+        return interleaver.interleave(rom.rawData(), Gd3Layout.of(rom));
+    }
 
     @Override
     public List<File> split(SnesRom rom, byte[] preparedData, HeaderGenerator headerGen,

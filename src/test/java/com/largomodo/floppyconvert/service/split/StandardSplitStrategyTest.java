@@ -115,4 +115,40 @@ class StandardSplitStrategyTest {
         } catch (Exception ignored) {}
         return hg;
     }
+
+    // ucon64 snes_split_smc and the LoROM branch of snes_split_ufo refuse more than 9 parts; at 4 Mbit a part
+    // that is 36 Mbit.
+    @ParameterizedTest
+    @ValueSource(ints = {1, 4 * SnesConstants.MBIT, 32 * SnesConstants.MBIT, 36 * SnesConstants.MBIT})
+    void upToNinePartsAreAccepted(int sizeBytes) {
+        assertDoesNotThrow(() -> strategy.validate(rom(sizeBytes)));
+    }
+
+    @Test
+    void oneByteOverNinePartsIsRefused() {
+        var e = assertThrows(com.largomodo.floppyconvert.snes.UnsupportedHardwareException.class,
+                () -> strategy.validate(rom(36 * SnesConstants.MBIT + 1)));
+
+        assertEquals("ROM needs 10 parts of 4 Mbit; at most 9 parts (36 Mbit) fit", e.getMessage());
+    }
+
+    @Test
+    void partCountInTheRefusalIsTheRomsOwn() {
+        var e = assertThrows(com.largomodo.floppyconvert.snes.UnsupportedHardwareException.class,
+                () -> strategy.validate(rom(48 * SnesConstants.MBIT)));
+
+        assertEquals("ROM needs 12 parts of 4 Mbit; at most 9 parts (36 Mbit) fit", e.getMessage());
+    }
+
+    @Test
+    // ucon64 copies the data of a FIG, SWC or UFO LoROM as it is: no padding, whatever the size
+    void theImageIsTheRomItself() {
+        SnesRom rom = rom(10 * SnesConstants.MBIT + 5);
+
+        assertSame(rom.rawData(), strategy.prepare(rom));
+    }
+
+    private static SnesRom rom(int sizeBytes) {
+        return new SnesRom(new byte[sizeBytes], RomType.LoROM, 0, "TEST ROM", false, 0, 0, 0, 0x0001, 0xFFFE);
+    }
 }

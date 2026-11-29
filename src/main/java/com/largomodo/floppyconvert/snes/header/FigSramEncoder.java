@@ -10,13 +10,9 @@ import com.largomodo.floppyconvert.snes.SnesRom;
  */
 public class FigSramEncoder implements SramEncoder {
 
-    private static final int CHIPSET_OFFSET = 0x26;
-
     @Override
     public void encodeSram(byte[] header, SnesRom rom) {
-        // The chip comes from the cartridge type byte, as in ucon64: hasDsp() is true for SuperFX and false
-        // for the Seta DSP (0xF6), so it would pick the wrong bytes for both.
-        int chipset = rom.headerByte(CHIPSET_OFFSET);
+        int chipset = rom.chipset();
 
         int emu1 = 0;
         int emu2 = 0;
@@ -26,8 +22,9 @@ public class FigSramEncoder implements SramEncoder {
             emu1 = 0x11;
             emu2 = 0x02;
         } else {
-            boolean usesDsp = chipset == 0x03 || chipset == 0x05 || chipset == 0xF6;
-            int sramSize = rom.sramSize();
+            boolean usesDsp = rom.usesDsp();
+            // Same value as sramSize() here, since SuperFX took the branch above; asked the same way everywhere
+            int sramSize = rom.copierSramSize();
 
             // The Pro Fighter does not tell 16 kbit from 64 kbit SRAM. Every other size but 0 is written as
             // 256 kbit, which sets no bit here.

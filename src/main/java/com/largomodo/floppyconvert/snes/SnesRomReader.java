@@ -222,8 +222,8 @@ public class SnesRomReader {
         // SRAM Size calculation: 0 = 0, otherwise 1KB << size
         int sramSize = (sramSizeByte == 0) ? 0 : (1024 << sramSizeByte);
 
-        // DSP (0x03, 0x05) and SuperFX types. No header generator reads this any more: each takes the chip
-        // from the cartridge type byte itself.
+        // DSP (0x03, 0x05) and SuperFX types. No header generator reads this any more: they use
+        // SnesRom.usesDsp() and chipset(), which read the cartridge type byte the way ucon64 does.
         // ROM Type: 0x03=DSP, 0x05=DSP, 0x13=MarioChip, 0x14=GSU, 0x15=GSU, 0x1A=GSU
         boolean hasDsp = (romType == 0x03 || romType == 0x05 ||
                 (romType >= 0x13 && romType <= 0x15) || romType == 0x1A);

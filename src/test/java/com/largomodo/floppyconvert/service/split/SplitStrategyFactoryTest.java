@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 class SplitStrategyFactoryTest {
 
-    private final SplitStrategyFactory factory = new SplitStrategyFactory();
+    private final SplitStrategyFactory factory = new SplitStrategyFactory(new com.largomodo.floppyconvert.snes.SnesInterleaver());
 
     @ParameterizedTest
     @MethodSource("strategyMatrix")

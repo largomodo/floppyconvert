@@ -1,6 +1,8 @@
 package com.largomodo.floppyconvert.service.split;
 
+import com.largomodo.floppyconvert.snes.SnesConstants;
 import com.largomodo.floppyconvert.snes.SnesRom;
+import com.largomodo.floppyconvert.snes.UnsupportedHardwareException;
 import com.largomodo.floppyconvert.snes.header.HeaderGenerator;
 
 import java.io.File;
@@ -11,25 +13,45 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
- * Fixed-size chunk split policy for FIG, SWC and UFO LoROM. (ref: DL-004)
+ * The plain path of FIG, SWC and UFO LoROM: the ROM as it is, cut in 4 Mbit parts. (ref: DL-004)
  * <p>
- * Chunks are 4 Mbit; the last one holds what is left. Last chunk receives chunkFlag 0x00; earlier chunks
- * receive 0x40. FIG and SWC data arrives padded to a power of two (NativeRomSplitter.prepareData), UFO LoROM
- * data as it is in the ROM, which is ucon64's {@code snes_split_ufo} with a part size of 4 Mbit.
- * GD3 has its own policy in Gd3SplitStrategy.
+ * This is ucon64's {@code snes_split_smc} and the LoROM branch of {@code snes_split_ufo} with a part size of
+ * 4 Mbit: the data is not padded, the last part holds what is left, and a ROM that needs more than 9 parts
+ * is refused (the part number is one digit of the file name). Last chunk receives chunkFlag 0x00; earlier
+ * chunks receive 0x40. GD3 and UFO HiROM have paths of their own.
  */
 public class StandardSplitStrategy implements SplitStrategy {
 
     static final int MBIT_4 = 512 * 1024;
+    static final int MAX_PARTS = 9;
+
+    @Override
+    public void validate(SnesRom rom) throws UnsupportedHardwareException {
+        int parts = partCount(rom.rawData().length);
+        if (parts > MAX_PARTS) {
+            throw new UnsupportedHardwareException(String.format(Locale.ROOT,
+                    "ROM needs %d parts of 4 Mbit; at most %d parts (%d Mbit) fit",
+                    parts, MAX_PARTS, MAX_PARTS * MBIT_4 / SnesConstants.MBIT));
+        }
+    }
+
+    @Override
+    public byte[] prepare(SnesRom rom) {
+        return rom.rawData();
+    }
+
+    private static int partCount(int size) {
+        return (size + MBIT_4 - 1) / MBIT_4;
+    }
 
     @Override
     public List<File> split(SnesRom rom, byte[] preparedData, HeaderGenerator headerGen,
                             Path workDir, String baseName, FilenameProvider filenameProvider) throws IOException {
-        // Every non-GD3 format cuts fixed 4 Mbit chunks.
         int chunkSize = MBIT_4;
-        int chunkCount = (int) Math.ceil((double) preparedData.length / chunkSize);
+        int chunkCount = partCount(preparedData.length);
         List<File> parts = new ArrayList<>(chunkCount);
 
         for (int i = 0; i < chunkCount; i++) {

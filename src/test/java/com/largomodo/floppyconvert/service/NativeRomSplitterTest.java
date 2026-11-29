@@ -55,7 +55,7 @@ class NativeRomSplitterTest {
         mockHeaderGenerator = mock(HeaderGenerator.class);
         // Real strategies and a real interleaver: GD3 padding, interleave and naming are the behaviour under
         // test; only the reader and the header generators are mocked. (ref: DL-004, DL-007)
-        splitter = new NativeRomSplitter(mockReader, mockHeaderFactory, new SplitStrategyFactory(), new SnesInterleaver());
+        splitter = new NativeRomSplitter(mockReader, mockHeaderFactory, new SplitStrategyFactory(new SnesInterleaver()));
     }
 
     @Test
@@ -310,60 +310,85 @@ class NativeRomSplitterTest {
         assertTrue(exception.getMessage().contains("Work directory is not a directory"));
     }
 
-    // Padding tests verify FIG and SWC ROMs are mirrored to the next power-of-2 boundary {2,4,8,16,32} Mbit
-    // before splitting. UFO follows ucon64: a LoROM is not padded, a HiROM only to the next Mbit.
-
-    @Test
-    void testSmallRomPaddedToMbitBoundary_2Mbit() throws IOException {
+    // FIG, SWC and UFO LoROM share one path, ucon64's: the ROM is copied as it is and cut in 4 Mbit parts, the
+    // last part holding what is left. Nothing is padded or mirrored, so the parts joined are the ROM.
+    @org.junit.jupiter.params.ParameterizedTest(name = "{0} {1} {2} bytes -> parts of {3}")
+    @org.junit.jupiter.params.provider.CsvSource({
+            "SWC, LoROM, 131072,  131072",                  // 1 Mbit is not padded to 2
+            "FIG, LoROM, 393216,  393216",                  // 3 Mbit is not padded to 4
+            "SWC, LoROM, 524288,  524288",
+            "FIG, LoROM, 1572864, 524288 524288 524288",    // 12 Mbit is three parts, not four
+            "SWC, HiROM, 1310720, 524288 524288 262144",    // 10 Mbit HiROM: the mapping makes no difference
+            "FIG, HiROM, 2621440, 524288 524288 524288 524288 524288",  // 20 Mbit is five parts, not eight
+            "UFO, LoROM, 1310725, 524288 524288 262149",    // an odd tail stays an odd tail
+            "FIG, LoROM, 4718592, 524288 524288 524288 524288 524288 524288 524288 524288 524288", // 36 Mbit
+    })
+    void testPlainPathCopiesTheRomUnpadded(CopierFormat format, String type, int sizeBytes, String expectedSizes)
+            throws IOException {
         File inputRom = createRomFile("test.sfc");
-        byte[] romData = createRomData(128 * 1024); // 1 Mbit = 128 KB
-        SnesRom rom = createLoRom(romData);
+        byte[] romData = createRomData(sizeBytes);
+        SnesRom rom = type.equals("HiROM") ? createHiRom(romData) : createLoRom(romData);
 
         when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
-        when(mockHeaderFactory.get(CopierFormat.SWC)).thenReturn(mockHeaderGenerator);
+        when(mockHeaderFactory.get(format)).thenReturn(mockHeaderGenerator);
         when(mockHeaderGenerator.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
 
-        List<File> parts = splitter.split(inputRom, tempDir, CopierFormat.SWC);
+        List<File> parts = splitter.split(inputRom, tempDir, format);
 
-        assertEquals(1, parts.size(), "1Mbit ROM should produce single part after padding to 2Mbit");
-        // 2Mbit = 256KB + 512-byte header
-        assertEquals(256 * 1024 + 512, parts.getFirst().length(),
-                "Padded 1Mbit ROM should produce 2Mbit data (256KB) + 512-byte header");
+        java.io.ByteArrayOutputStream joined = new java.io.ByteArrayOutputStream();
+        List<String> sizes = new java.util.ArrayList<>();
+        for (File part : parts) {
+            byte[] bytes = Files.readAllBytes(part.toPath());
+            joined.write(bytes, 512, bytes.length - 512);
+            sizes.add(String.valueOf(bytes.length - 512));
+        }
+        assertEquals(expectedSizes, String.join(" ", sizes));
+        assertArrayEquals(romData, joined.toByteArray());
     }
 
-    @Test
-    void testSmallRomPaddedToMbitBoundary_4Mbit() throws IOException {
-        File inputRom = createRomFile("test.sfc");
-        byte[] romData = createRomData(384 * 1024); // 3 Mbit = 384 KB
-        SnesRom rom = createLoRom(romData);
+    // Only GD3 output splits a Game Doctor input as it is; for any other format it is an ordinary ROM that goes
+    // through the format's own path and gets the format's own header.
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.EnumSource(value = CopierFormat.class, names = {"FIG", "SWC", "UFO"})
+    void testGameDoctorInputIsNotPassedThroughForOtherFormats(CopierFormat format) throws IOException {
+        File inputRom = createRomFile("SF8TEST");
+        byte[] romData = createRomData(8 * SnesConstants.MBIT);
+        SnesRom rom = new SnesRom(romData, RomType.LoROM, 0, "TEST ROM", false, 0, 0, 0, 0x0001, 0xFFFE,
+                0, false, true);
 
         when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
-        when(mockHeaderFactory.get(CopierFormat.FIG)).thenReturn(mockHeaderGenerator);
+        when(mockHeaderFactory.get(format)).thenReturn(mockHeaderGenerator);
         when(mockHeaderGenerator.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
 
-        List<File> parts = splitter.split(inputRom, tempDir, CopierFormat.FIG);
+        List<File> parts = splitter.split(inputRom, tempDir, format);
 
-        assertEquals(1, parts.size(), "3Mbit ROM should produce single part after padding to 4Mbit");
-        // 4Mbit = 512KB + 512-byte header
-        assertEquals(512 * 1024 + 512, parts.getFirst().length(),
-                "Padded 3Mbit ROM should produce 4Mbit data (512KB) + 512-byte header");
+        assertEquals(2, parts.size());
+        verify(mockHeaderGenerator, times(2)).generateHeader(eq(rom), eq(4 * SnesConstants.MBIT), anyInt(), anyBoolean(), anyByte());
+        assertArrayEquals(Arrays.copyOfRange(romData, 0, 4 * SnesConstants.MBIT),
+                Arrays.copyOfRange(Files.readAllBytes(parts.getFirst().toPath()), 512, 512 + 4 * SnesConstants.MBIT));
     }
 
-    @Test
-    void testExactMbitBoundaryNotPadded() throws IOException {
+    // More than 9 parts of 4 Mbit is refused for every format on the plain path, before anything is written.
+    // The splitter used to cut such a ROM down to 32 Mbit and report success.
+    @org.junit.jupiter.params.ParameterizedTest(name = "{0} {1}")
+    @org.junit.jupiter.params.provider.CsvSource({
+            "FIG, LoROM", "FIG, HiROM", "SWC, LoROM", "SWC, HiROM", "UFO, LoROM",
+    })
+    void testPlainPathRefusesMoreThanNineParts(CopierFormat format, String type) throws IOException {
         File inputRom = createRomFile("test.sfc");
-        byte[] romData = createRomData(512 * 1024); // Exactly 4 Mbit
-        SnesRom rom = createLoRom(romData);
+        byte[] romData = createRomData(36 * SnesConstants.MBIT + 1);
+        SnesRom rom = type.equals("HiROM") ? createHiRom(romData) : createLoRom(romData);
 
         when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
-        when(mockHeaderFactory.get(CopierFormat.SWC)).thenReturn(mockHeaderGenerator);
-        when(mockHeaderGenerator.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
+        when(mockHeaderFactory.get(format)).thenReturn(mockHeaderGenerator);
 
-        List<File> parts = splitter.split(inputRom, tempDir, CopierFormat.SWC);
+        UnsupportedHardwareException e = assertThrows(UnsupportedHardwareException.class,
+                () -> splitter.split(inputRom, tempDir, format));
 
-        assertEquals(1, parts.size(), "Exact 4Mbit ROM should produce single part without padding");
-        assertEquals(512 * 1024 + 512, parts.getFirst().length(),
-                "Exact 4Mbit ROM should produce exactly 512KB + 512-byte header");
+        assertEquals("ROM needs 10 parts of 4 Mbit; at most 9 parts (36 Mbit) fit", e.getMessage());
+        try (var files = Files.list(tempDir)) {
+            assertEquals(List.of(inputRom.toPath()), files.toList(), "nothing may be written for a refused ROM");
+        }
     }
 
     @Test
