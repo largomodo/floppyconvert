@@ -224,10 +224,22 @@ class GameDoctorSetTest {
 
     @Test
     void aFileGivenByARelativeNameFindsItsNeighbours() throws IOException {
-        List<Path> parts = split(gameDoctorFile(2), "SF2ABC", ".078", 1, 1);
-        Path relative = Path.of("").toAbsolutePath().relativize(parts.getFirst());
+        // Below the working directory: the temporary directory may be on another drive, which no relative path reaches.
+        Path relativeDir = Files.createTempDirectory(Files.createDirectories(Path.of("target")), "set");
+        byte[] whole = gameDoctorFile(2);
+        Path a = relativeDir.resolve("SF2ABCA.078");
+        Path b = relativeDir.resolve("SF2ABCB.078");
+        try {
+            Files.write(a, Arrays.copyOfRange(whole, 0, 512 + MBIT));
+            Files.write(b, Arrays.copyOfRange(whole, 512 + MBIT, whole.length));
 
-        assertEquals(2, GameDoctorSet.partsStartingWith(relative).size());
+            assertFalse(a.isAbsolute());
+            assertEquals(2, GameDoctorSet.partsStartingWith(a).size());
+        } finally {
+            Files.deleteIfExists(a);
+            Files.deleteIfExists(b);
+            Files.deleteIfExists(relativeDir);
+        }
     }
 
     @Test
