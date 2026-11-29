@@ -12,11 +12,10 @@ import java.util.Map;
 /**
  * Pins FIG, SWC and UFO split output (part name + SHA1) for every Gd3ParityExpectations fixture, so edits to
  * shared code (SnesRom, SnesRomReader, NativeRomSplitter, SplitStrategyFactory, SyntheticRomFactory) cannot
- * change those formats unnoticed. (ref: DL-006)
+ * change those formats unnoticed.
  * <p>
  * Keys are {@code <row id>|<FORMAT>}. A format that rejects a fixture is recorded in REJECTIONS with its message.
- * Entries are pasted from {@code CrossFormatStabilityTest#regenerate}, generated from the code under test after
- * SyntheticRomFactory's fill is final; they are not derived from ucon64.
+ * Entries are pasted from {@code CrossFormatStabilityTest#regenerate}: they are our own output, not ucon64's.
  */
 public final class CrossFormatExpectations {
 

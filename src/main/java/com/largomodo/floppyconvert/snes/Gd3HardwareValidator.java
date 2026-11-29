@@ -5,7 +5,7 @@ import java.util.Locale;
 /**
  * Hardware validator for Game Doctor (GD3/SF3/SF7) backup unit format.
  * <p>
- * Rules in order (ref: DL-010):
+ * Rules in order:
  * <ol>
  *   <li>Gd3Layout.of rejects what ucon64 snes_convert_to_gd rejects, with ucon64's wording.</li>
  *   <li>At most 16 parts of 4 Mbit (ucon64 GD3_MAX_UNITS, gd.h:32) except the 96 Mbit LoROM class.</li>

@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  * <p>
  * The binary is Linux x86-64 only and never committed (src/test/resources/.gitignore), so callers skip
  * through {@link #locateOrSkip(Path)} when it is absent. The version check guards the committed digest
- * tables: a different ucon64 would silently rewrite them in regenerate mode. (ref: DL-025)
+ * tables: a different ucon64 would silently rewrite them in regenerate mode.
  */
 public final class Ucon64Oracle {
 

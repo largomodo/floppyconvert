@@ -42,7 +42,7 @@ public enum CopierFormat {
 
     public Predicate<File> getSplitPartFilter() {
         return switch (this) {
-            // FIG and SWC share identical numeric-extension naming; combined case arm (ref: DL-004)
+            // FIG and SWC share identical numeric-extension naming; combined case arm
             case FIG, SWC -> file -> {
                 String name = file.getName();
                 return name.matches(".*\\.[0-9]+$");

@@ -195,7 +195,7 @@ public class RomProcessor {
      * Centralized mapping enables collision detection per disk via validateNoDosCollisions.
      * <p>
      * Map&lt;File, String&gt; signature is preserved to match ConversionFacade.write; the String
-     * values are invariant-validated at the RomPartMetadata.of boundary. (ref: DL-007)
+     * values are invariant-validated at the RomPartMetadata.of boundary.
      */
     private Map<File, String> createDosNameMapping(List<RomPartMetadata> parts) {
         Map<File, String> dosNameMap = new LinkedHashMap<>();

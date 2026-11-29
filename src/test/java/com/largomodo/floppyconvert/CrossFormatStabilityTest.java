@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * Guards FIG, SWC and UFO output against edits to shared code: every fixture of the GD3 parity matrix is split
- * for each format and compared with CrossFormatExpectations. Real fixtures skip when absent. (ref: DL-006)
+ * for each format and compared with CrossFormatExpectations. Real fixtures skip when absent.
  * <p>
  * {@code -Dgd3.parity.regenerate=true} prints the table source from the code under test instead of asserting.
  */

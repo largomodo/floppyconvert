@@ -1,5 +1,5 @@
 // All SnesRom constructor call sites use checksum=0x0001, complement=0xFFFE:
-// the pair satisfies the arithmetic invariant (checksum+complement)&0xFFFF==0xFFFF. (ref: DL-003)
+// the pair satisfies the arithmetic invariant (checksum+complement)&0xFFFF==0xFFFF.
 package com.largomodo.floppyconvert.snes;
 
 import net.jqwik.api.*;

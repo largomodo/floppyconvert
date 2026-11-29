@@ -1,5 +1,5 @@
 // Unit tests for Gd3SplitStrategy: ucon64 snes_split_gd3 part sizes (HiROM <= 16 Mbit in two halves,
-// otherwise 8 Mbit parts plus remainder) and header placement. (ref: DL-007)
+// otherwise 8 Mbit parts plus remainder) and header placement.
 package com.largomodo.floppyconvert.service.split;
 
 import com.largomodo.floppyconvert.snes.RomType;

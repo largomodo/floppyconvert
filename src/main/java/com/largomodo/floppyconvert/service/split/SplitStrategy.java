@@ -10,18 +10,13 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * One way of turning a ROM into the parts of a copier format. (ref: DL-004, DL-005)
+ * One way of turning a ROM into the parts of a copier format.
  * <p>
- * A strategy is a whole conversion path: what it refuses, the image it cuts and how it cuts it. The three
- * belong together. They used to be chosen by three separate switches over the format, and a rule fixed for
- * one format stayed wrong for the formats that shared its path. Now a format that shares a path shares all
- * of it: FIG, SWC and UFO LoROM are one {@link StandardSplitStrategy}.
+ * A strategy is a whole conversion path: what it refuses, the image it cuts and how it cuts it. Formats that
+ * share a path share all three: FIG, SWC and UFO LoROM are one {@link StandardSplitStrategy}.
  * <p>
- * NativeRomSplitter selects a strategy via SplitStrategyFactory and calls {@link #validate}, {@link #prepare}
- * and {@link #split} in that order. Implementations live in service.split to preserve the service->snes/format
- * dependency direction (DL-005); no snes or format class imports service.split.
- * Filename construction is delegated back to NativeRomSplitter via FilenameProvider to keep naming logic in
- * one place.
+ * NativeRomSplitter calls {@link #validate}, {@link #prepare} and {@link #split} in that order. Part names
+ * come from NativeRomSplitter via FilenameProvider. No snes or format class imports service.split.
  */
 public interface SplitStrategy {
 

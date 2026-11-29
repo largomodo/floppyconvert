@@ -36,7 +36,7 @@ public record RomPartMetadata(Path originalPath, long sizeInBytes, String dosNam
     }
 
     /**
-     * Production-boundary factory that validates the DOS name via DosName.of. (ref: DL-002, DL-008)
+     * Production-boundary factory that validates the DOS name via DosName.of.
      * <p>
      * Called by RomPartNormalizer.normalize; the canonical constructor remains available for
      * test fixtures that construct metadata directly without re-validation.

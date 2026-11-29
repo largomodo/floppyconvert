@@ -188,7 +188,7 @@ public class SyntheticRomFactory {
 
     // Extended ROMs carry the same header at several offsets, as real carts do: the base-0 copy is what a
     // legacy reader scores, the 0x400000-based copy is what the extended probe finds. The fill is seeded
-    // with the last offset so a single-header ROM and its two-header sibling share every body byte. (ref: DL-024)
+    // with the last offset so a single-header ROM and its two-header sibling share every body byte.
     private static Path generateRom(int sizeMbit, int sramSizeKb, byte mapType, byte romType,
                                     int[] headerOffsets, String title, Path outputPath) throws IOException {
         int sizeBytes = sizeMbit * 1024 * 1024 / 8;
@@ -225,7 +225,7 @@ public class SyntheticRomFactory {
     // or split order would still compare equal. One LCG stream per 32 KB block (the unit both interleave
     // schemes move) makes every block unique; seeding with sizeMbit and headerOffset also keeps a LoROM and
     // a HiROM fixture of the same size apart. Long arithmetic is bit-identical on every JVM and OS, which
-    // the committed digest tables rely on. (ref: DL-023)
+    // the committed digest tables rely on.
     private static void fillBody(byte[] data, int sizeMbit, int headerOffset) {
         for (int start = 0, block = 0; start < data.length; start += FILL_BLOCK_BYTES, block++) {
             long state = ((long) block * SEED_BLOCK_MIX) ^ ((long) sizeMbit << 32) ^ headerOffset;

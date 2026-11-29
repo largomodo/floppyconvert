@@ -1,7 +1,7 @@
 package com.largomodo.floppyconvert.util;
 
 /**
- * DOS 8.3 filename value type. (ref: DL-002)
+ * DOS 8.3 filename value type.
  * <p>
  * The 8.3 invariant is enforced at construction via DosNameUtil.sanitize; any caller
  * holding a DosName instance is guaranteed the value satisfies the FAT12 directory-entry

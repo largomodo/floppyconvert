@@ -36,7 +36,7 @@ public class Gd3HeaderGenerator implements HeaderGenerator {
             0x20, 0x21, 0x22, 0x23, 0x20, 0x21, 0x22, 0x23,
             0x24, 0x25, 0x26, 0x27, 0x24, 0x25, 0x26, 0x27
     };
-    // New Extended Maps
+    // Extended maps
     private static final byte[] MAP_HI_40MB = {
             0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
             0x22, 0x23, 0x24, 0x25, 0x22, 0x23, 0x24, 0x25,
@@ -151,7 +151,7 @@ public class Gd3HeaderGenerator implements HeaderGenerator {
     }
 
     private static void applyLoRomSpecials(byte[] header, SnesRom rom, Gd3Layout layout) {
-        // ucon64 snes_set_gd3_header (snes.c 1717-1721, DL-009): chipset byte 0x26 in {0x03, 0x05 (DSP),
+        // ucon64 snes_set_gd3_header (snes.c 1717-1721): chipset byte 0x26 in {0x03, 0x05 (DSP),
         // 0xF6 Seta DSP} sets header bytes 0x14 and 0x1C to 0x60.
         if (rom.usesDsp()) {
             header[0x14] = 0x60;
@@ -159,7 +159,7 @@ public class Gd3HeaderGenerator implements HeaderGenerator {
         }
         if (layout.isLoRom96()) {
             // The ordinary LoROM SRAM bytes do not apply to the 96 Mbit class. Star Ocean is the one verified
-            // SRAM case: map entry 19 (offset 0x24) is 0x00 and the byte at 0x29 is 0x08. (ref: DL-012)
+            // SRAM case: map entry 19 (offset 0x24) is 0x00 and the byte at 0x29 is 0x08.
             if (SpecialCaseRegistry.isStarOcean96(rom, layout)) {
                 header[0x24] = 0x00;
                 header[0x29] = 0x08;

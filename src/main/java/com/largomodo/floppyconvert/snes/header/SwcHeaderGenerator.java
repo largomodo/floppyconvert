@@ -22,7 +22,7 @@ public class SwcHeaderGenerator implements HeaderGenerator {
         byte[] header = new byte[HEADER_SIZE];
         Arrays.fill(header, (byte) 0);
 
-        // Block count encoding shared with FIG and UFO; see HeaderGenerator.encodeBlockCount(). (ref: DL-002)
+        // Block count encoding shared with FIG and UFO; see HeaderGenerator.encodeBlockCount().
         HeaderGenerator.encodeBlockCount(header, partSize);
 
         // Emulation Mode

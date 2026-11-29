@@ -14,7 +14,7 @@ public class E2ETestRomRegistry {
     public static final String BREATH_OF_FIRE = "/snes/Breath of Fire (USA).sfc";
     public static final String ACTRAISER_2 = "/snes/ActRaiser 2 (USA).sfc";
 
-    // Parity fixtures (DL-022): parity rows skip when the file is not on the classpath.
+    // Parity fixtures: parity rows skip when the file is not on the classpath.
     public static final String STREET_FIGHTER_II_TURBO = "/snes/Street Fighter II Turbo (USA) (Rev 1).sfc";
     public static final String STAR_OCEAN_NEVIKSTI = "/snes/Star Ocean (J) T+Eng, SDD1 Patched v1 DeJap, SDD1 v1 Neviksti.sfc";
     public static final String TALES_OF_PHANTASIA_LCASE = "/snes/Tales of Phantasia (J) T+Eng v1.2 DeJap [LCase].sfc";

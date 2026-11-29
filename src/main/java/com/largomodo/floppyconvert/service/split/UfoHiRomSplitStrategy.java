@@ -16,7 +16,7 @@ import java.util.Locale;
 
 /**
  * The Super UFO HiROM path: padded to the next Mbit and interleaved (SnesInterleaver.interleaveUfoHiRom), then
- * cut in the part sizes and flags of UfoHiRomChunker. (ref: DL-004)
+ * cut in the part sizes and flags of UfoHiRomChunker.
  * <p>
  * Port of the HiROM branches of ucon64 {@code snes_ufo} and {@code snes_split_ufo}, which refuses a HiROM above
  * 32 Mbit (snes.c 2526).

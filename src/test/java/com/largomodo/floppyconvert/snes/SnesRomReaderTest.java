@@ -51,7 +51,7 @@ class SnesRomReaderTest {
     Path tempDir;
 
     // The GD3 pipeline over (type, extended) x (no header, SMC header, GD3 header) x (linear, interleaved):
-    // detection and the linear body must not depend on the copier header or the source interleave. (ref: DL-002, DL-019)
+    // detection and the linear body must not depend on the copier header or the source interleave.
     static Stream<Arguments> gd3PipelineMatrix() {
         Stream.Builder<Arguments> cases = Stream.builder();
         for (Kind kind : Kind.values()) {
@@ -159,7 +159,7 @@ class SnesRomReaderTest {
     @ParameterizedTest
     @org.junit.jupiter.params.provider.ValueSource(ints = {93, 96})
     // Street Fighter Alpha 2 repeats its header at all four positions; the size alone must make it the 96 Mbit
-    // LoROM class, or the extended probe turns it into a HiROM no Game Doctor layout exists for. (ref: DL-012)
+    // LoROM class, or the extended probe turns it into a HiROM no Game Doctor layout exists for.
     void gd3Treats93To96MbitAsLoRomWhateverTheHeadersSay(int sizeMbit) throws IOException {
         Path dir = Files.createDirectories(tempDir.resolve("lo" + sizeMbit));
         Path file = SyntheticRomFactory.generateLoRom(sizeMbit, SyntheticRomFactory.SRAM_0KB, DspChipset.ABSENT, dir);

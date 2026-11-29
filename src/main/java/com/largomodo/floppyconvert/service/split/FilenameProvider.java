@@ -7,7 +7,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 
 /**
- * Functional interface for format-specific filename construction. (ref: DL-004)
+ * Functional interface for format-specific filename construction.
  * <p>
  * NativeRomSplitter passes a lambda wrapping createFilename() to each SplitStrategy.
  * Keeps filename construction (format extension mapping, split-part filter convention)

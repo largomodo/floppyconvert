@@ -87,7 +87,7 @@ public class Fat12ImageWriter implements FloppyImageWriter {
 
                 // Re-validate at the consumer boundary: the map value was validated at
                 // RomPartNormalizer, but explicit validation here is defensive against
-                // direct callers that bypass the factory path. (ref: DL-002)
+                // direct callers that bypass the factory path.
                 String validatedDosName = DosName.of(dosName).value();
 
                 int dirEntryOffset = findFreeDirEntry(buffer, rootDirStart, rootEntries);

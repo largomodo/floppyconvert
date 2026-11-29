@@ -84,7 +84,7 @@ class FigSramEncoderTest {
         assertEquals(Arrays.toString(expected), Arrays.toString(header));
     }
 
-    // checksum 0x0001 / complement 0xFFFE satisfy the SnesRom invariant. (ref: DL-003)
+    // checksum 0x0001 / complement 0xFFFE satisfy the SnesRom invariant.
     static SnesRom rom(RomType type, int sramSize, int chip) {
         return rom(type, sramSize, chip, 1024 * 1024);
     }

@@ -25,8 +25,7 @@ import java.util.zip.CRC32;
  * scores LoROM, HiROM and extended HiROM, nothing else. The GD3
  * pipeline follows ucon64 ({@code snes_handle_backup_header}, {@code snes_check_interleaved},
  * {@code snes_deinterleave}): extended header probe first, GD3 header recognition, interleave detection and
- * deinterleaving. Format-scoped detection keeps the other formats byte-stable: on sd2snes it would flip
- * 3 LoROM-looking ROMs to interleaved. (ref: DL-002)
+ * deinterleaving.
  * <p>
  * Logic is ported from uCON64's {@code snes.c} to ensure compatibility.
  */
@@ -46,7 +45,7 @@ public class SnesRomReader {
     // First-512-byte CRC32 values that decide interleave detection in ucon64 (snes_check_interleaved, snes.c 3666).
     // The not-interleaved CRC belongs to Yuuyu no Quiz de Go! Go!, a LoROM dump with a HiROM map byte; the map
     // rule alone would misread it. The extended CRCs are Dai Kaiju Monogatari 2, Tales of Phantasia and
-    // Trials of Mana as dumped by a Game Doctor. (ref: DL-019)
+    // Trials of Mana as dumped by a Game Doctor.
     private static final long CRC_NOT_INTERLEAVED = 0xc3194ad7L;
     private static final Set<Long> CRC_EXTENDED_GD3 = Set.of(0xd7470b37L, 0xa2c5fd29L, 0x83c45607L);
     private static final Set<Integer> HIROM_MAP_TYPES = Set.of(0x21, 0x31, 0x35, 0x3A);
@@ -91,7 +90,7 @@ public class SnesRomReader {
         }
 
         // The extended header wins only on a strictly higher score: FIG, SWC and UFO output depends on
-        // this tie-break. (ref: DL-002, DL-003)
+        // this tie-break.
         if (exHiRomScore > loRomScore && exHiRomScore > hiRomScore) {
             return parse(data, RomType.HiROM, SnesRom.EXTENDED_BASE, false, false);
         }
@@ -111,7 +110,7 @@ public class SnesRomReader {
 
         // A 93-96 Mbit image is the 96 Mbit LoROM class whatever its headers say: nothing else of that size converts
         // for a Game Doctor. Street Fighter Alpha 2 repeats its header at 0x7FB0, 0xFFB0, 0x407FB0 and 0x40FFB0,
-        // so the extended probe and the scorer would turn it into an unconvertible HiROM. (ref: DL-012)
+        // so the extended probe and the scorer would turn it into an unconvertible HiROM.
         boolean loRom96 = Gd3Layout.isLoRom96Size(data.length);
         int headerBase = loRom96 ? 0 : findExtendedBase(data);
         RomType type;
@@ -250,8 +249,7 @@ public class SnesRomReader {
     /**
      * Scores a header candidate at {@code offset}: checksum validity, printable characters and plausible header
      * values. Scoring is base-0 and modelled on ucon64's check_banktype but is not a port of it: check_banktype
-     * also folds in interleave and extended-base probing, which the reader performs as separate steps, and
-     * FIG/SWC/UFO output must stay byte-stable on the existing scores. (ref: DL-016)
+     * also folds in interleave and extended-base probing, which the reader performs as separate steps.
      */
     private int scoreHeader(byte[] data, int offset) {
         int base = SNES_HEADER_START + offset;

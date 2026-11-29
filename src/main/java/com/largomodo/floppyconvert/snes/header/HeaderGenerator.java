@@ -30,7 +30,7 @@ public interface HeaderGenerator {
     /**
      * Encodes the part size as a block count into bytes 0-1 of the header (little-endian).
      * One block = 8192 bytes (8 KB). Used by SWC, FIG, and UFO formats.
-     * GD3 format does not use block count in bytes 0-1 and does not call this method. (ref: DL-002)
+     * GD3 format does not use block count in bytes 0-1 and does not call this method.
      *
      * @param header   the 512-byte header array to write into
      * @param partSize the size of ROM data in this split part (bytes)

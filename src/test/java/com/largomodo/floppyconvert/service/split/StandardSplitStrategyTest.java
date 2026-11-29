@@ -1,4 +1,4 @@
-// Unit tests for StandardSplitStrategy: chunk count, flag sequence, byte-level output. (ref: DL-004)
+// Unit tests for StandardSplitStrategy: chunk count, flag sequence, byte-level output.
 package com.largomodo.floppyconvert.service.split;
 
 import com.largomodo.floppyconvert.snes.RomType;

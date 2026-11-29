@@ -62,7 +62,7 @@ public class RomPartNormalizer {
             workspace.track(sanitizedPath);         // Add new path
 
             // Validate 8.3 invariant at the producer site via RomPartMetadata.of;
-            // downstream consumers receive a pre-validated String via dosName(). (ref: DL-002, DL-007, DL-008)
+            // downstream consumers receive a pre-validated String via dosName().
             metadata.add(RomPartMetadata.of(
                     sanitizedPath,
                     Files.size(sanitizedPath),

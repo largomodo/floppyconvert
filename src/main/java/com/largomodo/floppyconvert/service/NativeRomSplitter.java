@@ -79,11 +79,8 @@ public class NativeRomSplitter implements RomSplitter {
 
         SnesRom rom = reader.load(inputRom.toPath(), format);
 
-        // The strategy is the whole conversion path of the (format, ROM type) combination: what it refuses,
-        // the image it cuts and how it cuts it. What is still decided here by format is the part names and
-        // the Game Doctor input that is split as it is (see prepare). (ref: DL-004)
-        // Dependency direction: NativeRomSplitter (service) depends on SplitStrategy (service.split)
-        // which depends on snes/format abstractions. SplitStrategy impls must not import core/.
+        // The strategy is the whole conversion path: what it refuses, the image it cuts and how it cuts it.
+        // Decided here by format: the part names and the Game Doctor input that is split as it is.
         SplitStrategy strategy = strategyFactory.get(format, rom.type());
         try {
             strategy.validate(rom);

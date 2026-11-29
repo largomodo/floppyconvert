@@ -8,7 +8,6 @@ import com.largomodo.floppyconvert.core.DiskTemplateFactory;
  * <p>
  * Placed in the service package (not core) because core must not import service:
  * the direction is FloppyConvert -> service -> core -> format, and service -> snes -> format.
- * (ref: DL-001, DL-007)
  */
 public interface ConversionServiceFactory {
 

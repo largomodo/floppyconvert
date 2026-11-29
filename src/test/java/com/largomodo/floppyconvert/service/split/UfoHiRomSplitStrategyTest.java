@@ -1,4 +1,4 @@
-// Unit tests for UfoHiRomSplitStrategy: chunk sequence matches lookup table, flags, byte output. (ref: DL-004)
+// Unit tests for UfoHiRomSplitStrategy: chunk sequence matches lookup table, flags, byte output.
 package com.largomodo.floppyconvert.service.split;
 
 import com.largomodo.floppyconvert.snes.RomType;

@@ -12,7 +12,6 @@ import java.util.Objects;
  * Invariant: {@code rawData} is always linear (deinterleaved, copier header stripped).
  * {@code headerBase}, {@code interleavedSource} and {@code gd3Headered} record what the source file looked like.
  * "Extended" is a property of where the header was found, not a third map type: it also covers extended LoROM.
- * (ref: DL-003)
  */
 public record SnesRom(
         byte[] rawData,
@@ -84,9 +83,8 @@ public record SnesRom(
         return headerBase + (isHiRom() ? HIROM_HEADER_START : LOROM_HEADER_START);
     }
 
-    // Cartridge facts every copier header needs, read the way ucon64 reads them. They live here, and not in
-    // the header generators, so that all formats agree: each generator used to work them out for itself and
-    // three of them got it wrong in the same way.
+    // Cartridge facts every copier header needs, read the way ucon64 reads them. They live here so that all
+    // header generators agree.
 
     private static final int CHIPSET_OFFSET = 0x26;
     private static final int SUPER_FX_SRAM_SIZE = 32 * 1024;

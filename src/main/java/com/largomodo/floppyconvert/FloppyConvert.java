@@ -151,8 +151,7 @@ public class FloppyConvert implements Callable<Integer> {
      * Uses ParseResult.hasMatchedOption() to distinguish between explicit --format flag and default
      * value, preserving defaultValue visibility in --help output.
      * <p>
-     * For unrecognized extensions (e.g., .sfc), falls back to the format field's default value (FIG)
-     * to maintain backward compatibility.
+     * For unrecognized extensions (e.g., .sfc), falls back to the format field's default value (FIG).
      */
     private CopierFormat resolveEffectiveFormat() {
         // ParseResult API only checks CLI arguments, not config file defaults (project has no config files)
@@ -208,7 +207,7 @@ public class FloppyConvert implements Callable<Integer> {
     @Override
     public Integer call() throws Exception {
         // Four named phases: each addresses one distinct concern (logging, validation,
-        // output-dir defaulting, dispatch). (ref: DL-006)
+        // output-dir defaulting, dispatch).
         // Field injection (verbose, inputPath, outputDir, spec, format) completes before call()
         // executes per Picocli's contract; all four methods read the same injected fields.
         configureLogging();

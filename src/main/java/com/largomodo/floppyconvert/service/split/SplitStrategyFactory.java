@@ -5,13 +5,10 @@ import com.largomodo.floppyconvert.snes.RomType;
 import com.largomodo.floppyconvert.snes.SnesInterleaver;
 
 /**
- * Factory for per-format split strategies. (ref: DL-004, DL-005)
+ * Factory for per-format split strategies.
  * <p>
- * Mirrors HeaderGeneratorFactory: singleton instances wired once, selected by
- * (CopierFormat, RomType) switch. Placement in service.split preserves the dependency
- * direction (service depends on snes/format abstractions, not the reverse); this mirrors
- * the snes/header subpackage layout. (ref: DL-005)
- * One Gd3SplitStrategy serves HiROM and LoROM: its Gd3Layout tells them apart. (ref: DL-007)
+ * Singleton instances wired once, selected by (CopierFormat, RomType).
+ * One Gd3SplitStrategy serves HiROM and LoROM: its Gd3Layout tells them apart.
  */
 public class SplitStrategyFactory {
 

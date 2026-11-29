@@ -21,7 +21,7 @@ import static com.largomodo.floppyconvert.snes.generators.SyntheticRomFactory.SR
 
 /**
  * Committed oracle for GD3 parity: one row per fixture with the ordered (part name, SHA1) list uCON64 2.2.3
- * produces. Digests only, no ROM bytes, so nothing copyrighted is committed. (ref: DL-004)
+ * produces. Digests only, no ROM bytes, so nothing copyrighted is committed.
  * <p>
  * EXEMPT rows are the exception, because uCON64 does not produce their expected output: their digests are a
  * hardware-verified part set, the linear twin's output, or, for a ROM uCON64 rejects and no hardware set covers
@@ -32,7 +32,6 @@ import static com.largomodo.floppyconvert.snes.generators.SyntheticRomFactory.SR
  * {@code mvn test -Dtest=Gd3ParityTest#regenerate -Dgd3.parity.regenerate=true}; synthetic rows change whenever
  * SyntheticRomFactory changes. A change to fixture bytes (SyntheticRomFactory or the real-ROM set) is regenerated
  * and committed on unchanged production code, so fixture drift stays separate from a behavior change in the diff.
- * (ref: R-007)
  */
 public final class Gd3ParityExpectations {
 
@@ -76,7 +75,7 @@ public final class Gd3ParityExpectations {
 
         /**
          * Interleaved copy of this row's ROM. Its expected output is the linear row's output, not ucon64
-         * {@code --gd3} output, so the live layer skips it. (ref: DL-028)
+         * {@code --gd3} output, so the live layer skips it.
          */
         Row interleavedTwin() {
             return new Row(id + "-interleaved-twin", source, LiveOracle.EXEMPT,
@@ -494,7 +493,7 @@ public final class Gd3ParityExpectations {
     }
 
     // Real fixtures are looked up on the classpath and never fall back to a synthetic ROM:
-    // the expected digests describe ucon64 output of the real bytes. (ref: DL-022)
+    // the expected digests describe ucon64 output of the real bytes.
     private static Row real(String id, String resource) {
         return new Row(id, dir -> copyResource(resource, dir, 0, fileName(resource)));
     }

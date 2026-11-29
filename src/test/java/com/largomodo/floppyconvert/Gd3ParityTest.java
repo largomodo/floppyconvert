@@ -43,7 +43,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  * Byte-parity matrix between floppyconvert GD3 output and uCON64 2.2.3, compared per part (name + SHA1).
  * <p>
  * CI runs the committed-table layer on synthetic fixtures only. Real fixtures and the live ucon64 layer run
- * where the files exist locally. (ref: DL-004, DL-022)
+ * where the files exist locally.
  * <p>
  * System properties: {@code gd3.parity.regenerate=true} prints table source instead of asserting;
  * {@code gd3.parity.sweepDir=<dir>} sweeps every ROM under dir against live ucon64.

@@ -46,7 +46,7 @@ public class SpecialCaseRegistry {
                 && Arrays.equals(rom.headerBytes(0x00, ID_LENGTH), "B4ARF".getBytes(StandardCharsets.US_ASCII));
     }
 
-    // ucon64 also requires maker 0x33 (Namco / Hudson Soft) and snes_header_base == SNES_EROM. (ref: DL-013)
+    // ucon64 also requires maker 0x33 (Namco / Hudson Soft) and snes_header_base == SNES_EROM.
     private static boolean hasExtendedId(SnesRom rom, String id) {
         if (!rom.isExtended() || rom.maker() != MAKER_NAMCO_HUDSON) {
             return false;

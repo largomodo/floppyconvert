@@ -30,13 +30,12 @@ import static org.mockito.Mockito.*;
  * Integration tests for NativeRomSplitter with mocked dependencies.
  * <p>
  * Tests verify NativeRomSplitter orchestration: filename construction (FIG/UFO/GD3
- * SF-Code, X-padding, sanitization), padding boundaries, validator wiring, IOException
- * propagation, null-input and non-directory work-dir guards, and extended HiROM
- * acceptance/rejection. (ref: DL-005)
+ * SF-Code, X-padding, sanitization), the image each path cuts, refusals, IOException
+ * propagation, and null-input and non-directory work-dir guards.
  * <p>
  * Split-mechanics (chunk count, flag sequencing, HiROM threshold dispatch)
  * are covered by StandardSplitStrategyTest, Gd3SplitStrategyTest,
- * UfoHiRomSplitStrategyTest, and SplitStrategyFactoryTest.strategyMatrix. (ref: DL-004)
+ * UfoHiRomSplitStrategyTest, and SplitStrategyFactoryTest.strategyMatrix.
  */
 class NativeRomSplitterTest {
 
@@ -54,7 +53,7 @@ class NativeRomSplitterTest {
         mockHeaderFactory = mock(HeaderGeneratorFactory.class);
         mockHeaderGenerator = mock(HeaderGenerator.class);
         // Real strategies and a real interleaver: GD3 padding, interleave and naming are the behaviour under
-        // test; only the reader and the header generators are mocked. (ref: DL-004, DL-007)
+        // test; only the reader and the header generators are mocked.
         splitter = new NativeRomSplitter(mockReader, mockHeaderFactory, new SplitStrategyFactory(new SnesInterleaver()));
     }
 
@@ -250,7 +249,7 @@ class NativeRomSplitterTest {
     @Test
     void testGd3NineMbitLoRomKeepsDistinctPartNames() throws IOException {
         // ucon64 writes the part letter past the end of the 6-character name, so both parts get one name and the
-        // second overwrites the first. An X before the letter, as for every ROM below 10 Mbit, keeps the set usable. (ref: DL-021)
+        // second overwrites the first. An X before the letter, as for every ROM below 10 Mbit, keeps the set usable.
         File inputRom = createRomFile("test.sfc");
         byte[] romData = createRomData(9 * SnesConstants.MBIT);
         SnesRom rom = createLoRom(romData);
@@ -369,7 +368,6 @@ class NativeRomSplitterTest {
     }
 
     // More than 9 parts of 4 Mbit is refused for every format on the plain path, before anything is written.
-    // The splitter used to cut such a ROM down to 32 Mbit and report success.
     @org.junit.jupiter.params.ParameterizedTest(name = "{0} {1}")
     @org.junit.jupiter.params.provider.CsvSource({
             "FIG, LoROM", "FIG, HiROM", "SWC, LoROM", "SWC, HiROM", "UFO, LoROM",

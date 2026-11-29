@@ -4,9 +4,9 @@ import java.util.Locale;
 
 /**
  * Game Doctor layout of one ROM: padded size, pad strategy, interleave scheme, part count and the size shown in
- * the file name. Single source of truth consumed by the validator, header generator, interleaver and splitter,
- * so a size rule fixed in one place cannot drift from the others; none of them derives sizes from the raw byte
- * count itself; {@link #isLoRom96Size} is the one size test the reader needs before a {@code SnesRom} exists.
+ * the file name. Single source of truth for the validator, header generator, interleaver and splitter: none of
+ * them derives sizes from the raw byte count. {@link #isLoRom96Size} is the one size test the reader needs
+ * before a {@code SnesRom} exists.
  * <p>
  * Pure function of the ROM; the DRAM fitted to the target Game Doctor is not an input. Literal port of
  * ucon64 {@code snes_convert_to_gd} (snes.c 1733-1897, line numbers checked against the ucon64 2.2.3 source),
@@ -21,10 +21,9 @@ import java.util.Locale;
  * interleaved or truncated ({@code paddedSize} equals the source size, interleave {@code NONE}); {@code totalParts4Mbit}
  * is at most 16 (24 for the 96 Mbit LoROM class); {@code sizeMbitForName} equals {@code paddedSize / Mbit}.
  * <p>
- * Hardware caveat: the HiROM 10, 12, 20 and 28 Mbit padding and interleave rules reproduce ucon64 and replace the
- * layouts earlier output used for those sizes, which may have booted on a Game Doctor SF7. They are unverified on
- * hardware until re-checked there. The record does
- * not enforce them; {@link #of} produces only conforming layouts and {@code Gd3HardwareValidator} rejects the rest.
+ * Hardware caveat: the HiROM 10, 12, 20 and 28 Mbit padding and interleave rules reproduce ucon64 and are
+ * unverified on hardware. The record does not enforce the invariants; {@link #of} produces only conforming
+ * layouts and {@code Gd3HardwareValidator} rejects the rest.
  *
  * @param totalParts4Mbit  number of 4 Mbit units after padding (5 becomes 6, 7 becomes 8 for HiROM)
  * @param paddedSize       bytes of the image the Game Doctor receives
@@ -50,7 +49,7 @@ public record Gd3Layout(int totalParts4Mbit, int paddedSize, PadStrategy padStra
     }
 
     private static final int PART_4MBIT = 4 * SnesConstants.MBIT;
-    // A 96 Mbit LoROM (Star Ocean, Street Fighter Alpha 2 pre-decompressed builds) is 24 units of 4 Mbit. (ref: DL-012)
+    // A 96 Mbit LoROM (Star Ocean, Street Fighter Alpha 2 pre-decompressed builds) is 24 units of 4 Mbit.
     private static final int LOROM_96_PARTS = 24;
 
     /**

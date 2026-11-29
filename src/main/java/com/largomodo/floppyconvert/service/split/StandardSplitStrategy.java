@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The plain path of FIG, SWC and UFO LoROM: the ROM as it is, cut in 4 Mbit parts. (ref: DL-004)
+ * The plain path of FIG, SWC and UFO LoROM: the ROM as it is, cut in 4 Mbit parts.
  * <p>
  * This is ucon64's {@code snes_split_smc} and the LoROM branch of {@code snes_split_ufo} with a part size of
  * 4 Mbit: the data is not padded, the last part holds what is left, and a ROM that needs more than 9 parts

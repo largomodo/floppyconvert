@@ -1,5 +1,5 @@
 // DosName contract tests: construction validation, sanitization parity with DosNameUtil.sanitize,
-// equality on sanitized value, and format-specific extension preservation. (ref: DL-002)
+// equality on sanitized value, and format-specific extension preservation.
 package com.largomodo.floppyconvert.util;
 
 import org.junit.jupiter.api.Test;

@@ -30,7 +30,6 @@ import static org.junit.jupiter.api.Assertions.*;
  * Verifies:
  * - Verbose flag enables DEBUG level logging
  * - Verbose flag adjusts STDOUT ThresholdFilter so DEBUG events reach the console (not just the log file)
- *   (ref: DL-001, R-003)
  * - MDC context propagates ROM filename to log entries
  * - ERROR level logs reach FAILURES appender via LevelFilter
  * <p>

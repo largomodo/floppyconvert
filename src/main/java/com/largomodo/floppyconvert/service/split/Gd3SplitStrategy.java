@@ -16,7 +16,7 @@ import java.util.List;
 
 /**
  * The Game Doctor path: what Gd3HardwareValidator accepts, padded and interleaved as its Gd3Layout says, then
- * cut as follows. (ref: DL-007)
+ * cut as follows.
  * <p>
  * Port of ucon64 {@code snes_split_gd3} (snes.c 2445): a HiROM image of up to 16 Mbit is cut into two halves,
  * every other image into 8 Mbit parts plus the remainder. Only part 0 carries a header; the header generator

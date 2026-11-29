@@ -1,4 +1,4 @@
-// Exhaustive (CopierFormat, RomType) matrix verifying strategy class selection. (ref: DL-004)
+// Exhaustive (CopierFormat, RomType) matrix verifying strategy class selection.
 package com.largomodo.floppyconvert.service.split;
 
 import com.largomodo.floppyconvert.format.CopierFormat;

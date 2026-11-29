@@ -27,7 +27,7 @@ public class UfoHeaderGenerator implements HeaderGenerator {
         byte[] header = new byte[HEADER_SIZE];
         Arrays.fill(header, (byte) 0);
 
-        // Bytes 0-1: per-part block count; byte 17 uses total ROM size (dual-source requirement). (ref: DL-002)
+        // Bytes 0-1: per-part block count; byte 17 uses total ROM size (dual-source requirement).
         HeaderGenerator.encodeBlockCount(header, partSize);
 
         // 2: Multi-file flag from lookup table (UFO HiROM irregular chunk support)
