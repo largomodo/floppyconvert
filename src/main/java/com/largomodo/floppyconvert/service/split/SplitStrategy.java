@@ -15,26 +15,23 @@ import java.util.List;
  * A strategy is a whole conversion path: what it refuses, the image it cuts and how it cuts it. Formats that
  * share a path share all three: FIG, SWC and UFO LoROM are one {@link StandardSplitStrategy}.
  * <p>
- * NativeRomSplitter calls {@link #validate}, {@link #prepare} and {@link #split} in that order. Part names
- * come from NativeRomSplitter via FilenameProvider. No snes or format class imports service.split.
+ * {@link #split} takes only a {@link SplitImage}, and only {@link #prepare} makes one. Part names come from
+ * NativeRomSplitter via FilenameProvider. No snes or format class imports service.split.
  */
 public interface SplitStrategy {
 
     /**
+     * Checks the ROM and builds the image to cut.
+     *
+     * @param source        the file the ROM was read from, for a path that cuts the file itself
+     * @param formatHeaders the header generator of the target format
      * @throws UnsupportedHardwareException if this path cannot convert the ROM
      */
-    void validate(SnesRom rom) throws UnsupportedHardwareException;
+    SplitImage prepare(SnesRom rom, File source, HeaderGenerator formatHeaders) throws IOException;
 
     /**
-     * @return the image {@link #split} cuts: the ROM padded and interleaved as this path needs it, or as it is
+     * @param filenameProvider names the part files
      */
-    byte[] prepare(SnesRom rom);
-
-    /**
-     * @param preparedData     the image of {@link #prepare}, or one the caller brings along (a Game Doctor file
-     *                         that is split as it is)
-     * @param filenameProvider lambda delegating filename construction to NativeRomSplitter.createFilename
-     */
-    List<File> split(SnesRom rom, byte[] preparedData, HeaderGenerator headerGen,
-                     Path workDir, String baseName, FilenameProvider filenameProvider) throws IOException;
+    List<File> split(SplitImage image, Path workDir, String baseName, FilenameProvider filenameProvider)
+            throws IOException;
 }

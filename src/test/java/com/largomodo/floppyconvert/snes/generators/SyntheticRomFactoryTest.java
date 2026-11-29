@@ -1,6 +1,5 @@
 package com.largomodo.floppyconvert.snes.generators;
 
-import com.largomodo.floppyconvert.format.CopierFormat;
 import com.largomodo.floppyconvert.snes.RomType;
 import com.largomodo.floppyconvert.snes.SnesRom;
 import com.largomodo.floppyconvert.snes.SnesRomReader;
@@ -180,7 +179,7 @@ class SyntheticRomFactoryTest {
     void exHiRomHeaderAt0x40FFB0DetectedBySnesRomReader(@TempDir Path tempDir) throws IOException {
         Path romPath = SyntheticRomFactory.generateExHiRom(48, 0, DspChipset.ABSENT, "SYNEX48T0", tempDir);
 
-        SnesRom rom = reader.load(romPath, CopierFormat.GD3);
+        SnesRom rom = reader.load(romPath);
 
         assertEquals(RomType.HiROM, rom.type(),
                 "SnesRomReader should detect HiROM for the extended header at 0x40FFB0");
@@ -196,7 +195,7 @@ class SyntheticRomFactoryTest {
 
         assertTrue(Files.exists(romPath), "extended HiROM file should be created");
 
-        SnesRom rom = reader.load(romPath, CopierFormat.GD3);
+        SnesRom rom = reader.load(romPath);
         assertEquals(RomType.HiROM, rom.type(), "64Mbit extended HiROM should be valid");
         assertEquals(SnesRom.EXTENDED_BASE, rom.headerBase());
 
@@ -224,7 +223,7 @@ class SyntheticRomFactoryTest {
     void exLoRomHeaderAt0x407FB0DetectedBySnesRomReader(@TempDir Path tempDir) throws IOException {
         Path romPath = SyntheticRomFactory.generateExLoRom(48, 0, DspChipset.ABSENT, "SYNEXLO48", tempDir);
 
-        SnesRom rom = reader.load(romPath, CopierFormat.GD3);
+        SnesRom rom = reader.load(romPath);
 
         assertEquals(RomType.LoROM, rom.type());
         assertEquals(SnesRom.EXTENDED_BASE, rom.headerBase());

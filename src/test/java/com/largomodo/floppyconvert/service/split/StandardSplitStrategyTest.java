@@ -36,7 +36,7 @@ class StandardSplitStrategyTest {
         HeaderGenerator headerGen = mockHeader();
         int expectedChunks = (int) Math.ceil((double) data.length / StandardSplitStrategy.MBIT_4);
 
-        List<File> parts = strategy.split(rom, data, headerGen, tempDir, "test",
+        List<File> parts = strategy.split(new SplitImage(rom, data, headerGen, data.length), tempDir, "test",
                 (wd, bn, idx, total, r) -> wd.resolve(bn + "." + (idx + 1)).toFile());
 
         assertEquals(expectedChunks, parts.size());
@@ -52,7 +52,7 @@ class StandardSplitStrategyTest {
             return new byte[512];
         };
 
-        strategy.split(rom, data, headerGen, tempDir, "test",
+        strategy.split(new SplitImage(rom, data, headerGen, data.length), tempDir, "test",
                 (wd, bn, idx, total, r) -> wd.resolve(bn + "." + (idx + 1)).toFile());
 
         int lastIdx = capturedFlags.size() - 1;
@@ -68,7 +68,7 @@ class StandardSplitStrategyTest {
         SnesRom rom = createLoRom(data);
         HeaderGenerator headerGen = mockHeader();
 
-        List<File> parts = strategy.split(rom, data, headerGen, tempDir, "test",
+        List<File> parts = strategy.split(new SplitImage(rom, data, headerGen, data.length), tempDir, "test",
                 (wd, bn, idx, total, r) -> wd.resolve(bn + "." + (idx + 1)).toFile());
 
         assertEquals(2, parts.size(), "6 Mbit splits into 2 chunks at 4 Mbit each");
@@ -88,7 +88,7 @@ class StandardSplitStrategyTest {
         // No header so chunk files contain only raw data bytes
         HeaderGenerator headerGen = (r, partSize, idx, isLast, flag) -> new byte[0];
 
-        List<File> parts = strategy.split(rom, data, headerGen, tempDir, "test",
+        List<File> parts = strategy.split(new SplitImage(rom, data, headerGen, data.length), tempDir, "test",
                 (wd, bn, idx, total, r) -> wd.resolve(bn + "." + (idx + 1)).toFile());
 
         for (int p = 0; p < parts.size(); p++) {
@@ -121,13 +121,13 @@ class StandardSplitStrategyTest {
     @ParameterizedTest
     @ValueSource(ints = {1, 4 * SnesConstants.MBIT, 32 * SnesConstants.MBIT, 36 * SnesConstants.MBIT})
     void upToNinePartsAreAccepted(int sizeBytes) {
-        assertDoesNotThrow(() -> strategy.validate(rom(sizeBytes)));
+        assertDoesNotThrow(() -> prepare(rom(sizeBytes)));
     }
 
     @Test
     void oneByteOverNinePartsIsRefused() {
         var e = assertThrows(com.largomodo.floppyconvert.snes.UnsupportedHardwareException.class,
-                () -> strategy.validate(rom(36 * SnesConstants.MBIT + 1)));
+                () -> prepare(rom(36 * SnesConstants.MBIT + 1)));
 
         assertEquals("ROM needs 10 parts of 4 Mbit; at most 9 parts (36 Mbit) fit", e.getMessage());
     }
@@ -135,7 +135,7 @@ class StandardSplitStrategyTest {
     @Test
     void partCountInTheRefusalIsTheRomsOwn() {
         var e = assertThrows(com.largomodo.floppyconvert.snes.UnsupportedHardwareException.class,
-                () -> strategy.validate(rom(48 * SnesConstants.MBIT)));
+                () -> prepare(rom(48 * SnesConstants.MBIT)));
 
         assertEquals("ROM needs 12 parts of 4 Mbit; at most 9 parts (36 Mbit) fit", e.getMessage());
     }
@@ -145,10 +145,16 @@ class StandardSplitStrategyTest {
     void theImageIsTheRomItself() {
         SnesRom rom = rom(10 * SnesConstants.MBIT + 5);
 
-        assertSame(rom.rawData(), strategy.prepare(rom));
+        assertSame(rom.rawData(), prepare(rom).data());
     }
 
     private static SnesRom rom(int sizeBytes) {
         return new SnesRom(new byte[sizeBytes], RomType.LoROM, 0, "TEST ROM", 0, 0, 0, 0x0001, 0xFFFE);
     }
+
+    private SplitImage prepare(SnesRom rom) {
+        return strategy.prepare(rom, null, NO_HEADERS);
+    }
+
+    private static final HeaderGenerator NO_HEADERS = (r, partSize, idx, isLast, flag) -> new byte[0];
 }

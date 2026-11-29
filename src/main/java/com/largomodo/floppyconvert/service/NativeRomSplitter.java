@@ -2,23 +2,20 @@ package com.largomodo.floppyconvert.service;
 
 import com.largomodo.floppyconvert.format.CopierFormat;
 import com.largomodo.floppyconvert.service.split.FilenameProvider;
+import com.largomodo.floppyconvert.service.split.SplitImage;
 import com.largomodo.floppyconvert.service.split.SplitStrategy;
 import com.largomodo.floppyconvert.service.split.SplitStrategyFactory;
-import com.largomodo.floppyconvert.snes.Gd3Layout;
 import com.largomodo.floppyconvert.snes.SnesConstants;
 import com.largomodo.floppyconvert.snes.SnesRom;
 import com.largomodo.floppyconvert.snes.SnesRomReader;
 import com.largomodo.floppyconvert.snes.UnsupportedHardwareException;
-import com.largomodo.floppyconvert.snes.header.HeaderGenerator;
 import com.largomodo.floppyconvert.snes.header.HeaderGeneratorFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
@@ -41,14 +38,6 @@ import java.util.Locale;
 public class NativeRomSplitter implements RomSplitter {
 
     private static final Logger logger = LoggerFactory.getLogger(NativeRomSplitter.class);
-
-    private static final int GD3_HEADER_SIZE = 512;
-
-    /**
-     * Input to the split strategy: the bytes to cut, the header source and, for GD3, the size the part names show.
-     */
-    private record Prepared(byte[] data, HeaderGenerator headerGen, int gd3NameBytes) {
-    }
 
     private final SnesRomReader reader;
     private final HeaderGeneratorFactory headerFactory;
@@ -77,53 +66,26 @@ public class NativeRomSplitter implements RomSplitter {
             throw new IllegalArgumentException("Work directory is not a directory: " + workDir);
         }
 
-        SnesRom rom = reader.load(inputRom.toPath(), format);
+        SnesRom rom = reader.load(inputRom.toPath());
 
         // The strategy is the whole conversion path: what it refuses, the image it cuts and how it cuts it.
-        // Decided here by format: the part names and the Game Doctor input that is split as it is.
-        SplitStrategy strategy = strategyFactory.get(format, rom.type());
+        // Only the part names are decided here by format.
+        SplitStrategy strategy = strategyFactory.get(format, rom);
+        SplitImage image;
         try {
-            strategy.validate(rom);
+            image = strategy.prepare(rom, inputRom, headerFactory.get(format));
         } catch (UnsupportedHardwareException e) {
             logger.error("Hardware validation failed: {}", e.getMessage());
             throw e;
         }
 
-        String baseName = getBaseName(inputRom);
-        Prepared prepared = prepare(inputRom, rom, format, strategy);
-
         FilenameProvider filenameProvider = format == CopierFormat.GD3
-                ? gd3Filenames(inputRom.getName(), prepared.gd3NameBytes())
+                ? gd3Filenames(inputRom.getName(), image.sizeForName())
                 : (wd, bn, partIndex, totalParts, r) -> createFilename(wd, bn, format, partIndex);
 
-        List<File> parts = strategy.split(rom, prepared.data(), prepared.headerGen(), workDir, baseName, filenameProvider);
+        List<File> parts = strategy.split(image, workDir, getBaseName(inputRom), filenameProvider);
         logger.debug("Split {} into {} parts [{}]", inputRom.getName(), parts.size(), format.name());
         return parts;
-    }
-
-    private Prepared prepare(File inputRom, SnesRom rom, CopierFormat format, SplitStrategy strategy)
-            throws IOException {
-        // Only GD3 output passes a Game Doctor input through; other formats treat it as a headered ROM.
-        if (format == CopierFormat.GD3 && rom.gd3Headered()) {
-            return passThroughGd3(inputRom);
-        }
-        int gd3NameBytes = format == CopierFormat.GD3 ? Gd3Layout.of(rom).sizeMbitForName() * SnesConstants.MBIT : 0;
-        return new Prepared(strategy.prepare(rom), headerFactory.get(format), gd3NameBytes);
-    }
-
-    /**
-     * An input that already is a Game Doctor file is split as it is: its own 512-byte header goes on part A and its
-     * body is cut without re-detection or re-interleaving. This is what {@code ucon64 -s} does, and it reproduces
-     * the hardware-verified disk sets. The file is read again because SnesRom holds the linear body only; carrying
-     * the 512 header bytes in it would break the invariant that {@code rawData} is linear.
-     */
-    private Prepared passThroughGd3(File inputRom) throws IOException {
-        byte[] file = Files.readAllBytes(inputRom.toPath());
-        byte[] sourceHeader = Arrays.copyOf(file, GD3_HEADER_SIZE);
-        byte[] body = Arrays.copyOfRange(file, GD3_HEADER_SIZE, file.length);
-        HeaderGenerator sourceHeaderGen = (rom, partSize, partIndex, isLastPart, chunkFlag) ->
-                partIndex == 0 ? sourceHeader : new byte[0];
-        return new Prepared(body, sourceHeaderGen, body.length);
     }
 
     /**

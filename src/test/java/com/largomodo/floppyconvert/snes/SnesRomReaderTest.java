@@ -1,7 +1,6 @@
 package com.largomodo.floppyconvert.snes;
 
 import com.largomodo.floppyconvert.E2ETestRomRegistry;
-import com.largomodo.floppyconvert.format.CopierFormat;
 import com.largomodo.floppyconvert.snes.generators.ReferenceInterleaver;
 import com.largomodo.floppyconvert.snes.generators.RomDataGenerator;
 import com.largomodo.floppyconvert.snes.generators.SyntheticRomFactory;
@@ -50,9 +49,9 @@ class SnesRomReaderTest {
     @TempDir
     Path tempDir;
 
-    // The GD3 pipeline over (type, extended) x (no header, SMC header, GD3 header) x (linear, interleaved):
+    // Over (type, extended) x (no header, SMC header, GD3 header) x (linear, interleaved):
     // detection and the linear body must not depend on the copier header or the source interleave.
-    static Stream<Arguments> gd3PipelineMatrix() {
+    static Stream<Arguments> detectionMatrix() {
         Stream.Builder<Arguments> cases = Stream.builder();
         for (Kind kind : Kind.values()) {
             for (CopierHeader header : CopierHeader.values()) {
@@ -68,8 +67,8 @@ class SnesRomReaderTest {
     }
 
     @ParameterizedTest(name = "{0} / {1} header / interleaved={2}")
-    @MethodSource("gd3PipelineMatrix")
-    void gd3PipelineRecoversLinearBodyAndDetection(Kind kind, CopierHeader header, boolean interleaved) throws IOException {
+    @MethodSource("detectionMatrix")
+    void readerRecoversLinearBodyAndDetection(Kind kind, CopierHeader header, boolean interleaved) throws IOException {
         byte[] linear = Files.readAllBytes(generate(kind));
         byte[] body = linear;
         if (interleaved) {
@@ -80,7 +79,7 @@ class SnesRomReaderTest {
         Path file = tempDir.resolve("matrix.sfc");
         Files.write(file, withHeader(body, header));
 
-        SnesRom rom = reader.load(file, CopierFormat.GD3);
+        SnesRom rom = reader.load(file);
 
         assertEquals(kind.hiRom ? RomType.HiROM : RomType.LoROM, rom.type());
         assertEquals(kind.extended ? SnesRom.EXTENDED_BASE : 0, rom.headerBase());
@@ -105,23 +104,12 @@ class SnesRomReaderTest {
         Files.write(bare, linear);
         Files.write(headered, withHeader(linear, header));
 
-        for (CopierFormat format : CopierFormat.values()) {
-            SnesRom a = reader.load(bare, format);
-            SnesRom b = reader.load(headered, format);
-            assertEquals(a.type(), b.type(), format + " type");
-            assertEquals(a.headerBase(), b.headerBase(), format + " header base");
-            assertEquals(a.title(), b.title(), format + " title");
-            assertEquals(a.rawData().length, b.rawData().length, format + " body length");
-        }
-    }
-
-    @Test
-    // Both headers of a synthetic extended HiROM score the same, and a tie stays at base 0 on the legacy path.
-    void legacyPipelineKeepsBaseZeroWhenExtendedHeaderOnlyTies() throws IOException {
-        SnesRom rom = reader.load(generate(Kind.EXTENDED_HIROM_48));
-
-        assertEquals(RomType.HiROM, rom.type());
-        assertEquals(0, rom.headerBase());
+        SnesRom a = reader.load(bare);
+        SnesRom b = reader.load(headered);
+        assertEquals(a.type(), b.type(), "type");
+        assertEquals(a.headerBase(), b.headerBase(), "header base");
+        assertEquals(a.title(), b.title(), "title");
+        assertEquals(a.rawData().length, b.rawData().length, "body length");
     }
 
     @Test
@@ -135,12 +123,11 @@ class SnesRomReaderTest {
         assertEquals(RomType.LoROM, reader.load(file).type());
     }
 
-    @ParameterizedTest
-    @org.junit.jupiter.params.provider.EnumSource(value = CopierFormat.class, names = {"FIG", "UFO", "GD3"})
+    @Test
     // Some HiROMs carry a copy of their header at the LoROM position whose checksum pair is the filler FFFF/0000
     // (Mario's Early Years - Fun with Numbers, Super Fire Pro Wrestling Special). ucon64 scores that pair one
     // point below a real one (check_banktype, snes.c 5673), which is what makes the real header win.
-    void fillerChecksumPairAtTheLoRomPositionDoesNotTurnAHiRomIntoLoRom(CopierFormat format) throws IOException {
+    void fillerChecksumPairAtTheLoRomPositionDoesNotTurnAHiRomIntoLoRom() throws IOException {
         byte[] data = Files.readAllBytes(generate(Kind.HIROM_16));
         System.arraycopy(data, 0xFFB0, data, 0x7FB0, 0x50);
         data[0x7FB0 + 0x2C] = (byte) 0xFF;
@@ -150,7 +137,7 @@ class SnesRomReaderTest {
         Path file = tempDir.resolve("filler-pair.sfc");
         Files.write(file, data);
 
-        SnesRom rom = reader.load(file, format);
+        SnesRom rom = reader.load(file);
 
         assertEquals(RomType.HiROM, rom.type());
         assertFalse(rom.interleavedSource());
@@ -160,7 +147,7 @@ class SnesRomReaderTest {
     @org.junit.jupiter.params.provider.ValueSource(ints = {93, 96})
     // Street Fighter Alpha 2 repeats its header at all four positions; the size alone must make it the 96 Mbit
     // LoROM class, or the extended probe turns it into a HiROM no Game Doctor layout exists for.
-    void gd3Treats93To96MbitAsLoRomWhateverTheHeadersSay(int sizeMbit) throws IOException {
+    void sizes93To96MbitAreLoRomWhateverTheHeadersSay(int sizeMbit) throws IOException {
         Path dir = Files.createDirectories(tempDir.resolve("lo" + sizeMbit));
         Path file = SyntheticRomFactory.generateLoRom(sizeMbit, SyntheticRomFactory.SRAM_0KB, DspChipset.ABSENT, dir);
         byte[] data = Files.readAllBytes(file);
@@ -169,18 +156,17 @@ class SnesRomReaderTest {
         }
         Files.write(file, data);
 
-        SnesRom rom = reader.load(file, CopierFormat.GD3);
+        SnesRom rom = reader.load(file);
 
         assertEquals(RomType.LoROM, rom.type());
         assertEquals(0, rom.headerBase());
         assertTrue(Gd3Layout.of(rom).isLoRom96());
     }
 
-    @ParameterizedTest
-    @org.junit.jupiter.params.provider.EnumSource(value = CopierFormat.class, names = {"FIG", "GD3"})
+    @Test
     // 0x7FC5 is the sixth title character of a LoROM header, not a map byte: in a HiROM it is plain data and
     // must not make the LoROM position win. (0x7FB0-0x7FFF is zeroed so nothing else there scores.)
-    void dataByte0x25AtTheLoRomTitlePositionDoesNotTurnAHiRomIntoLoRom(CopierFormat format) throws IOException {
+    void dataByte0x25AtTheLoRomTitlePositionDoesNotTurnAHiRomIntoLoRom() throws IOException {
         Path dir = Files.createDirectories(tempDir.resolve("title-byte"));
         Path file = SyntheticRomFactory.generateHiRom(8, SyntheticRomFactory.SRAM_0KB, DspChipset.ABSENT, dir);
         byte[] data = Files.readAllBytes(file);
@@ -188,12 +174,12 @@ class SnesRomReaderTest {
         data[0x7FC5] = 0x25;
         Files.write(file, data);
 
-        assertEquals(RomType.HiROM, reader.load(file, format).type());
+        assertEquals(RomType.HiROM, reader.load(file).type());
     }
 
     @Test
     // Map mode 0x25 marks Extended HiROM: with a plain HiROM map byte in the base-0 header, the extended header
-    // is the one that says so and must win on the legacy path.
+    // is the one that says so and must win.
     void extendedMapModeMakesTheExtendedHeaderWin() throws IOException {
         byte[] data = Files.readAllBytes(generate(Kind.EXTENDED_HIROM_48));
         data[0xFFB0 + 0x25] = 0x21;
@@ -207,10 +193,10 @@ class SnesRomReaderTest {
     }
 
     @Test
-    void legacyPipelineKeepsStrictExtendedScoreRule() throws IOException {
+    void extendedHeaderAloneIsFound() throws IOException {
         Path singleHeader = tempDir.resolve("single");
         Files.createDirectories(singleHeader);
-        // One extended header only: the legacy scorer picks it because it strictly beats both base-0 positions
+        // One extended header only, no copy at the base-0 positions
         byte[] data = Files.readAllBytes(generate(Kind.EXTENDED_HIROM_48));
         Arrays.fill(data, 0xFFB0, 0xFFB0 + 0x50, (byte) 0);
         Path file = singleHeader.resolve("single-header.sfc");
@@ -223,11 +209,92 @@ class SnesRomReaderTest {
         assertFalse(rom.interleavedSource());
     }
 
+    // ucon64 knows these dumps by the CRC32 of their first 512 bytes: LoROMs with a HiROM map byte or a garbage
+    // header, which the map rule alone would take for interleaved (snes_check_interleaved, snes.c 3770-3779).
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(longs = {
+            0xc3194ad7L, 0x89d09a77L, 0xd3095af3L, 0x9b161d4dL, 0x6910700aL, 0x447df9d5L, 0x02f401dfL, 0xf423997aL,
+            0xfa83b519L, 0xf3aa1ecaL, 0xaad23842L, 0x422c95c4L, 0x7a44bd18L, 0xf0bf8d7cL, 0x8e1933d0L, 0xe2b95725L})
+    void knownLoRomDumpWithAHiRomMapByteIsNotDeinterleaved(long crc) throws IOException {
+        byte[] data = Files.readAllBytes(generate(Kind.LOROM_8));
+        data[0x7FB0 + 0x25] = 0x21;
+        Path asIs = Files.write(tempDir.resolve("map21.sfc"), data);
+        assertTrue(reader.load(asIs).interleavedSource(), "without the CRC the map byte means interleaved");
+
+        forgeCrcOfFirst512Bytes(data, crc);
+        Path known = Files.write(tempDir.resolve("known.sfc"), data);
+
+        SnesRom rom = reader.load(known);
+
+        assertFalse(rom.interleavedSource());
+        assertEquals(RomType.LoROM, rom.type());
+        assertArrayEquals(data, rom.rawData());
+    }
+
+    // An extended HiROM dumped by a Super UFO is known by CRC too: its header base is extended and its map byte
+    // is read from where interleaving put the extended header (snes.c 3841-3847).
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(longs = {0x9f1d6284L, 0xfe536fc9L})
+    void knownExtendedSuperUfoDumpIsDeinterleavedWithAnExtendedBase(long crc) throws IOException {
+        byte[] linear = Files.readAllBytes(generate(Kind.EXTENDED_HIROM_48));
+        // As in the real Dai Kaiju Monogatari 2 dump: map type 0x35 in the extended header only, so the dump
+        // is recognised by the byte read from there and not by the one at the base-0 position
+        linear[0xFFB0 + 0x25] = (byte) 0xFF;
+        linear[0x40FFB0 + 0x25] = 0x35;
+        byte[] interleaved = new SnesInterleaver().interleaveUfoHiRom(linear);
+        forgeCrcOfFirst512Bytes(interleaved, crc);
+        // The four forged bytes sit in the upper half of the first 64 KB block
+        System.arraycopy(interleaved, 508, linear, 0x8000 + 508, 4);
+        byte[] ufoFile = new byte[512 + interleaved.length];
+        System.arraycopy(interleaved, 0, ufoFile, 512, interleaved.length);
+        Path file = Files.write(tempDir.resolve("extended.ufo"), ufoFile);
+
+        SnesRom rom = reader.load(file);
+
+        assertTrue(rom.interleavedSource());
+        assertEquals(RomType.HiROM, rom.type());
+        assertEquals(SnesRom.EXTENDED_BASE, rom.headerBase());
+        assertArrayEquals(linear, rom.rawData());
+    }
+
+    // Sets bytes 508 to 511 so that the CRC32 of the first 512 bytes is the given one
+    private static void forgeCrcOfFirst512Bytes(byte[] data, long target) {
+        int[] table = new int[256];
+        for (int n = 0; n < 256; n++) {
+            int c = n;
+            for (int k = 0; k < 8; k++) {
+                c = (c & 1) != 0 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+            }
+            table[n] = c;
+        }
+        java.util.zip.CRC32 prefix = new java.util.zip.CRC32();
+        prefix.update(data, 0, 508);
+        int register = ~(int) prefix.getValue();
+        int want = ~(int) target;
+        int[] index = new int[4];
+        for (int i = 3; i >= 0; i--) {
+            int top = want >>> 24;
+            int found = 0;
+            while (table[found] >>> 24 != top) {
+                found++;
+            }
+            index[i] = found;
+            want = (want ^ table[found]) << 8;
+        }
+        for (int i = 0; i < 4; i++) {
+            data[508 + i] = (byte) (register ^ index[i]);
+            register = table[index[i]] ^ (register >>> 8);
+        }
+        java.util.zip.CRC32 check = new java.util.zip.CRC32();
+        check.update(data, 0, 512);
+        assertEquals(target, check.getValue(), "forged CRC");
+    }
+
     @Test
     void realSf48TalIsDetectedAsInterleavedExtendedHiRomWithGd3Header() throws IOException {
         Path file = realOrSkip(E2ETestRomRegistry.GD3_SF48TAL);
 
-        SnesRom rom = reader.load(file, CopierFormat.GD3);
+        SnesRom rom = reader.load(file);
 
         assertEquals(RomType.HiROM, rom.type());
         assertEquals(SnesRom.EXTENDED_BASE, rom.headerBase());
@@ -241,7 +308,7 @@ class SnesRomReaderTest {
     void real96MbitGd3FilesAreLinearLoRom(String resource) throws IOException {
         Path file = realOrSkip(resource);
 
-        SnesRom rom = reader.load(file, CopierFormat.GD3);
+        SnesRom rom = reader.load(file);
 
         assertEquals(RomType.LoROM, rom.type());
         assertEquals(0, rom.headerBase());
@@ -254,7 +321,7 @@ class SnesRomReaderTest {
     void realTalesOfPhantasiaLCaseIsExtendedHiRom() throws IOException {
         Path file = realOrSkip(E2ETestRomRegistry.TALES_OF_PHANTASIA_LCASE);
 
-        SnesRom rom = reader.load(file, CopierFormat.GD3);
+        SnesRom rom = reader.load(file);
 
         assertEquals(RomType.HiROM, rom.type());
         assertEquals(SnesRom.EXTENDED_BASE, rom.headerBase());
@@ -344,16 +411,15 @@ class SnesRomReaderTest {
         }
     }
 
-    @ParameterizedTest
-    @org.junit.jupiter.params.provider.EnumSource(value = CopierFormat.class, names = {"FIG", "GD3"})
+    @Test
     // A ROM whose checksum and complement do not add up is refused by type, which the batch log reports as CHECKSUM.
-    void corruptedChecksumComplementIsRejected(CopierFormat format) throws IOException {
+    void corruptedChecksumComplementIsRejected() throws IOException {
         Path romPath = SyntheticRomFactory.generateLoRom(8, 0, DspChipset.ABSENT, "SYNBADSUM", tempDir);
         byte[] data = Files.readAllBytes(romPath);
         data[0x7FDC] ^= 0x01; // complement low byte of the LoROM header
         Files.write(romPath, data);
 
-        assertThrows(InvalidChecksumException.class, () -> reader.load(romPath, format));
+        assertThrows(InvalidChecksumException.class, () -> reader.load(romPath));
     }
 
     @Test

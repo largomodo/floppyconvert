@@ -40,7 +40,7 @@ class Gd3SplitStrategyTest {
             sizes.add(partSize);
             return new byte[0];
         };
-        strategy.split(rom(type, data.length), data, headerGen, tempDir, "test",
+        strategy.split(new SplitImage(rom(type, data.length), data, headerGen, data.length), tempDir, "test",
                 (wd, bn, idx, total, r) -> wd.resolve("part" + idx + ".078").toFile());
         return sizes;
     }
@@ -82,7 +82,7 @@ class Gd3SplitStrategyTest {
         }
         HeaderGenerator headerGen = (r, partSize, idx, isLast, flag) -> new byte[0];
 
-        List<File> parts = strategy.split(rom(RomType.HiROM, size), data, headerGen, tempDir, "test",
+        List<File> parts = strategy.split(new SplitImage(rom(RomType.HiROM, size), data, headerGen, data.length), tempDir, "test",
                 (wd, bn, idx, total, r) -> wd.resolve("part" + idx + ".078").toFile());
 
         int offset = 0;
@@ -101,7 +101,7 @@ class Gd3SplitStrategyTest {
         byte[] data = new byte[16 * MBIT];
         HeaderGenerator headerGen = (r, partSize, idx, isLast, flag) -> idx == 0 ? new byte[512] : new byte[0];
 
-        List<File> parts = strategy.split(rom(RomType.HiROM, data.length), data, headerGen, tempDir, "test",
+        List<File> parts = strategy.split(new SplitImage(rom(RomType.HiROM, data.length), data, headerGen, data.length), tempDir, "test",
                 (wd, bn, idx, total, r) -> wd.resolve("part" + idx + ".078").toFile());
 
         assertEquals(8 * MBIT + 512, parts.get(0).length());
@@ -114,9 +114,22 @@ class Gd3SplitStrategyTest {
                 0, 0, 0, 0x0001, 0xFFFE);
 
         assertThrows(com.largomodo.floppyconvert.snes.UnsupportedHardwareException.class,
-                () -> strategy.validate(tooLarge));
-        assertDoesNotThrow(() -> strategy.validate(new SnesRom(new byte[32 * SnesConstants.MBIT], RomType.HiROM, 0,
+                () -> prepare(tooLarge));
+        assertDoesNotThrow(() -> prepare(new SnesRom(new byte[32 * SnesConstants.MBIT], RomType.HiROM, 0,
                 "TEST ROM", 0, 0, 0, 0x0001, 0xFFFE)));
+    }
+
+    @Test
+    // A rule only the validator has: the layout alone accepts this ROM.
+    void aRuleOfTheValidatorAloneIsEnforced() {
+        SnesRom loRom96WithSram = new SnesRom(new byte[96 * SnesConstants.MBIT], RomType.LoROM, 8192, "NOT STAR OCEAN",
+                0, 0, 0, 0x0001, 0xFFFE);
+
+        var e = assertThrows(com.largomodo.floppyconvert.snes.UnsupportedHardwareException.class,
+                () -> prepare(loRom96WithSram));
+
+        assertEquals("96 Mbit LoROM with SRAM is only converted for Star Ocean: no verified SRAM map for this ROM",
+                e.getMessage());
     }
 
     @Test
@@ -127,7 +140,17 @@ class Gd3SplitStrategyTest {
         SnesRom loRom = new SnesRom(new byte[12 * SnesConstants.MBIT], RomType.LoROM, 0, "TEST ROM",
                 0, 0, 0, 0x0001, 0xFFFE);
 
-        assertEquals(24 * SnesConstants.MBIT, strategy.prepare(hiRom).length);
-        assertSame(loRom.rawData(), strategy.prepare(loRom));
+        assertEquals(24 * SnesConstants.MBIT, prepare(hiRom).data().length);
+        assertSame(loRom.rawData(), prepare(loRom).data());
     }
+
+    private SplitImage prepare(SnesRom rom) {
+        try {
+            return strategy.prepare(rom, null, NO_HEADERS);
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    private static final HeaderGenerator NO_HEADERS = (r, partSize, idx, isLast, flag) -> new byte[0];
 }

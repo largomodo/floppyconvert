@@ -344,7 +344,7 @@ class Gd3HeaderGeneratorTest {
             java.nio.file.Path sfc = tempDir.resolve("star-ocean.sfc");
             java.nio.file.Files.copy(in, sfc);
             SnesRom rom = new com.largomodo.floppyconvert.snes.SnesRomReader()
-                    .load(sfc, com.largomodo.floppyconvert.format.CopierFormat.GD3);
+                    .load(sfc);
 
             assertArrayEquals(expected, generator.generateHeader(rom, 8 * SnesConstants.MBIT, 0, false, (byte) 0x40));
         }

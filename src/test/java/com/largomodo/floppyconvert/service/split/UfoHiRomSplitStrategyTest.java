@@ -38,7 +38,7 @@ class UfoHiRomSplitStrategyTest {
             return new byte[512];
         };
 
-        List<File> parts = strategy.split(rom, data, headerGen, tempDir, "test",
+        List<File> parts = strategy.split(new SplitImage(rom, data, headerGen, data.length), tempDir, "test",
                 (wd, bn, idx, total, r) -> wd.resolve(bn + "." + (idx + 1) + "gm").toFile());
 
         List<UfoHiRomChunker.UfoChunk> expectedChunks = UfoHiRomChunker.computeChunks(sizeMbit);
@@ -62,7 +62,7 @@ class UfoHiRomSplitStrategyTest {
             return new byte[512];
         };
 
-        strategy.split(rom, data, headerGen, tempDir, "test",
+        strategy.split(new SplitImage(rom, data, headerGen, data.length), tempDir, "test",
                 (wd, bn, idx, total, r) -> wd.resolve(bn + "." + (idx + 1) + "gm").toFile());
 
         assertEquals((byte) 0x00, capturedFlags.getLast()[0],
@@ -81,7 +81,7 @@ class UfoHiRomSplitStrategyTest {
         // No header so chunk files contain only raw data bytes
         HeaderGenerator headerGen = (r, partSize, idx, isLast, flag) -> new byte[0];
 
-        List<File> parts = strategy.split(rom, data, headerGen, tempDir, "test",
+        List<File> parts = strategy.split(new SplitImage(rom, data, headerGen, data.length), tempDir, "test",
                 (wd, bn, idx, total, r) -> wd.resolve(bn + "." + (idx + 1) + "gm").toFile());
 
         int offset = 0;
@@ -97,7 +97,7 @@ class UfoHiRomSplitStrategyTest {
 
     @Test
     void thirtyTwoMbitIsAccepted() {
-        assertDoesNotThrow(() -> strategy.validate(hiRom(32 * SnesConstants.MBIT)));
+        assertDoesNotThrow(() -> prepare(hiRom(32 * SnesConstants.MBIT)));
     }
 
     @ParameterizedTest
@@ -108,7 +108,7 @@ class UfoHiRomSplitStrategyTest {
     })
     void aboveThirtyTwoMbitIsRefused(int sizeBytes, int shownMbit) {
         var e = assertThrows(com.largomodo.floppyconvert.snes.UnsupportedHardwareException.class,
-                () -> strategy.validate(hiRom(sizeBytes)));
+                () -> prepare(hiRom(sizeBytes)));
 
         assertEquals("UFO hardware does not support HiROM > 32Mbit: ROM is " + shownMbit + " Mbit", e.getMessage());
     }
@@ -122,7 +122,7 @@ class UfoHiRomSplitStrategyTest {
         }
         SnesRom rom = new SnesRom(data, RomType.HiROM, 0, "TEST ROM", 0, 0, 0, 0x0001, 0xFFFE);
 
-        byte[] image = strategy.prepare(rom);
+        byte[] image = prepare(rom).data();
 
         assertEquals(12 * SnesConstants.MBIT, image.length);
         assertEquals(1, image[0], "the first half starts with the upper 32 KB of the first 64 KB block");
@@ -132,4 +132,10 @@ class UfoHiRomSplitStrategyTest {
     private static SnesRom hiRom(int sizeBytes) {
         return new SnesRom(new byte[sizeBytes], RomType.HiROM, 0, "TEST ROM", 0, 0, 0, 0x0001, 0xFFFE);
     }
+
+    private SplitImage prepare(SnesRom rom) {
+        return strategy.prepare(rom, null, NO_HEADERS);
+    }
+
+    private static final HeaderGenerator NO_HEADERS = (r, partSize, idx, isLast, flag) -> new byte[0];
 }

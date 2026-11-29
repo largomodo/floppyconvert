@@ -29,18 +29,14 @@ public class StandardSplitStrategy implements SplitStrategy {
     static final int MAX_PARTS = 9;
 
     @Override
-    public void validate(SnesRom rom) throws UnsupportedHardwareException {
+    public SplitImage prepare(SnesRom rom, File source, HeaderGenerator formatHeaders) {
         int parts = partCount(rom.rawData().length);
         if (parts > MAX_PARTS) {
             throw new UnsupportedHardwareException(String.format(Locale.ROOT,
                     "ROM needs %d parts of 4 Mbit; at most %d parts (%d Mbit) fit",
                     parts, MAX_PARTS, MAX_PARTS * MBIT_4 / SnesConstants.MBIT));
         }
-    }
-
-    @Override
-    public byte[] prepare(SnesRom rom) {
-        return rom.rawData();
+        return new SplitImage(rom, rom.rawData(), formatHeaders, rom.rawData().length);
     }
 
     private static int partCount(int size) {
@@ -48,8 +44,11 @@ public class StandardSplitStrategy implements SplitStrategy {
     }
 
     @Override
-    public List<File> split(SnesRom rom, byte[] preparedData, HeaderGenerator headerGen,
-                            Path workDir, String baseName, FilenameProvider filenameProvider) throws IOException {
+    public List<File> split(SplitImage image, Path workDir, String baseName, FilenameProvider filenameProvider)
+            throws IOException {
+        SnesRom rom = image.rom();
+        byte[] preparedData = image.data();
+        HeaderGenerator headerGen = image.headers();
         int chunkSize = MBIT_4;
         int chunkCount = partCount(preparedData.length);
         List<File> parts = new ArrayList<>(chunkCount);

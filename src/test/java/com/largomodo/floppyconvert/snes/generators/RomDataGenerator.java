@@ -1,5 +1,6 @@
 package com.largomodo.floppyconvert.snes.generators;
 
+import net.jqwik.api.Arbitraries;
 import net.jqwik.api.Arbitrary;
 import net.jqwik.api.Combinators;
 
@@ -16,11 +17,11 @@ public class RomDataGenerator {
     private static final int COPIER_HEADER_SIZE = 512;
 
     public static Arbitrary<byte[]> loRomData() {
-        return romDataWithHeader(0, 1024 * 1024);
+        return romDataWithHeader(0, LOROM_MAP_TYPES, 1024 * 1024);
     }
 
     public static Arbitrary<byte[]> hiRomData() {
-        return romDataWithHeader(HIROM_OFFSET, 1024 * 1024);
+        return romDataWithHeader(HIROM_OFFSET, HIROM_MAP_TYPES, 1024 * 1024);
     }
 
     public static Arbitrary<byte[]> withCopierHeader(Arbitrary<byte[]> romData) {
@@ -31,14 +32,19 @@ public class RomDataGenerator {
         });
     }
 
-    private static Arbitrary<byte[]> romDataWithHeader(int headerOffset, int minSize) {
+    // A HiROM map type at the LoROM header position is how an interleaved dump is recognised, so each kind
+    // gets map types of its own
+    private static final Byte[] LOROM_MAP_TYPES = {0x20, 0x22, 0x23, 0x30, 0x32};
+    private static final Byte[] HIROM_MAP_TYPES = {0x21, 0x31, 0x35};
+
+    private static Arbitrary<byte[]> romDataWithHeader(int headerOffset, Byte[] mapTypes, int minSize) {
         int headerBase = SNES_HEADER_START + headerOffset;
         int requiredSize = headerBase + 0x50;
         int size = Math.max(minSize, requiredSize);
 
         return Combinators.combine(
                 printableTitle(),
-                mapType(),
+                Arbitraries.of(mapTypes),
                 romType(),
                 romSizeByte(),
                 sramSizeByte(),
@@ -77,10 +83,6 @@ public class RomDataGenerator {
                 .ofMinLength(1)
                 .ofMaxLength(21)
                 .map(s -> String.format("%-21s", s));
-    }
-
-    private static Arbitrary<Byte> mapType() {
-        return bytes().between((byte) 0x20, (byte) 0x23);
     }
 
     private static Arbitrary<Byte> romType() {

@@ -32,7 +32,7 @@ public class UfoHiRomSplitStrategy implements SplitStrategy {
     }
 
     @Override
-    public void validate(SnesRom rom) throws UnsupportedHardwareException {
+    public SplitImage prepare(SnesRom rom, File source, HeaderGenerator formatHeaders) {
         int size = rom.rawData().length;
         if (size > MAX_SIZE) {
             // Rounded up, so that a ROM a few bytes over the limit does not read "ROM is 32 Mbit"
@@ -41,16 +41,16 @@ public class UfoHiRomSplitStrategy implements SplitStrategy {
                     String.format(Locale.ROOT,
                             "UFO hardware does not support HiROM > 32Mbit: ROM is %d Mbit", sizeMbit));
         }
+        byte[] image = interleaver.interleaveUfoHiRom(rom.rawData());
+        return new SplitImage(rom, image, formatHeaders, image.length);
     }
 
     @Override
-    public byte[] prepare(SnesRom rom) {
-        return interleaver.interleaveUfoHiRom(rom.rawData());
-    }
-
-    @Override
-    public List<File> split(SnesRom rom, byte[] preparedData, HeaderGenerator headerGen,
-                            Path workDir, String baseName, FilenameProvider filenameProvider) throws IOException {
+    public List<File> split(SplitImage image, Path workDir, String baseName, FilenameProvider filenameProvider)
+            throws IOException {
+        SnesRom rom = image.rom();
+        byte[] preparedData = image.data();
+        HeaderGenerator headerGen = image.headers();
         int totalSizeMbit = preparedData.length / SnesConstants.MBIT;
         List<UfoChunk> chunks = UfoHiRomChunker.computeChunks(totalSizeMbit);
         List<File> parts = new ArrayList<>(chunks.size());

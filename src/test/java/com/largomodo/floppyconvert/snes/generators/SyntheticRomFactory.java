@@ -186,8 +186,8 @@ public class SyntheticRomFactory {
         return generateRom(sizeMbit, sramSizeKb, mapType, romType, new int[]{headerOffset}, title, outputPath);
     }
 
-    // Extended ROMs carry the same header at several offsets, as real carts do: the base-0 copy is what a
-    // legacy reader scores, the 0x400000-based copy is what the extended probe finds. The fill is seeded
+    // Extended ROMs carry the same header at several offsets, as real carts do: the base-0 copy is what the
+    // scorer reads, the 0x400000-based copy is what the extended probe finds. The fill is seeded
     // with the last offset so a single-header ROM and its two-header sibling share every body byte.
     private static Path generateRom(int sizeMbit, int sramSizeKb, byte mapType, byte romType,
                                     int[] headerOffsets, String title, Path outputPath) throws IOException {

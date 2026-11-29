@@ -186,7 +186,7 @@ class Gd3ParityTest {
         }
         String info = Ucon64Oracle.info(binary, rom, work);
         boolean ucon64HiRom = info.lines().anyMatch(l -> l.trim().toLowerCase(Locale.ROOT).startsWith("hirom: yes"));
-        SnesRom ourRom = new SnesRomReader().load(rom, CopierFormat.GD3);
+        SnesRom ourRom = new SnesRomReader().load(rom);
         if (ucon64HiRom != ourRom.isHiRom()) {
             return "DETECTION";
         }
@@ -205,7 +205,7 @@ class Gd3ParityTest {
     // file name so both rows produce the same part names.
     // Reading it back must restore the linear bytes, so the twin has to yield the linear row's digests.
     private Path interleavedCopy(Path linearFile, Row row) throws IOException {
-        SnesRom rom = new SnesRomReader().load(linearFile, CopierFormat.GD3);
+        SnesRom rom = new SnesRomReader().load(linearFile);
         byte[] interleaved = new SnesInterleaver().interleave(rom.rawData(), Gd3Layout.of(rom));
         Path twin = Files.createDirectories(tempDir.resolve("twin-" + row.id())).resolve(linearFile.getFileName());
         Files.write(twin, interleaved);

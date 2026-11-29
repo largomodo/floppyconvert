@@ -1,7 +1,5 @@
 package com.largomodo.floppyconvert.snes;
 
-import com.largomodo.floppyconvert.format.CopierFormat;
-
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -21,13 +19,11 @@ import java.util.zip.CRC32;
  *   <li>Parsing metadata (Title, Mapping, SRAM size, etc.)</li>
  * </ul>
  * <p>
- * Two pipelines share the parsing. The legacy pipeline serves FIG, SWC and UFO: it strips a 512-byte header and
- * scores LoROM, HiROM and extended HiROM, nothing else. The GD3
- * pipeline follows ucon64 ({@code snes_handle_backup_header}, {@code snes_check_interleaved},
+ * Detection follows ucon64 ({@code snes_handle_backup_header}, {@code snes_check_interleaved},
  * {@code snes_deinterleave}): extended header probe first, GD3 header recognition, interleave detection and
- * deinterleaving.
- * <p>
- * Logic is ported from uCON64's {@code snes.c} to ensure compatibility.
+ * deinterleaving. It is the same for every target format. Not ported from {@code snes_check_interleaved}:
+ * the list of dumps it forces to interleaved, the Satellaview map-type test, the Sufami Turbo exemption and
+ * the two checks for interleaved LoROM dumps.
  */
 public class SnesRomReader {
 
@@ -43,73 +39,36 @@ public class SnesRomReader {
     private static final byte[] GD3_MAGIC = "GAME DOCTOR SF 3".getBytes(StandardCharsets.US_ASCII);
 
     // First-512-byte CRC32 values that decide interleave detection in ucon64 (snes_check_interleaved, snes.c 3666).
-    // The not-interleaved CRC belongs to Yuuyu no Quiz de Go! Go!, a LoROM dump with a HiROM map byte; the map
-    // rule alone would misread it. The extended CRCs are Dai Kaiju Monogatari 2, Tales of Phantasia and
-    // Trials of Mana as dumped by a Game Doctor.
-    private static final long CRC_NOT_INTERLEAVED = 0xc3194ad7L;
+    // Not interleaved: LoROM dumps with a HiROM map byte or a garbage header, which the map rule alone would
+    // misread (Yuuyu no Quiz de Go! Go! and the DETECT_NOTGOOD_DUMPS list).
+    private static final Set<Long> CRC_NOT_INTERLEAVED = Set.of(
+            0xc3194ad7L, 0x89d09a77L, 0xd3095af3L, 0x9b161d4dL, 0x6910700aL, 0x447df9d5L, 0x02f401dfL, 0xf423997aL,
+            0xfa83b519L, 0xf3aa1ecaL, 0xaad23842L, 0x422c95c4L, 0x7a44bd18L, 0xf0bf8d7cL, 0x8e1933d0L, 0xe2b95725L);
+    // Extended HiROM dumped by a Game Doctor (Dai Kaiju Monogatari 2, Tales of Phantasia, Trials of Mana) ...
     private static final Set<Long> CRC_EXTENDED_GD3 = Set.of(0xd7470b37L, 0xa2c5fd29L, 0x83c45607L);
+    // ... and by a Super UFO (Dai Kaiju Monogatari 2, Tales of Phantasia): its map byte is read from the
+    // extended header, which interleaving put at half the extended base
+    private static final Set<Long> CRC_EXTENDED_UFO = Set.of(0x9f1d6284L, 0xfe536fc9L);
     private static final Set<Integer> HIROM_MAP_TYPES = Set.of(0x21, 0x31, 0x35, 0x3A);
 
     private final SnesInterleaver interleaver = new SnesInterleaver();
 
     /**
-     * Load and parse a SNES ROM file with the legacy pipeline.
+     * Load and parse a SNES ROM file.
      *
      * @param path Path to the ROM file.
-     * @return Parsed SnesRom object.
+     * @return Parsed SnesRom object; its data is linear even when the file was interleaved.
      * @throws IOException If file I/O fails or the ROM format is invalid.
      */
     public SnesRom load(Path path) throws IOException {
-        return loadLegacy(path);
-    }
-
-    /**
-     * Load and parse a SNES ROM file for the given target format: the ucon64 pipeline for GD3, the
-     * legacy pipeline for every other format.
-     */
-    public SnesRom load(Path path, CopierFormat format) throws IOException {
-        return format == CopierFormat.GD3 ? loadGd3(path) : loadLegacy(path);
-    }
-
-    private SnesRom loadLegacy(Path path) throws IOException {
-        byte[] data = Files.readAllBytes(path);
-
-        // 1. Strip Copier Header if present
-        if (data.length % 1024 == COPIER_HEADER_SIZE) {
-            data = Arrays.copyOfRange(data, COPIER_HEADER_SIZE, data.length);
-        }
-
-        // 2. Detect Bank Type (HiROM vs LoROM) using ucon64 scoring
-        int loRomScore = scoreHeader(data, 0); // Offset 0 for LoROM (0x7FB0)
-        int hiRomScore = scoreHeader(data, HIROM_OFFSET); // Offset 0x8000 for HiROM (0xFFB0)
-        int exHiRomScore = 0;
-
-        // Check for the extended header if file is large enough (> 4MB)
-        if (data.length >= 0x400000 + 0x10000) {
-            exHiRomScore = scoreHeader(data, EXHIROM_OFFSET);
-        }
-
-        // The extended header wins only on a strictly higher score: FIG, SWC and UFO output depends on
-        // this tie-break.
-        if (exHiRomScore > loRomScore && exHiRomScore > hiRomScore) {
-            return parse(data, RomType.HiROM, SnesRom.EXTENDED_BASE, false, false);
-        }
-        if (hiRomScore > loRomScore) {
-            return parse(data, RomType.HiROM, 0, false, false);
-        }
-        // Default to LoROM if scores are equal or LoROM is higher
-        return parse(data, RomType.LoROM, 0, false, false);
-    }
-
-    private SnesRom loadGd3(Path path) throws IOException {
         byte[] file = Files.readAllBytes(path);
 
         boolean copierHeader = file.length % 1024 == COPIER_HEADER_SIZE;
         boolean gd3Headered = copierHeader && startsWith(file, GD3_MAGIC);
         byte[] data = copierHeader ? Arrays.copyOfRange(file, COPIER_HEADER_SIZE, file.length) : file;
 
-        // A 93-96 Mbit image is the 96 Mbit LoROM class whatever its headers say: nothing else of that size converts
-        // for a Game Doctor. Street Fighter Alpha 2 repeats its header at 0x7FB0, 0xFFB0, 0x407FB0 and 0x40FFB0,
+        // A 93-96 Mbit image is the 96 Mbit LoROM class whatever its headers say: nothing else of that size
+        // converts. Street Fighter Alpha 2 repeats its header at 0x7FB0, 0xFFB0, 0x407FB0 and 0x40FFB0,
         // so the extended probe and the scorer would turn it into an unconvertible HiROM.
         boolean loRom96 = Gd3Layout.isLoRom96Size(data.length);
         int headerBase = loRom96 ? 0 : findExtendedBase(data);
@@ -184,15 +143,20 @@ public class SnesRomReader {
         CRC32 crc = new CRC32();
         crc.update(data, 0, COPIER_HEADER_SIZE);
         long checksum = crc.getValue();
-        if (checksum == CRC_NOT_INTERLEAVED) {
+        if (CRC_NOT_INTERLEAVED.contains(checksum)) {
             return new InterleaveProbe(false, 0);
         }
 
         int headerBase = 0;
-        if (CRC_EXTENDED_GD3.contains(checksum) && data.length >= EXTENDED_MIN_LENGTH) {
-            headerBase = SnesRom.EXTENDED_BASE;
-        }
         int mapType = data[SNES_HEADER_START + 0x25] & 0xFF;
+        if (data.length >= EXTENDED_MIN_LENGTH) {
+            if (CRC_EXTENDED_GD3.contains(checksum)) {
+                headerBase = SnesRom.EXTENDED_BASE;
+            } else if (CRC_EXTENDED_UFO.contains(checksum)) {
+                headerBase = SnesRom.EXTENDED_BASE;
+                mapType = data[SNES_HEADER_START + SnesRom.EXTENDED_BASE / 2 + 0x25] & 0xFF;
+            }
+        }
         // ucon64 cannot deinterleave past 16 MB (512 blocks), so such a dump stays linear here as well
         boolean interleaved = HIROM_MAP_TYPES.contains(mapType) && (data.length >>> 16) * 2 <= MAX_DEINTERLEAVE_BLOCKS;
         return new InterleaveProbe(interleaved, headerBase);
@@ -200,7 +164,6 @@ public class SnesRomReader {
 
     private SnesRom parse(byte[] data, RomType type, int headerBase, boolean interleaved, boolean gd3Headered)
             throws IOException {
-        // 3. Parse Header
         int base = headerBase + (type == RomType.HiROM ? HIROM_OFFSET : 0) + SNES_HEADER_START;
         if (base + HEADER_LENGTH > data.length) {
             // The typed exception lets the batch classifier report HEADER.

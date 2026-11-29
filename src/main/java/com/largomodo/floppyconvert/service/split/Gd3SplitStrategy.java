@@ -5,7 +5,6 @@ import com.largomodo.floppyconvert.snes.Gd3HardwareValidator;
 import com.largomodo.floppyconvert.snes.Gd3Layout;
 import com.largomodo.floppyconvert.snes.SnesInterleaver;
 import com.largomodo.floppyconvert.snes.SnesRom;
-import com.largomodo.floppyconvert.snes.UnsupportedHardwareException;
 import com.largomodo.floppyconvert.snes.header.HeaderGenerator;
 
 import java.io.File;
@@ -34,20 +33,28 @@ public class Gd3SplitStrategy implements SplitStrategy {
         this.interleaver = interleaver;
     }
 
+    // The layout decides padding, interleave and the size the part names show; LoROM comes back unpadded
     @Override
-    public void validate(SnesRom rom) throws UnsupportedHardwareException {
+    public SplitImage prepare(SnesRom rom, File source, HeaderGenerator formatHeaders) throws IOException {
+        validate(rom);
+        Gd3Layout layout = Gd3Layout.of(rom);
+        return new SplitImage(rom, interleaver.interleave(rom.rawData(), layout), formatHeaders,
+                layout.sizeMbitForName() * SnesConstants.MBIT);
+    }
+
+    /**
+     * Refuses what a Game Doctor cannot take.
+     */
+    protected final void validate(SnesRom rom) {
         validator.validate(rom);
     }
 
-    // The layout decides padding and interleave; LoROM comes back unpadded
     @Override
-    public byte[] prepare(SnesRom rom) {
-        return interleaver.interleave(rom.rawData(), Gd3Layout.of(rom));
-    }
-
-    @Override
-    public List<File> split(SnesRom rom, byte[] preparedData, HeaderGenerator headerGen,
-                            Path workDir, String baseName, FilenameProvider filenameProvider) throws IOException {
+    public List<File> split(SplitImage image, Path workDir, String baseName, FilenameProvider filenameProvider)
+            throws IOException {
+        SnesRom rom = image.rom();
+        byte[] preparedData = image.data();
+        HeaderGenerator headerGen = image.headers();
         int[] lengths = partLengths(preparedData.length, rom.isHiRom());
         List<File> parts = new ArrayList<>(lengths.length);
 

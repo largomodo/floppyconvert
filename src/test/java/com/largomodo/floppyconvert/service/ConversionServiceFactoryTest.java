@@ -45,4 +45,31 @@ class ConversionServiceFactoryTest {
                 Arrays.copyOfRange(body, GD3_HEADER_SIZE, GD3_HEADER_SIZE + HALF_BANK),
                 "Part A must start with the upper half of bank 0");
     }
+
+    // The ROM a format converts does not depend on the container it arrives in: an interleaved copier file
+    // (what a Super UFO or Game Doctor dump of a HiROM is) gives the parts the plain ROM gives.
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.EnumSource(value = CopierFormat.class, names = {"FIG", "SWC", "UFO"})
+    void interleavedCopierFileConvertsLikeThePlainRom(CopierFormat format, @TempDir Path tempDir) throws IOException {
+        Path plain = SyntheticRomFactory.generateHiRom(16, SyntheticRomFactory.SRAM_0KB,
+                SyntheticRomFactory.DspChipset.ABSENT, Files.createDirectories(tempDir.resolve("plain")));
+        byte[] interleaved = new com.largomodo.floppyconvert.snes.SnesInterleaver()
+                .interleaveUfoHiRom(Files.readAllBytes(plain));
+        byte[] copierFile = new byte[512 + interleaved.length];
+        System.arraycopy(interleaved, 0, copierFile, 512, interleaved.length);
+        Path dump = Files.createDirectories(tempDir.resolve("dump")).resolve(plain.getFileName());
+        Files.write(dump, copierFile);
+
+        List<File> fromPlain = factory.createRomSplitter()
+                .split(plain.toFile(), Files.createDirectories(tempDir.resolve("out-plain")), format);
+        List<File> fromDump = factory.createRomSplitter()
+                .split(dump.toFile(), Files.createDirectories(tempDir.resolve("out-dump")), format);
+
+        assertEquals(fromPlain.size(), fromDump.size());
+        for (int i = 0; i < fromPlain.size(); i++) {
+            assertEquals(fromPlain.get(i).getName(), fromDump.get(i).getName());
+            assertArrayEquals(Files.readAllBytes(fromPlain.get(i).toPath()), Files.readAllBytes(fromDump.get(i).toPath()),
+                    "part " + (i + 1));
+        }
+    }
 }

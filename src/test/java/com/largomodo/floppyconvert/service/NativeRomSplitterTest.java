@@ -61,14 +61,14 @@ class NativeRomSplitterTest {
     void testSnesRomReaderThrowsIOException() throws IOException {
         File inputRom = createRomFile("test.sfc");
 
-        when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenThrow(new IOException("Failed to read ROM"));
+        when(mockReader.load(inputRom.toPath())).thenThrow(new IOException("Failed to read ROM"));
 
         IOException exception = assertThrows(IOException.class, () ->
                 splitter.split(inputRom, tempDir, CopierFormat.SWC)
         );
 
         assertEquals("Failed to read ROM", exception.getMessage());
-        verify(mockReader, times(1)).load(eq(inputRom.toPath()), any(CopierFormat.class));
+        verify(mockReader, times(1)).load(inputRom.toPath());
         verifyNoInteractions(mockHeaderFactory);
     }
 
@@ -78,7 +78,7 @@ class NativeRomSplitterTest {
         byte[] romData = createRomData(1024 * 1024); // 8 Mbit = 2 parts
         SnesRom rom = createLoRom(romData);
 
-        when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
+        when(mockReader.load(inputRom.toPath())).thenReturn(rom);
         when(mockHeaderFactory.get(CopierFormat.FIG)).thenReturn(mockHeaderGenerator);
         when(mockHeaderGenerator.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
 
@@ -95,7 +95,7 @@ class NativeRomSplitterTest {
         byte[] romData = createRomData(1024 * 1024); // 8 Mbit = 2 parts
         SnesRom rom = createLoRom(romData);
 
-        when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
+        when(mockReader.load(inputRom.toPath())).thenReturn(rom);
         when(mockHeaderFactory.get(CopierFormat.UFO)).thenReturn(mockHeaderGenerator);
         when(mockHeaderGenerator.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
 
@@ -112,7 +112,7 @@ class NativeRomSplitterTest {
         byte[] romData = createRomData(512 * 1024);
         SnesRom rom = createLoRom(romData);
 
-        when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
+        when(mockReader.load(inputRom.toPath())).thenReturn(rom);
         when(mockHeaderFactory.get(CopierFormat.GD3)).thenReturn(mockHeaderGenerator);
         when(mockHeaderGenerator.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
 
@@ -129,7 +129,7 @@ class NativeRomSplitterTest {
         byte[] romData = createRomData(2 * 1024 * 1024);
         SnesRom rom = createLoRom(romData);
 
-        when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
+        when(mockReader.load(inputRom.toPath())).thenReturn(rom);
         when(mockHeaderFactory.get(CopierFormat.GD3)).thenReturn(mockHeaderGenerator);
         when(mockHeaderGenerator.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
 
@@ -147,7 +147,7 @@ class NativeRomSplitterTest {
         byte[] romData = createRomData(2 * 1024 * 1024);
         SnesRom rom = createHiRom(romData);
 
-        when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
+        when(mockReader.load(inputRom.toPath())).thenReturn(rom);
         when(mockHeaderFactory.get(CopierFormat.GD3)).thenReturn(mockHeaderGenerator);
         when(mockHeaderGenerator.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
 
@@ -164,7 +164,7 @@ class NativeRomSplitterTest {
         byte[] romData = createRomData(3 * 1024 * 1024);
         SnesRom rom = createHiRom(romData);
 
-        when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
+        when(mockReader.load(inputRom.toPath())).thenReturn(rom);
         when(mockHeaderFactory.get(CopierFormat.GD3)).thenReturn(mockHeaderGenerator);
         when(mockHeaderGenerator.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
 
@@ -183,7 +183,7 @@ class NativeRomSplitterTest {
         byte[] romData = createRomData(512 * 1024);
         SnesRom rom = createHiRom(romData);
 
-        when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
+        when(mockReader.load(inputRom.toPath())).thenReturn(rom);
         when(mockHeaderFactory.get(CopierFormat.GD3)).thenReturn(mockHeaderGenerator);
         when(mockHeaderGenerator.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
 
@@ -201,7 +201,7 @@ class NativeRomSplitterTest {
         byte[] romData = createRomData(512 * 1024);
         SnesRom rom = createLoRom(romData);
 
-        when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
+        when(mockReader.load(inputRom.toPath())).thenReturn(rom);
         when(mockHeaderFactory.get(CopierFormat.GD3)).thenReturn(mockHeaderGenerator);
         when(mockHeaderGenerator.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
 
@@ -217,7 +217,7 @@ class NativeRomSplitterTest {
         byte[] romData = createRomData(2 * 1024 * 1024);
         SnesRom rom = createHiRom(romData);
 
-        when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
+        when(mockReader.load(inputRom.toPath())).thenReturn(rom);
         when(mockHeaderFactory.get(CopierFormat.GD3)).thenReturn(mockHeaderGenerator);
         when(mockHeaderGenerator.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
 
@@ -232,7 +232,7 @@ class NativeRomSplitterTest {
         byte[] romData = createRomData(10 * SnesConstants.MBIT);
         SnesRom rom = createHiRom(romData);
 
-        when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
+        when(mockReader.load(inputRom.toPath())).thenReturn(rom);
         when(mockHeaderFactory.get(CopierFormat.GD3)).thenReturn(mockHeaderGenerator);
         when(mockHeaderGenerator.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
 
@@ -254,7 +254,7 @@ class NativeRomSplitterTest {
         byte[] romData = createRomData(9 * SnesConstants.MBIT);
         SnesRom rom = createLoRom(romData);
 
-        when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
+        when(mockReader.load(inputRom.toPath())).thenReturn(rom);
         when(mockHeaderFactory.get(CopierFormat.GD3)).thenReturn(mockHeaderGenerator);
         when(mockHeaderGenerator.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
 
@@ -328,7 +328,7 @@ class NativeRomSplitterTest {
         byte[] romData = createRomData(sizeBytes);
         SnesRom rom = type.equals("HiROM") ? createHiRom(romData) : createLoRom(romData);
 
-        when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
+        when(mockReader.load(inputRom.toPath())).thenReturn(rom);
         when(mockHeaderFactory.get(format)).thenReturn(mockHeaderGenerator);
         when(mockHeaderGenerator.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
 
@@ -355,7 +355,7 @@ class NativeRomSplitterTest {
         SnesRom rom = new SnesRom(romData, RomType.LoROM, 0, "TEST ROM", 0, 0, 0, 0x0001, 0xFFFE,
                 0, false, true);
 
-        when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
+        when(mockReader.load(inputRom.toPath())).thenReturn(rom);
         when(mockHeaderFactory.get(format)).thenReturn(mockHeaderGenerator);
         when(mockHeaderGenerator.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
 
@@ -377,7 +377,7 @@ class NativeRomSplitterTest {
         byte[] romData = createRomData(36 * SnesConstants.MBIT + 1);
         SnesRom rom = type.equals("HiROM") ? createHiRom(romData) : createLoRom(romData);
 
-        when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
+        when(mockReader.load(inputRom.toPath())).thenReturn(rom);
         when(mockHeaderFactory.get(format)).thenReturn(mockHeaderGenerator);
 
         UnsupportedHardwareException e = assertThrows(UnsupportedHardwareException.class,
@@ -395,7 +395,7 @@ class NativeRomSplitterTest {
         byte[] romData = createRomData(384 * 1024); // 3 Mbit - small HiROM
         SnesRom rom = createHiRom(romData);
 
-        when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
+        when(mockReader.load(inputRom.toPath())).thenReturn(rom);
         when(mockHeaderFactory.get(CopierFormat.GD3)).thenReturn(mockHeaderGenerator);
         when(mockHeaderGenerator.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
 
@@ -413,7 +413,7 @@ class NativeRomSplitterTest {
         byte[] romData = createRomData(128 * 1024); // 1 Mbit LoROM
         SnesRom rom = createLoRom(romData);
 
-        when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
+        when(mockReader.load(inputRom.toPath())).thenReturn(rom);
         when(mockHeaderFactory.get(CopierFormat.GD3)).thenReturn(mockHeaderGenerator);
         when(mockHeaderGenerator.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
 
@@ -443,7 +443,8 @@ class NativeRomSplitterTest {
         // The reader reports the linear body; the splitter must still cut the file's own bytes
         SnesRom rom = new SnesRom(new byte[bodySize], RomType.LoROM, 0, "Test ROM", 0, 0, 0, 0x0001, 0xFFFE,
                 0, false, true);
-        when(mockReader.load(eq(input), any(CopierFormat.class))).thenReturn(rom);
+        when(mockReader.load(input)).thenReturn(rom);
+        when(mockHeaderFactory.get(CopierFormat.GD3)).thenReturn(mockHeaderGenerator);
 
         Path out = Files.createDirectory(tempDir.resolve("out"));
 
@@ -456,7 +457,8 @@ class NativeRomSplitterTest {
         assertArrayEquals(Arrays.copyOfRange(body, 0, 8 * SnesConstants.MBIT), Arrays.copyOfRange(partA, 512, partA.length));
         byte[] partB = Files.readAllBytes(parts.get(1).toPath());
         assertArrayEquals(Arrays.copyOfRange(body, 8 * SnesConstants.MBIT, bodySize), partB, "Part B has no header");
-        verifyNoInteractions(mockHeaderFactory);
+        // The headers are the file's own: the Game Doctor header generator writes none
+        verifyNoInteractions(mockHeaderGenerator);
     }
 
     // A UFO HiROM is rounded up to the next Mbit only (10 to 12 Mbit: 12), interleaved, and cut in 4 Mbit parts
@@ -474,7 +476,7 @@ class NativeRomSplitterTest {
         File inputRom = createRomFile("test.sfc");
         SnesRom rom = createHiRom(createRomData(sizeBytes));
 
-        when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
+        when(mockReader.load(inputRom.toPath())).thenReturn(rom);
         when(mockHeaderFactory.get(CopierFormat.UFO)).thenReturn(mockHeaderGenerator);
         when(mockHeaderGenerator.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
 
@@ -495,7 +497,7 @@ class NativeRomSplitterTest {
         }
         SnesRom rom = createHiRom(romData);
 
-        when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
+        when(mockReader.load(inputRom.toPath())).thenReturn(rom);
         when(mockHeaderFactory.get(CopierFormat.UFO)).thenReturn(mockHeaderGenerator);
         when(mockHeaderGenerator.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
 
@@ -517,7 +519,7 @@ class NativeRomSplitterTest {
         byte[] romData = createRomData(10 * SnesConstants.MBIT + 5);
         SnesRom rom = createLoRom(romData);
 
-        when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
+        when(mockReader.load(inputRom.toPath())).thenReturn(rom);
         when(mockHeaderFactory.get(CopierFormat.UFO)).thenReturn(mockHeaderGenerator);
         when(mockHeaderGenerator.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
 
@@ -601,7 +603,7 @@ class NativeRomSplitterTest {
         byte[] romData = createRomData(1024 * 1024);
         SnesRom rom = createHiRom(romData);
 
-        when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
+        when(mockReader.load(inputRom.toPath())).thenReturn(rom);
         when(mockHeaderFactory.get(CopierFormat.GD3)).thenReturn(mockHeaderGenerator);
         when(mockHeaderGenerator.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
 
@@ -622,7 +624,7 @@ class NativeRomSplitterTest {
         byte[] romData = createRomData(1024 * 1024);
         SnesRom rom = createLoRom(romData);
 
-        when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
+        when(mockReader.load(inputRom.toPath())).thenReturn(rom);
         when(mockHeaderFactory.get(CopierFormat.GD3)).thenReturn(mockHeaderGenerator);
         when(mockHeaderGenerator.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
 
@@ -641,7 +643,7 @@ class NativeRomSplitterTest {
         byte[] romData = createRomData(2 * 1024 * 1024);
         SnesRom rom = createHiRom(romData);
 
-        when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
+        when(mockReader.load(inputRom.toPath())).thenReturn(rom);
         when(mockHeaderFactory.get(CopierFormat.GD3)).thenReturn(mockHeaderGenerator);
         when(mockHeaderGenerator.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
 
@@ -662,7 +664,7 @@ class NativeRomSplitterTest {
         byte[] romData = createRomData(2560 * 1024);
         SnesRom rom = createHiRom(romData);
 
-        when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
+        when(mockReader.load(inputRom.toPath())).thenReturn(rom);
         when(mockHeaderFactory.get(CopierFormat.GD3)).thenReturn(mockHeaderGenerator);
         when(mockHeaderGenerator.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
 
@@ -687,7 +689,7 @@ class NativeRomSplitterTest {
 
         HeaderGenerator spyHeaderGen = spy(HeaderGenerator.class);
 
-        when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
+        when(mockReader.load(inputRom.toPath())).thenReturn(rom);
         when(mockHeaderFactory.get(CopierFormat.UFO)).thenReturn(spyHeaderGen);
         when(spyHeaderGen.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
 
@@ -719,7 +721,7 @@ class NativeRomSplitterTest {
 
         HeaderGenerator spyHeaderGen = spy(HeaderGenerator.class);
 
-        when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
+        when(mockReader.load(inputRom.toPath())).thenReturn(rom);
         when(mockHeaderFactory.get(CopierFormat.UFO)).thenReturn(spyHeaderGen);
         when(spyHeaderGen.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
 
@@ -742,7 +744,7 @@ class NativeRomSplitterTest {
         byte[] romData = createRomData(48 * SnesConstants.MBIT);
         SnesRom rom = createExHiRom(romData);
 
-        when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
+        when(mockReader.load(inputRom.toPath())).thenReturn(rom);
         when(mockHeaderFactory.get(CopierFormat.GD3)).thenReturn(mockHeaderGenerator);
         when(mockHeaderGenerator.generateHeader(eq(rom), anyInt(), anyInt(), anyBoolean(), anyByte())).thenReturn(new byte[512]);
 
@@ -757,7 +759,7 @@ class NativeRomSplitterTest {
         byte[] romData = createRomData(48 * SnesConstants.MBIT);
         SnesRom rom = createExHiRom(romData);
 
-        when(mockReader.load(eq(inputRom.toPath()), any(CopierFormat.class))).thenReturn(rom);
+        when(mockReader.load(inputRom.toPath())).thenReturn(rom);
 
         assertThrows(UnsupportedHardwareException.class, () -> splitter.split(inputRom, tempDir, CopierFormat.UFO));
     }

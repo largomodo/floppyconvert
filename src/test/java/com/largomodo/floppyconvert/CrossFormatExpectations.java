@@ -579,7 +579,7 @@ public final class CrossFormatExpectations {
             Map.entry("real-star-ocean-neviksti-96|UFO", "ROM needs 24 parts of 4 Mbit; at most 9 parts (36 Mbit) fit"),
             Map.entry("real-sf96sfa2-body-as-sfc|FIG", "ROM needs 24 parts of 4 Mbit; at most 9 parts (36 Mbit) fit"),
             Map.entry("real-sf96sfa2-body-as-sfc|SWC", "ROM needs 24 parts of 4 Mbit; at most 9 parts (36 Mbit) fit"),
-            Map.entry("real-sf96sfa2-body-as-sfc|UFO", "UFO hardware does not support HiROM > 32Mbit: ROM is 96 Mbit")
+            Map.entry("real-sf96sfa2-body-as-sfc|UFO", "ROM needs 24 parts of 4 Mbit; at most 9 parts (36 Mbit) fit")
     );
     // GENERATED-END
 
