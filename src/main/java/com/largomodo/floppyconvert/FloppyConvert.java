@@ -83,7 +83,9 @@ public class FloppyConvert implements Callable<Integer> {
                     "If omitted, defaults apply:",
                     "  - Single file input: Defaults to the current directory ('.').",
                     "  - Directory input: Defaults to a folder named 'output' inside the input directory.",
-                    "Necessary subdirectories will be created automatically."
+                    "Necessary subdirectories will be created automatically.",
+                    "With a directory as input each game gets a folder of its own; images an earlier conversion left" +
+                            " in it are removed."
             })
     File outputDir;
     @Option(names = "--format", defaultValue = "FIG",

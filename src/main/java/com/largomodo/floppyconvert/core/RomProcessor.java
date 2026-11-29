@@ -132,7 +132,7 @@ public class RomProcessor {
 
             List<Path> createdImages = writeDisksFromLayout(diskLayouts, gameOutputDir, sanitizedBaseName, ws);
 
-            promoteFinalOutputs(createdImages, outputBaseDir, baseName.original(), ws, singleFileMode);
+            promoteFinalOutputs(createdImages, outputBaseDir, baseName, ws, singleFileMode);
 
             log.debug("Success: {} -> {} disk(s) [{}]", romFile.getName(), diskLayouts.size(), format.name());
             log.info("Conversion complete: {} -> {} disk(s) [{}]", romFile.getName(), diskLayouts.size(), format.name());
@@ -273,30 +273,22 @@ public class RomProcessor {
     }
 
     /**
-     * Promote disk images from workspace to final output directory.
-     * Uses atomic move to ensure outputs appear complete.
-     * <p>
-     * In single-file mode, images land directly in outputBaseDir (no subdirectory created).
-     * In batch mode, images land in outputBaseDir/romName/ subdirectory to prevent collisions
-     * between different ROMs processed in the same batch.
-     * <p>
-     * Output folder name uses original ROM filename (preserves user's special characters).
-     * Disk image filenames inside the folder use sanitized names (tool-safe).
+     * Moves the finished images to their final directory. In batch mode that is the game's own folder, which
+     * then holds this set and no image of an earlier one (see {@link GameFolder}). In single-file mode the
+     * directory is shared with whatever else is there, so nothing is removed.
      */
-
     private void promoteFinalOutputs(List<Path> createdImages, Path outputBaseDir,
-                                     String originalBaseName, ConversionWorkspace ws,
+                                     BaseName baseName, ConversionWorkspace ws,
                                      boolean singleFileMode) throws IOException {
-        Path finalGameDir;
         if (singleFileMode) {
-            finalGameDir = outputBaseDir;
-        } else {
-            finalGameDir = outputBaseDir.resolve(originalBaseName);
-            Files.createDirectories(finalGameDir);
+            for (Path imgFile : createdImages) {
+                ws.promoteToFinal(imgFile, outputBaseDir);
+            }
+            return;
         }
-        for (Path imgFile : createdImages) {
-            ws.promoteToFinal(imgFile, finalGameDir);
-        }
+        Path finalGameDir = outputBaseDir.resolve(baseName.original());
+        Files.createDirectories(finalGameDir);
+        GameFolder.replaceSet(finalGameDir, baseName.sanitized(), createdImages, ws::promoteToFinal);
     }
 
 }

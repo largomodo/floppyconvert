@@ -57,6 +57,8 @@ If omitted, defaults apply:
   - Directory input: Defaults to a folder named 'output' inside the input directory.
 +
 Necessary subdirectories will be created automatically.
++
+With a directory as input each game gets a folder of its own; images an earlier conversion left in it are removed.
 
 *-v*, *--verbose*::
   Enable verbose output

@@ -53,6 +53,10 @@ java -jar target/floppyconvert-1.0-SNAPSHOT.jar ./input_roms -o ./output_floppie
 
 FloppyConvert splits SNES ROMs into format-specific chunks with the appropriate copier headers, then packs those chunks into FAT12 floppy disk images (`.img`). The floppy size (720KB, 1.44MB, or 1.6MB) is selected automatically based on the chunk sizes. When a ROM spans multiple disks, images are numbered sequentially (`game_1.img`, `game_2.img`, ...); single-disk ROMs produce a single `game.img`.
 
+In batch mode every game gets a folder of its own, and that folder holds the disks of the last conversion only: converting a game again, to another format for instance, replaces its images and removes those the new set no longer has. Other files in the folder are left alone. Two files with the same name and different extensions (`game.sfc`, `game.fig`) share one folder; if they are not the same game, the folder ends up with the disks of whichever was converted last, and which that is is not fixed.
+
+When a single file is converted, the images go straight into the output directory and nothing is removed there: after converting one game to two formats into the same directory, check that no image of the first set is left (`game_4.img` next to a three-disk set).
+
 ## Supported Formats
 
 | Format | Backup Unit | Split Naming | Example |
