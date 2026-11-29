@@ -218,10 +218,10 @@ public class NativeRomSplitter implements RomSplitter {
             return upper;
         }
 
-        // HiROM below 10 Mbit pads the 6-character stem with X before the part letter (the firmware checks for it).
-        // LoROM below 10 Mbit with several parts (9 Mbit only) takes the letter right after the stem: ucon64 writes
-        // it past the end of the string, so both parts would get one name and the second would overwrite the first.
-        String separator = below10Mbit && hiRom ? "X" : "";
+        // Below 10 Mbit the 6-character stem is padded with X before the part letter. For a HiROM this is ucon64's
+        // name (the firmware checks for the X). For a LoROM in several parts (9 Mbit only) ucon64 writes the letter
+        // past the end of the string, so both parts would get one name and the second would overwrite the first.
+        String separator = below10Mbit ? "X" : "";
         return upper + separator + (char) ('A' + partIndex);
     }
 

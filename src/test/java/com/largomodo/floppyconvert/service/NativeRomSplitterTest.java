@@ -250,7 +250,7 @@ class NativeRomSplitterTest {
     @Test
     void testGd3NineMbitLoRomKeepsDistinctPartNames() throws IOException {
         // ucon64 writes the part letter past the end of the 6-character name, so both parts get one name and the
-        // second overwrites the first. The letter right after the stem keeps the set usable. (ref: DL-021)
+        // second overwrites the first. An X before the letter, as for a HiROM, keeps the set usable. (ref: DL-021)
         File inputRom = createRomFile("test.sfc");
         byte[] romData = createRomData(9 * SnesConstants.MBIT);
         SnesRom rom = createLoRom(romData);
@@ -262,8 +262,8 @@ class NativeRomSplitterTest {
         List<File> parts = splitter.split(inputRom, tempDir, CopierFormat.GD3);
 
         assertEquals(2, parts.size());
-        assertEquals("SF9TESA.078", parts.getFirst().getName());
-        assertEquals("SF9TESB.078", parts.get(1).getName());
+        assertEquals("SF9TESXA.078", parts.getFirst().getName());
+        assertEquals("SF9TESXB.078", parts.get(1).getName());
     }
 
     @Test
@@ -709,7 +709,7 @@ class NativeRomSplitterTest {
             "'Game.sfc',    16, true,  0, 2, SF16GAMA", // from 10 Mbit on the stem is 7 characters and takes no pad
             "'Game.sfc',     8, true,  1, 2, SF8GAMXB", // HiROM below 10 Mbit: X at index 6, then the part letter
             "'Game.sfc',     4, false, 0, 1, SF4GAM",   // a single part has no letter
-            "'Game.sfc',     9, false, 1, 2, SF9GAMB",  // LoROM below 10 Mbit in parts: letter right after the stem
+            "'Game.sfc',     9, false, 1, 2, SF9GAMXB", // LoROM below 10 Mbit in parts: X at index 6 too
             "'ab.sfc',       4, false, 0, 1, SF4ABX",   // a short name is padded with X; the extension is not part of it
             "'ab.sfc',       8, true,  1, 2, SF8ABXXB",
             "' a-b_c.sfc',   4, false, 0, 1, SF4ABC",   // space, dash and underscore are skipped
